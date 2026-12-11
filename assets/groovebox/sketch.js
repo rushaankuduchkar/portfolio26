@@ -47,7 +47,7 @@ function setup() {
   calculateDimensions();
   rectMode(CENTER);
   angleMode(RADIANS);
-  textFont('"Stack Sans Headline", sans-serif');
+  textFont('"DM Sans", sans-serif');
 }
 
 function initAudio() {

@@ -1458,6 +1458,30 @@
         }
         #modal-gallery.savy-gallery {
             grid-template-columns: 1fr;
+            gap: clamp(1rem, 3vw, 2rem);
+        }
+        #modal-gallery.savy-gallery > div {
+            border-color: #292b28 !important;
+            border-radius: 12px;
+            background: #101210 !important;
+        }
+        #modal-gallery.savy-gallery img {
+            display: block;
+            height: auto;
+            object-fit: contain;
+        }
+        #modal-gallery.savy-gallery button {
+            overflow: hidden;
+            background: #000;
+        }
+        #modal-gallery.savy-gallery p {
+            margin: 0;
+            padding: 1.1rem 1.35rem;
+            color: #d3d8cd;
+            border-top: 1px solid #292b28;
+        }
+        #modal-gallery.savy-gallery > div:first-child p {
+            color: #b2dc0e;
         }
         #modal-gallery.radhe-gallery > div,
         #modal-gallery.leopard-gallery > div {
@@ -2686,7 +2710,7 @@
             width: 100%;
             height: clamp(420px, 52vw, 680px);
             border: 0;
-            background: #1a1a1a;
+            background: #161616;
         }
 
         .groovebox-hint {
@@ -5517,6 +5541,14 @@
             padding: 1.5rem;
         }
 
+        .work-card-art-savy {
+            background: #000;
+        }
+
+        .work-card-art-savy img {
+            object-fit: contain;
+        }
+
         .work-card-art-ui img {
             object-fit: contain;
             background: #e7e8e4;
@@ -5869,9 +5901,10 @@
 
         .sound-lab-frame {
             overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            background: #090a0d;
-            box-shadow: 0 30px 100px rgba(0, 0, 0, 0.26);
+            border: 0;
+            border-radius: 0;
+            background: #161616;
+            box-shadow: none;
         }
 
         .sound-lab-frame iframe {
@@ -5883,8 +5916,8 @@
 
         .groovebox-hint {
             margin: 0.9rem 0 0;
-            color: rgba(241, 240, 231, 0.45);
-            font: 500 0.63rem/1.5 "DM Mono", monospace;
+            color: rgba(241, 240, 231, 0.85);
+            font: 500 0.85rem/1.6 "DM Sans", sans-serif;
         }
 
         .about-field {
@@ -7625,16 +7658,13 @@
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .signal-marquee-track {
-                width: auto;
+            .signal-marquee {
+                overflow-x: auto;
+                scrollbar-width: none;
             }
 
-            .signal-marquee-group {
-                flex: 1 1 100%;
-                min-width: 0;
-                flex-wrap: wrap;
-                gap: 0.8rem 1.3rem;
-                padding: 0 1rem;
+            .signal-marquee::-webkit-scrollbar {
+                display: none;
             }
 
             .signal-marquee-group + .signal-marquee-group {
@@ -7780,14 +7810,7 @@
         }
 
         .sound-lab-frame {
-            border-color: rgba(242, 242, 240, 0.2);
-            transition: border-color 350ms ease, box-shadow 500ms ease, transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .sound-lab-frame:hover {
-            transform: translateY(-5px);
-            border-color: rgba(242, 242, 240, 0.45);
-            box-shadow: 0 36px 110px rgba(0, 0, 0, 0.5);
+            transition: none;
         }
 
         .about-field {
@@ -8091,16 +8114,13 @@
             html.scroll-motion .hero-intro-copy,
             html.scroll-motion .work-index-heading h2,
             html.scroll-motion .practice-room-heading h2,
-            html.scroll-motion .photography-feature-copy h2,
             html.scroll-motion .sound-lab-heading h2,
             html.scroll-motion .about-field-copy h2,
-            html.scroll-motion .contact-field-main h2,
             html.scroll-motion .about-field-stamp {
                 translate: 0 var(--scroll-shift, 0px);
             }
 
-            html.scroll-motion .work-card-feature .work-card-art img,
-            html.scroll-motion .photography-feature-preview > img {
+            html.scroll-motion .work-card-feature .work-card-art img {
                 scale: 1.12;
                 translate: 0 var(--scroll-shift, 0%);
             }
@@ -8461,6 +8481,150 @@
             text-transform: uppercase;
         }
 
+        .about-contact {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            padding: clamp(1.5rem, 3vw, 2.5rem);
+            border: 1px solid rgba(255, 255, 255, 0.48);
+            border-radius: 0.25rem;
+            background: rgba(231, 231, 227, 0.58);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.55),
+                0 1.25rem 3rem rgba(8, 8, 8, 0.08);
+            backdrop-filter: blur(22px) saturate(125%);
+            -webkit-backdrop-filter: blur(22px) saturate(125%);
+            color: #080808;
+            scroll-margin-top: 5rem;
+        }
+
+        .about-contact::before {
+            position: absolute;
+            top: -5rem;
+            right: -5rem;
+            width: 14rem;
+            aspect-ratio: 1;
+            border: 1px solid rgba(255, 255, 255, 0.62);
+            border-radius: 50%;
+            box-shadow:
+                0 0 0 1.5rem rgba(255, 255, 255, 0.12),
+                0 0 0 3rem rgba(255, 255, 255, 0.07);
+            content: "";
+            pointer-events: none;
+        }
+
+        .about-contact > * {
+            position: relative;
+        }
+
+        .about-contact-kicker {
+            margin: 0 0 2rem;
+            font: 600 0.65rem/1.4 "DM Mono", monospace;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .about-contact h3 {
+            max-width: 9ch;
+            margin: 0;
+            color: #080808;
+            font: 600 clamp(2.6rem, 4.5vw, 4.5rem)/0.95 "Manrope", sans-serif;
+            letter-spacing: -0.07em;
+        }
+
+        .about-contact-copy {
+            max-width: 27rem;
+            margin: 1.25rem 0 1.5rem;
+            color: #3e3e3b;
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .about-contact-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            color: #080808;
+            font-size: 0.95rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .about-contact-cta span {
+            display: grid;
+            width: 3.25rem;
+            height: 3.25rem;
+            place-items: center;
+            border-radius: 50%;
+            background: #080808;
+            color: #fff;
+            font-size: 1.4rem;
+            transition: transform 200ms ease;
+        }
+
+        .about-contact-cta:hover span {
+            transform: rotate(45deg);
+        }
+
+        .about-contact-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.25rem;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(8, 8, 8, 0.25);
+        }
+
+        .about-contact-links a {
+            color: #282826;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            text-decoration: underline;
+            text-underline-offset: 0.2em;
+            overflow-wrap: anywhere;
+        }
+
+        .about-contact a:focus-visible {
+            outline: 2px solid #080808;
+            outline-offset: 4px;
+        }
+
+        .site-footer {
+            padding: 0 0 1.5rem;
+            background: var(--surface);
+            color: var(--muted);
+            font: 500 0.7rem/1.5 "DM Mono", monospace;
+        }
+
+        .site-footer p {
+            width: min(100% - 40px, 1500px);
+            margin: 0 auto;
+        }
+
+        @media (min-width: 701px) {
+            #capabilities .about-profile {
+                grid-column: 1;
+                grid-row: 2 / span 2;
+            }
+
+            #capabilities .practice-room-content {
+                grid-column: 2;
+                grid-row: 2;
+            }
+
+            .about-contact {
+                grid-column: 2;
+                grid-row: 3;
+                align-self: start;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .about-contact-cta span {
+                transition: none;
+            }
+        }
+
         #capabilities .about-bio {
             max-width: 38rem;
             margin-bottom: clamp(2rem, 4vw, 3.5rem);
@@ -8516,9 +8680,14 @@
         .practice-detail {
             margin: 0 0 1rem;
             padding: 1.15rem 1.25rem;
-            border-left: 1px solid var(--ink);
-            border-radius: 0.75rem;
-            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            border-radius: 0.25rem;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                0 1.25rem 3rem rgba(8, 8, 8, 0.14);
+            backdrop-filter: blur(22px) saturate(125%);
+            -webkit-backdrop-filter: blur(22px) saturate(125%);
         }
 
         .practice-detail-label {
@@ -8545,9 +8714,14 @@
         .practice-example {
             margin: 1.5rem 0 0;
             padding: 1.1rem 1.25rem;
-            border: 1px solid rgba(255, 255, 255, 0.45);
-            border-radius: 0.75rem;
-            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            border-radius: 0.25rem;
+            background: rgba(255, 255, 255, 0.09);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                0 1rem 2.5rem rgba(8, 8, 8, 0.12);
+            backdrop-filter: blur(18px) saturate(125%);
+            -webkit-backdrop-filter: blur(18px) saturate(125%);
         }
 
         .practice-example-label {
@@ -8636,6 +8810,112 @@
 
         #photography .photography-feature-copy {
             padding: clamp(1.25rem, 4vw, 3rem);
+        }
+
+        #photography .photography-feature {
+            width: min(100% - 72px, 1500px);
+            margin: 0 auto;
+            background: transparent;
+        }
+
+        #photography .photography-heading h2 {
+            white-space: normal;
+        }
+
+        #photography .photography-heading button {
+            padding: 0 0 0.3rem;
+            border: 0;
+            border-bottom: 1px solid var(--accent);
+            background: transparent;
+            cursor: pointer;
+        }
+
+        #photography .photography-heading button[hidden] {
+            display: none;
+        }
+
+        #photography .photography-feature-preview {
+            display: block;
+            min-height: 0;
+            padding: 0;
+            border: 0;
+            border-radius: 0;
+            box-shadow: none;
+        }
+
+        .photography-preview-button {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: clamp(320px, 42vw, 620px);
+            overflow: hidden;
+            padding: 0;
+            border: 0;
+            background: #161616;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        #photography .photography-preview-button img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.9);
+            transition: transform 700ms ease, filter 300ms ease;
+        }
+
+        .photography-preview-button::after {
+            position: absolute;
+            inset: 50% 0 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+            content: "";
+            pointer-events: none;
+        }
+
+        .photography-preview-button span {
+            position: absolute;
+            z-index: 1;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            color: #fff;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .photography-preview-button:hover img,
+        .photography-preview-button:focus-visible img {
+            transform: scale(1.035);
+            filter: brightness(1);
+        }
+
+        .photography-preview-button:focus-visible {
+            outline: 2px solid #fff;
+            outline-offset: -4px;
+        }
+
+        @media (max-width: 800px) {
+            #photography .photography-feature {
+                width: min(100% - 40px, 1500px);
+            }
+        }
+
+        @media (max-width: 600px) {
+            #photography .photography-feature {
+                width: min(100% - 32px, 1500px);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #photography .photography-preview-button img {
+                transition: none;
+            }
+
+            .photography-preview-button:hover img,
+            .photography-preview-button:focus-visible img {
+                transform: none;
+            }
         }
 
         #capabilities .practice-room-inner {
@@ -8783,6 +9063,1234 @@
                 max-height: 32rem;
             }
         }
+
+        .skills-index {
+            padding: clamp(3rem, 5vw, 5rem) 0;
+            border-top: 1px solid var(--line);
+            background: #090909;
+            scroll-margin-top: 5rem;
+        }
+
+        .skills-index-inner {
+            width: min(100% - 72px, 1500px);
+            margin: 0 auto;
+        }
+
+        .skills-heading {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.45fr);
+            align-items: end;
+            gap: 1rem 2rem;
+            margin-bottom: clamp(2rem, 4vw, 3.5rem);
+        }
+
+        .skills-heading .section-stamp {
+            grid-column: 1 / -1;
+            margin: 0;
+        }
+
+        .skills-heading h2 {
+            margin: 0;
+            font: 600 clamp(3rem, 7vw, 6.5rem)/0.95 "Manrope", sans-serif;
+            letter-spacing: -0.08em;
+        }
+
+        .skills-heading h2 i {
+            color: transparent;
+            font-style: normal;
+            -webkit-text-stroke: 1px var(--ink);
+        }
+
+        .skills-heading > p:last-child {
+            max-width: 26rem;
+            margin: 0;
+            color: var(--muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .skills-console {
+            display: grid;
+            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+            gap: 0 clamp(1.5rem, 4vw, 4rem);
+            border-top: 1px solid var(--line);
+        }
+
+        #skills .capability-tabs {
+            display: grid;
+            grid-column: 1 / -1;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0;
+            padding: 0;
+        }
+
+        #skills .capability-tab,
+        #skills .capability-tab:hover,
+        #skills .capability-tab[aria-selected="true"] {
+            min-height: 3.75rem;
+            padding: 0.75rem 0.6rem;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            border-radius: 0;
+            background: transparent;
+            color: var(--muted);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+        }
+
+        #skills .capability-tab:hover,
+        #skills .capability-tab[aria-selected="true"] {
+            color: var(--ink);
+        }
+
+        #skills .capability-tab[aria-selected="true"] {
+            border-bottom-color: var(--ink);
+        }
+
+        #skills .capability-tab:focus-visible,
+        #skills .capability-skill-tag:focus-visible {
+            outline: 2px solid var(--ink);
+            outline-offset: -3px;
+        }
+
+        #skills .capability-panel {
+            padding: 1.5rem 0 0;
+        }
+
+        #skills .capability-panel-note {
+            max-width: 34rem;
+            margin: 0 0 1.25rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+
+        #skills .skill-tags {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0;
+            border-top: 1px solid var(--line);
+            counter-reset: skill-index;
+        }
+
+        #skills .skill-tags li {
+            min-width: 0;
+            counter-increment: skill-index;
+        }
+
+        #skills .capability-skill-tag {
+            display: flex;
+            width: 100%;
+            min-height: 3.5rem;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border: 0;
+            border-bottom: 1px solid var(--line);
+            border-radius: 0;
+            background: transparent;
+            color: var(--ink);
+            font-size: 0.85rem;
+            line-height: 1.4;
+            text-align: left;
+            cursor: pointer;
+            transition: background 180ms ease, color 180ms ease;
+        }
+
+        #skills .capability-skill-tag::before {
+            width: auto;
+            height: auto;
+            flex: none;
+            background: none;
+            color: var(--muted);
+            content: counter(skill-index, decimal-leading-zero);
+            font: 500 0.65rem/1 "DM Mono", monospace;
+            transform: none;
+        }
+
+        #skills .capability-skill-tag::after {
+            margin-left: auto;
+            content: "+";
+            color: var(--muted);
+            font-size: 1rem;
+        }
+
+        #skills .capability-skill-tag:hover,
+        #skills .capability-skill-tag[aria-pressed="true"] {
+            background: rgba(255, 255, 255, 0.09);
+            color: #fff;
+            transform: none;
+        }
+
+        #skills .capability-skill-tag[aria-pressed="true"]::after {
+            content: "\2197";
+            color: #fff;
+        }
+
+        #skills .practice-example {
+            margin: 1.5rem 0 0;
+            padding: 1rem 1.1rem;
+            border: 1px solid rgba(255, 255, 255, 0.38);
+            border-left: 0.35rem solid var(--accent);
+            border-radius: 0.25rem;
+            background: rgba(255, 255, 255, 0.09);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.28),
+                0 1rem 2.5rem rgba(8, 8, 8, 0.12);
+            backdrop-filter: blur(18px) saturate(125%);
+            -webkit-backdrop-filter: blur(18px) saturate(125%);
+        }
+
+        #skills .practice-example-label {
+            margin-bottom: 0.75rem;
+            color: var(--accent);
+            font-size: 0.72rem;
+            letter-spacing: 0.1em;
+        }
+
+        #skills .practice-example-links {
+            gap: 0.55rem;
+        }
+
+        #skills .practice-example a {
+            min-height: 3rem;
+            border: 1px solid var(--accent);
+            border-radius: 0;
+            background: var(--accent);
+            color: #111;
+            font-size: 0.78rem;
+        }
+
+        #skills .practice-example a:hover,
+        #skills .practice-example a:focus-visible {
+            background: #fff;
+            color: #111;
+        }
+
+        #skills .skills-readout {
+            position: relative;
+            min-width: 0;
+            margin: 1.5rem 0 0;
+            padding: clamp(1.5rem, 3vw, 2.5rem);
+            border: 1px solid rgba(255, 255, 255, 0.32);
+            border-radius: 0.25rem;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow:
+                inset 0 1px 0 rgba(255, 255, 255, 0.22),
+                0 1.25rem 3rem rgba(8, 8, 8, 0.16);
+            backdrop-filter: blur(22px) saturate(125%);
+            -webkit-backdrop-filter: blur(22px) saturate(125%);
+        }
+
+        #skills .practice-detail-label {
+            margin-bottom: 1.5rem;
+        }
+
+        .skills-dial {
+            position: relative;
+            display: grid;
+            width: 7rem;
+            aspect-ratio: 1;
+            margin: 0 0 1.75rem;
+            place-items: center;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 50%;
+            color: var(--ink);
+            font: 500 0.7rem/1 "DM Mono", monospace;
+        }
+
+        .skills-dial::before {
+            position: absolute;
+            inset: 0.65rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            content: "";
+        }
+
+        .skills-dial-marker {
+            position: absolute;
+            inset: -0.25rem;
+            transform: rotate(var(--skill-angle, 0deg));
+            transition: transform 450ms ease;
+        }
+
+        .skills-dial-marker::before {
+            position: absolute;
+            top: 0;
+            left: calc(50% - 0.25rem);
+            width: 0.5rem;
+            height: 0.5rem;
+            border-radius: 50%;
+            background: var(--ink);
+            content: "";
+        }
+
+        #skills .skills-readout h3 {
+            margin: 0 0 0.75rem;
+            font-size: clamp(1.6rem, 3vw, 2.7rem);
+            line-height: 1.1;
+            letter-spacing: -0.055em;
+        }
+
+        #skills .skills-readout [data-skill-detail-copy] {
+            max-width: 28rem;
+            color: var(--muted);
+            font-size: 0.9rem;
+            line-height: 1.65;
+        }
+
+        #skills .adobe-apps {
+            display: grid;
+            grid-column: 1 / -1;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+            gap: 0.75rem;
+            margin-top: 1.25rem;
+        }
+
+        #skills .adobe-apps[hidden] {
+            display: none;
+        }
+
+        #skills .adobe-app {
+            display: grid;
+            min-height: 6rem;
+            grid-template-columns: 2.5rem minmax(0, 1fr);
+            align-items: center;
+            gap: 0.7rem;
+            padding: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            background: rgba(255, 255, 255, 0.075);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            backdrop-filter: blur(14px) saturate(125%);
+            -webkit-backdrop-filter: blur(14px) saturate(125%);
+        }
+
+        #skills .adobe-app-logo {
+            display: grid;
+            width: 2.5rem;
+            aspect-ratio: 1;
+            place-items: center;
+            border: none;
+            border-radius: 0.4rem;
+            background: transparent;
+            overflow: hidden;
+        }
+
+        #skills .adobe-app-logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 0.3rem;
+        }
+
+        #skills .adobe-app-logo svg {
+            width: 100%;
+            height: 100%;
+            border-radius: 0.3rem;
+        }
+
+        #skills .tool-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 0.3rem;
+            padding: 0.3rem;
+            box-sizing: border-box;
+        }
+
+        #skills .adobe-app-name {
+            min-width: 0;
+            color: var(--ink);
+            font-size: 0.72rem;
+            font-weight: 600;
+            line-height: 1.25;
+            overflow-wrap: anywhere;
+        }
+
+        @media (max-width: 800px) {
+            .skills-index-inner {
+                width: min(100% - 40px, 1500px);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .skills-heading,
+            .skills-console {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .skills-console {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .skills-heading .section-stamp {
+                grid-column: 1;
+            }
+
+            #skills .capability-tabs {
+                order: 1;
+            }
+
+            #skills .skills-readout {
+                display: grid;
+                order: 2;
+                grid-template-columns: 4.5rem minmax(0, 1fr);
+                align-items: start;
+                gap: 0.5rem 1rem;
+            }
+
+            #skills .practice-detail-label {
+                grid-column: 1 / -1;
+                margin: 0 0 0.25rem;
+            }
+
+            #skills .skills-dial {
+                grid-row: 2 / span 2;
+                width: 4.5rem;
+                margin: 0;
+            }
+
+            #skills .skills-readout h3 {
+                margin: 0;
+                font-size: 1.45rem;
+            }
+
+            #skills .skills-readout [data-skill-detail-copy] {
+                margin: 0;
+                font-size: 0.85rem;
+            }
+
+            .skills-panels {
+                order: 3;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .skills-index-inner {
+                width: min(100% - 32px, 1500px);
+            }
+
+            #skills .adobe-apps {
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+                gap: 0.55rem;
+            }
+
+            #skills .adobe-app {
+                min-height: 5.25rem;
+                grid-template-columns: 2.25rem minmax(0, 1fr);
+                gap: 0.5rem;
+                padding: 0.6rem;
+            }
+
+            #skills .adobe-app-logo {
+                width: 2.25rem;
+            }
+
+            #skills .adobe-app-name {
+                font-size: 0.68rem;
+            }
+
+            #skills .capability-tabs {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            #skills .capability-tab,
+            #skills .capability-tab:hover,
+            #skills .capability-tab[aria-selected="true"] {
+                min-height: 3rem;
+            }
+
+            #skills .skill-tags {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .skills-dial-marker {
+                transition: none;
+            }
+        }
+
+        #project-modal.savy-case .modal-content-panel {
+            width: min(100%, 1100px);
+            border-color: #363b34;
+            background: #080a08;
+        }
+        #project-modal.savy-case .modal-content-panel > div:first-child {
+            border-color: #32372e !important;
+            background: #080a08;
+        }
+        #project-modal.savy-case #modal-title {
+            color: #f5f7ef !important;
+        }
+        #project-modal.savy-case .modal-content-panel > div:nth-child(2) {
+            padding: clamp(1.2rem, 5vw, 3.75rem);
+            background: #080a08;
+        }
+        #project-modal.savy-case .modal-content-panel > div:nth-child(2) > div:first-child {
+            max-width: none;
+        }
+        #project-modal.savy-case #modal-tags span {
+            border-color: #424a3d !important;
+            color: #c7d0bc !important;
+        }
+        #project-modal.savy-case #modal-tags {
+            margin-bottom: 2rem;
+        }
+        #project-modal.savy-case #modal-desc {
+            color: #d3dacd !important;
+        }
+        .savy-intro {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(1.5rem, 4vw, 3rem);
+            border: 1px solid #353e30;
+            background: linear-gradient(135deg, #171f13, #0b100c 65%);
+        }
+        .savy-intro-kicker,
+        .savy-intro-foot {
+            color: #b2dc0e;
+            font: 500 0.7rem/1.5 "DM Mono", monospace;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .savy-intro h4 {
+            position: relative;
+            z-index: 1;
+            max-width: 10ch;
+            margin: 2.5rem 0 1.5rem;
+            color: #f5f7ef;
+            font: 600 clamp(2.8rem, 7vw, 5.75rem)/0.94 "Manrope", sans-serif;
+            letter-spacing: -0.07em;
+        }
+        .savy-intro h4 span {
+            color: #b2dc0e;
+        }
+        #modal-desc .savy-intro-copy {
+            position: relative;
+            z-index: 1;
+            max-width: 38rem;
+            margin: 0;
+            color: #c0c9b9;
+            font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+            line-height: 1.7;
+        }
+        .savy-intro-mark {
+            position: absolute;
+            right: clamp(-2rem, 2vw, 1.5rem);
+            top: 3rem;
+            width: clamp(9rem, 27vw, 18rem);
+            aspect-ratio: 2 / 1;
+            opacity: 0.18;
+            pointer-events: none;
+        }
+        .savy-intro-mark::before,
+        .savy-intro-mark::after {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            border: 1px solid #fff;
+            content: "";
+        }
+        .savy-intro-mark::before {
+            left: 0;
+            top: 0;
+            border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+            background: #b2dc0e;
+        }
+        .savy-intro-mark::after {
+            right: 0;
+            top: 50%;
+            border-radius: 0 0 50% 50% / 0 0 100% 100%;
+            background: #14dad8;
+        }
+        .savy-intro-foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 2.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #48533e;
+        }
+        #modal-gallery.savy-gallery {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: clamp(0.75rem, 2vw, 1.25rem);
+            counter-reset: savy-frame;
+        }
+        #modal-gallery.savy-gallery > div {
+            position: relative;
+            min-width: 0;
+            border: 1px solid #303a2d !important;
+            border-radius: 0;
+            background: #111610 !important;
+            counter-increment: savy-frame;
+        }
+        #modal-gallery.savy-gallery > div:nth-child(-n+3) {
+            grid-column: 1 / -1;
+        }
+        #modal-gallery.savy-gallery > div::before {
+            position: absolute;
+            z-index: 1;
+            top: 1rem;
+            left: 1rem;
+            padding: 0.45rem 0.6rem;
+            background: #b2dc0e;
+            color: #0a0c08;
+            content: "0" counter(savy-frame);
+            font: 600 0.7rem/1 "DM Mono", monospace;
+            pointer-events: none;
+        }
+        #modal-gallery.savy-gallery button {
+            position: relative;
+            overflow: hidden;
+            background: #000;
+        }
+        #modal-gallery.savy-gallery button:focus-visible {
+            outline: 3px solid #14dad8;
+            outline-offset: -3px;
+        }
+        #modal-gallery.savy-gallery > div:nth-child(n+4) button {
+            aspect-ratio: 4 / 3;
+        }
+        #modal-gallery.savy-gallery > div:nth-child(n+4) img {
+            height: 100%;
+            object-fit: contain;
+        }
+        #modal-gallery.savy-gallery p,
+        #modal-gallery.savy-gallery > div:first-child p {
+            min-height: 4.5rem;
+            padding: 1rem 1.2rem;
+            border-top: 1px solid #303a2d;
+            color: #d9e1d3;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        @media (max-width: 640px) {
+            .savy-intro h4 {
+                margin-top: 2rem;
+            }
+            .savy-intro-foot {
+                flex-direction: column;
+                gap: 0.35rem;
+            }
+            #modal-gallery.savy-gallery {
+                grid-template-columns: 1fr;
+            }
+            #modal-gallery.savy-gallery > div:nth-child(-n+3) {
+                grid-column: auto;
+            }
+        }
+
+        .work-card-art-ricardo {
+            background: #000;
+        }
+        .work-card-art-ricardo img {
+            object-fit: contain;
+            filter: invert(1);
+        }
+        .work-card:hover .work-card-art-ricardo img {
+            filter: invert(1);
+        }
+        .orbit-node[data-project-id="ricardo"] img {
+            object-fit: contain;
+            background: #fff;
+            filter: invert(1);
+        }
+        .orbit-node[data-project-id="ricardo"]:hover img,
+        .orbit-node[data-project-id="ricardo"].is-selected img {
+            filter: invert(1);
+        }
+        .project-orbit-stage .orbit-core-image img[src$="assets/ricardo/thumbnail.jpg"] {
+            object-fit: contain;
+            background: #fff;
+            filter: invert(1);
+            transform: none;
+        }
+        #project-modal.ricardo-case .modal-content-panel {
+            width: min(100%, 1100px);
+            border-color: #5b5146;
+            background: #171411;
+        }
+        #project-modal.ricardo-case .modal-content-panel > div:first-child {
+            border-color: #554a3d !important;
+            background: #171411;
+        }
+        #project-modal.ricardo-case #modal-title {
+            color: #fbf1d8 !important;
+        }
+        #project-modal.ricardo-case .modal-content-panel > div:nth-child(2) {
+            padding: clamp(1.2rem, 5vw, 3.75rem);
+            background: #171411;
+        }
+        #project-modal.ricardo-case .modal-content-panel > div:nth-child(2) > div:first-child {
+            max-width: none;
+        }
+        #project-modal.ricardo-case #modal-tags span {
+            border-color: #665746 !important;
+            color: #ead9bd !important;
+        }
+        #project-modal.ricardo-case #modal-tags {
+            margin-bottom: 2rem;
+        }
+        .ricardo-intro {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(1.5rem, 4vw, 3rem);
+            border: 1px solid #d5bd98;
+            background: #f7edcf;
+            color: #231b16;
+        }
+        .ricardo-intro::after {
+            position: absolute;
+            top: -3rem;
+            right: -2rem;
+            width: clamp(10rem, 26vw, 19rem);
+            aspect-ratio: 1;
+            border: 1px solid rgba(121, 71, 37, 0.18);
+            background:
+                linear-gradient(45deg, transparent 49.7%, rgba(121, 71, 37, 0.22) 50%, transparent 50.3%),
+                linear-gradient(-45deg, transparent 49.7%, rgba(121, 71, 37, 0.22) 50%, transparent 50.3%),
+                #e8b279;
+            opacity: 0.5;
+            transform: rotate(12deg);
+            content: "";
+            pointer-events: none;
+        }
+        .ricardo-intro-kicker,
+        .ricardo-intro-foot {
+            position: relative;
+            z-index: 1;
+            color: #a63a19;
+            font: 500 0.7rem/1.5 "DM Mono", monospace;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .ricardo-intro h4 {
+            position: relative;
+            z-index: 1;
+            max-width: 12ch;
+            margin: 2.5rem 0 1.5rem;
+            color: #231b16;
+            font: 600 clamp(2.8rem, 7vw, 5.75rem)/0.94 "Manrope", sans-serif;
+            letter-spacing: -0.07em;
+        }
+        .ricardo-intro h4 span {
+            color: #b9411f;
+        }
+        #modal-desc .ricardo-intro-copy {
+            position: relative;
+            z-index: 1;
+            max-width: 38rem;
+            margin: 0;
+            color: #59483a;
+            font-size: clamp(0.95rem, 1.6vw, 1.1rem);
+            line-height: 1.7;
+        }
+        .ricardo-intro-foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 2.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid #cbb997;
+        }
+        #modal-gallery.ricardo-gallery {
+            gap: clamp(1rem, 3vw, 2rem);
+            counter-reset: ricardo-piece;
+        }
+        #modal-gallery.ricardo-gallery > div {
+            position: relative;
+            border: 1px solid #51463b !important;
+            border-radius: 0;
+            background: #25201b !important;
+            counter-increment: ricardo-piece;
+        }
+        #modal-gallery.ricardo-gallery > div::before {
+            display: table;
+            margin: 0.75rem 1rem;
+            padding: 0.45rem 0.6rem;
+            background: #b9411f;
+            color: #fffaf0;
+            content: "0" counter(ricardo-piece);
+            font: 600 0.7rem/1 "DM Mono", monospace;
+            pointer-events: none;
+        }
+        #modal-gallery.ricardo-gallery > div > button {
+            overflow: hidden;
+            background: #fdf6d4;
+        }
+        #modal-gallery.ricardo-gallery > div > button img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+        #modal-gallery.ricardo-gallery .product-detail-images {
+            gap: 0.75rem;
+            padding: 1rem 1rem 0;
+        }
+        #modal-gallery.ricardo-gallery .product-detail-images button {
+            overflow: hidden;
+            aspect-ratio: 16 / 10;
+            background: #111;
+        }
+        #modal-gallery.ricardo-gallery .product-detail-images img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+            background: #111;
+            object-fit: contain;
+        }
+        #modal-gallery.ricardo-gallery button:focus-visible {
+            outline: 3px solid #f4a451;
+            outline-offset: -3px;
+        }
+        #modal-gallery.ricardo-gallery p {
+            margin: 0;
+            padding: 1.2rem;
+            color: #e6d9c6;
+            font-size: 0.9rem;
+            line-height: 1.6;
+        }
+        @media (max-width: 640px) {
+            .ricardo-intro h4 {
+                margin-top: 2rem;
+            }
+            .ricardo-intro-foot {
+                flex-direction: column;
+                gap: 0.35rem;
+            }
+            #modal-gallery.ricardo-gallery .product-detail-images {
+                gap: 0.5rem;
+                padding: 0.5rem 0.5rem 0;
+            }
+        }
+
+        .work-card-art img {
+            object-fit: contain;
+        }
+        .work-card:hover .work-card-art img {
+            transform: none;
+        }
+        .work-card .work-card-art {
+            background: #000;
+        }
+        .work-card .work-card-art::after {
+            display: none;
+        }
+        .work-card .work-card-art img {
+            position: relative;
+            z-index: 1;
+            width: 82%;
+            height: 82%;
+            padding: 0;
+            background: transparent;
+            filter: none;
+        }
+        .work-card:hover .work-card-art img {
+            filter: none;
+        }
+        .work-card .work-card-art-savy img {
+            width: 100%;
+            height: 100%;
+        }
+        .work-card .work-card-art-radhe,
+        .work-card .work-card-art-echoes,
+        .work-card .work-card-art-tune,
+        .work-card .work-card-art-leopard {
+            background: #010303;
+        }
+        .work-card .work-card-art-echoes img,
+        .work-card .work-card-art-leopard img {
+            width: 100%;
+            height: 100%;
+        }
+        .work-card .work-card-art-radhe img,
+        .work-card:hover .work-card-art-radhe img {
+            width: 100%;
+            height: 100%;
+            transform: scale(1.18);
+        }
+        .work-card .work-card-art-tune img {
+            width: 100%;
+            height: 100%;
+        }
+        .work-card .work-card-art-ricardo img {
+            width: 66%;
+            height: 66%;
+            filter: invert(1);
+        }
+        .work-card:hover .work-card-art-ricardo img {
+            filter: invert(1);
+        }
+        .work-card .work-card-art-groove {
+            background: #161616;
+        }
+        .work-card .work-card-art-paper {
+            background: #fff;
+        }
+        .work-card-art-cutting::before {
+            position: absolute;
+            inset: -10%;
+            background-position: center;
+            background-size: cover;
+            filter: blur(24px) brightness(0.55);
+            opacity: 0.6;
+            content: "";
+            pointer-events: none;
+        }
+        .work-card-art-cutting::before {
+            background-image: url("assets/cutting-threshold/room-experience.jpg");
+        }
+        .work-card .work-card-number,
+        .work-card .work-card-open {
+            z-index: 2;
+            background: rgba(10, 12, 9, 0.65);
+        }
+        .work-card .work-card-art-original {
+            background: var(--surface);
+        }
+        .work-card .work-card-art-original::after {
+            display: block;
+        }
+        .work-card .work-card-art-original img {
+            position: static;
+            z-index: auto;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: contrast(1.04);
+        }
+        .work-card .work-card-art-original-cover img {
+            object-fit: cover;
+        }
+        .work-card .work-card-art-original.work-card-art-ui img {
+            background: #e7e8e4;
+        }
+        .work-card:hover .work-card-art-original img {
+            transform: scale(1.07);
+            filter: contrast(1.04);
+        }
+        .work-card .work-card-art-original .work-card-number,
+        .work-card .work-card-art-original .work-card-open {
+            z-index: 1;
+            background: rgba(10, 12, 9, 0.2);
+        }
+        .work-card:hover .work-card-art-original .work-card-open {
+            background: var(--accent);
+        }
+        html.scroll-motion .work-card-feature .work-card-art img {
+            scale: 1;
+            translate: none;
+        }
+        .project-orbit-stage .orbit-core-image img {
+            object-fit: contain;
+            transform: none;
+        }
+        .project-orbit-stage .orbit-core-image img[src$="assets/cutting-threshold/room-experience.jpg"] {
+            object-fit: cover;
+        }
+        .project-orbit-stage .orbit-core-image img[src$="assets/stillness-in-sound/mandala-thumbnail.png"],
+        .project-orbit-stage .orbit-core-image img[src$="assets/savy-greentech/savy%20logo.png"] {
+            background: #000;
+        }
+        .project-orbit-stage .orbit-core-image img[src$="assets/groovebox/cassette-thumbnail.png"],
+        .orbit-node[data-project-id="groovebox"] img {
+            object-fit: contain;
+            background: #161616;
+        }
+        .project-orbit-stage .orbit-core-image img[src$="assets/echoes/echoes%20thumbnail.png"],
+        .project-orbit-stage .orbit-core-image img[src$="assets/tune-weaver/tuneweaver%20thumbnail.png"],
+        .project-orbit-stage .orbit-core-image img[src$="assets/leopard-of-gummalpur/gummalpur%20thumbnail.png"] {
+            background: #010303;
+        }
+        .project-orbit-stage .orbit-core-image img[src$="assets/radhe-shyam-bakery/Radhe%20Shyam%20Thumbnail.png"] {
+            background: #010303;
+            transform: scale(1.18);
+        }
+        .project-orbit-stage .orbit-core-image img.is-changing[src$="assets/radhe-shyam-bakery/Radhe%20Shyam%20Thumbnail.png"] {
+            transform: scale(1.25);
+        }
+        .project-orbit-stage .orbit-core-image img[src$="assets/resonant-habitat/sensor-node.jpg"] {
+            object-fit: cover;
+            transform: scale(1.02);
+        }
+        .project-orbit-stage .orbit-core-image img.is-changing[src$="assets/resonant-habitat/sensor-node.jpg"] {
+            transform: scale(1.1);
+        }
+        #project-modal.editorial-case {
+            --case-accent: #d6bd8b;
+            --case-bg: #1b1815;
+            --case-pattern: rgba(214, 189, 139, 0.13);
+        }
+        #project-modal.editorial-case[data-case-theme="cutting-threshold"] {
+            --case-accent: #f0ad72;
+            --case-bg: #241713;
+            --case-pattern: rgba(240, 173, 114, 0.16);
+        }
+        #project-modal.editorial-case[data-case-theme="resonant-habitat"] {
+            --case-accent: #b6d5bd;
+            --case-bg: #14221e;
+            --case-pattern: rgba(182, 213, 189, 0.14);
+        }
+        #project-modal.editorial-case[data-case-theme="stillness-sound"] {
+            --case-accent: #f3bb75;
+            --case-bg: #28190f;
+            --case-pattern: rgba(243, 187, 117, 0.15);
+        }
+        #project-modal.editorial-case[data-case-theme="leopard-gummalpur"] {
+            --case-accent: #d1d99b;
+            --case-bg: #171d16;
+            --case-pattern: rgba(209, 217, 155, 0.13);
+        }
+        #project-modal.editorial-case[data-case-theme="groovebox"] {
+            --case-accent: #f5b5a8;
+            --case-bg: #251921;
+            --case-pattern: rgba(245, 181, 168, 0.14);
+        }
+        #project-modal.editorial-case[data-case-theme="radhe-shyam-bakery"] {
+            --case-accent: #efd39c;
+            --case-bg: #182332;
+            --case-pattern: rgba(239, 211, 156, 0.14);
+        }
+        #project-modal.editorial-case[data-case-theme="tune-weaver"] {
+            --case-accent: #d0c4eb;
+            --case-bg: #201c2b;
+            --case-pattern: rgba(208, 196, 235, 0.14);
+        }
+        #project-modal.editorial-case[data-case-theme="echoes"] {
+            --case-accent: #b5d9d4;
+            --case-bg: #182523;
+            --case-pattern: rgba(181, 217, 212, 0.14);
+        }
+        #project-modal.editorial-case .modal-content-panel {
+            width: min(100%, 1100px);
+            border-color: #514d47;
+            background: #11110f;
+        }
+        #project-modal.editorial-case .modal-content-panel > div:first-child {
+            border-color: #514d47 !important;
+            background: #11110f;
+        }
+        #project-modal.editorial-case #modal-title {
+            color: #f5f2ea !important;
+        }
+        #project-modal.editorial-case .modal-content-panel > div:nth-child(2) {
+            padding: clamp(1.2rem, 5vw, 3.75rem);
+            background: #11110f;
+        }
+        #project-modal.editorial-case .modal-content-panel > div:nth-child(2) > div:first-child {
+            max-width: none;
+        }
+        #project-modal.editorial-case #modal-tags {
+            margin-bottom: 2rem;
+        }
+        #project-modal.editorial-case #modal-tags span {
+            border-color: #5b5750 !important;
+            color: #e8e2d6 !important;
+        }
+        .case-intro {
+            position: relative;
+            overflow: hidden;
+            padding: clamp(1.5rem, 4vw, 3rem);
+            border: 1px solid var(--case-pattern);
+            background: var(--case-bg);
+        }
+        .case-intro::after {
+            position: absolute;
+            top: -4rem;
+            right: -3rem;
+            width: clamp(13rem, 35vw, 24rem);
+            aspect-ratio: 1;
+            border: 1px solid var(--case-pattern);
+            border-radius: 50%;
+            background: repeating-radial-gradient(circle, transparent 0 1.7rem, var(--case-pattern) 1.75rem 1.8rem, transparent 1.85rem 3.4rem);
+            content: "";
+            pointer-events: none;
+        }
+        #project-modal[data-case-theme="leopard-gummalpur"] .case-intro::after {
+            border-radius: 0;
+            background: linear-gradient(135deg, transparent 35%, var(--case-pattern) 35% 65%, transparent 65%);
+            transform: rotate(-15deg);
+        }
+        #project-modal[data-case-theme="groovebox"] .case-intro::after,
+        #project-modal[data-case-theme="tune-weaver"] .case-intro::after {
+            border-radius: 0;
+            background: repeating-linear-gradient(90deg, transparent 0 1.5rem, var(--case-pattern) 1.5rem 1.65rem, transparent 1.65rem 3rem);
+            transform: rotate(-12deg);
+        }
+        #project-modal[data-case-theme="radhe-shyam-bakery"] .case-intro::after {
+            border-radius: 0;
+            background: repeating-linear-gradient(45deg, transparent 0 2rem, var(--case-pattern) 2rem 2.1rem, transparent 2.1rem 4rem),
+                repeating-linear-gradient(-45deg, transparent 0 2rem, var(--case-pattern) 2rem 2.1rem, transparent 2.1rem 4rem);
+        }
+        .case-intro-kicker,
+        .case-intro-foot {
+            position: relative;
+            z-index: 1;
+            color: var(--case-accent);
+            font: 500 0.7rem/1.5 "DM Mono", monospace;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+        .case-intro h4 {
+            position: relative;
+            z-index: 1;
+            max-width: 14ch;
+            margin: 2.5rem 0;
+            color: #f7f4ec;
+            font: 600 clamp(2.6rem, 6.5vw, 5.5rem)/0.98 "Manrope", sans-serif;
+            letter-spacing: -0.07em;
+        }
+        .case-intro h4 span {
+            color: var(--case-accent);
+        }
+        .case-intro-foot {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--case-pattern);
+        }
+        #project-modal.editorial-case #modal-desc > p,
+        #project-modal.editorial-case #modal-desc > h4,
+        #project-modal.editorial-case #modal-desc > ol {
+            max-width: 52rem;
+        }
+        #project-modal.editorial-case #modal-desc > h4 {
+            margin-top: 2rem;
+            color: #f5f2ea;
+        }
+        #project-modal.editorial-case #modal-desc > p {
+            margin-top: 1rem;
+            color: #d0cbc0;
+            font-size: 0.98rem;
+            line-height: 1.75;
+        }
+        #project-modal.editorial-case #modal-desc .tuneweaver-workflow h5 {
+            color: var(--case-accent);
+        }
+        #project-modal.editorial-case #modal-desc .tuneweaver-workflow p,
+        #project-modal.editorial-case #modal-desc .tuneweaver-project-note {
+            color: #d0cbc0;
+        }
+        #project-modal.editorial-case #modal-gallery {
+            gap: clamp(0.75rem, 2vw, 1.25rem);
+            counter-reset: case-frame;
+        }
+        #project-modal.editorial-case #modal-gallery > div {
+            min-width: 0;
+            border: 1px solid #49443c !important;
+            border-radius: 0;
+            background: #1d1b18 !important;
+            counter-increment: case-frame;
+        }
+        #project-modal.editorial-case #modal-gallery > div::before {
+            display: table;
+            margin: 0.65rem 0.85rem;
+            color: var(--case-accent);
+            content: "0" counter(case-frame) " / VIEW";
+            font: 500 0.65rem/1.3 "DM Mono", monospace;
+            letter-spacing: 0.08em;
+        }
+        #project-modal.editorial-case #modal-gallery p {
+            padding: 1rem;
+            color: #ded8cc;
+            font-size: 0.85rem;
+            line-height: 1.55;
+        }
+        #project-modal.editorial-case #modal-gallery img:hover {
+            transform: none;
+        }
+        #project-modal.editorial-case #modal-gallery button:focus-visible {
+            outline: 3px solid var(--case-accent);
+            outline-offset: -3px;
+        }
+        @media (max-width: 640px) {
+            .case-intro h4 {
+                margin: 2rem 0;
+            }
+            .case-intro-foot {
+                flex-direction: column;
+                gap: 0.35rem;
+            }
+        }
+
+        #capabilities .practice-room-inner {
+            position: relative;
+            z-index: 1;
+        }
+        .about-tree-backdrop {
+            position: absolute;
+            z-index: 0;
+            top: -3rem;
+            right: -4rem;
+            width: min(67vw, 58rem);
+            height: min(76vw, 62rem);
+            overflow: hidden;
+            opacity: 0.48;
+            pointer-events: none;
+        }
+        .about-tree-art {
+            width: 100%;
+            height: 100%;
+            transform: translate(var(--tree-wind-x, 0px), var(--tree-wind-y, 0px));
+            transition: transform 1.2s ease-out;
+        }
+        .about-tree-art svg {
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            transform-origin: 60% 100%;
+        }
+        .about-tree-leaf {
+            position: absolute;
+            top: var(--leaf-top);
+            left: var(--leaf-left);
+            width: var(--leaf-size, 6px);
+            height: calc(var(--leaf-size, 6px) * 1.6);
+            border-radius: 100% 0 100% 0;
+            background: #a4d8cf;
+            opacity: 0;
+        }
+        @media (prefers-reduced-motion: no-preference) {
+            .about-tree-art svg {
+                animation: about-tree-sway 12s ease-in-out infinite alternate;
+            }
+            .about-tree-leaf {
+                animation: about-leaf-fall var(--leaf-duration, 9s) linear var(--leaf-delay, 0s) infinite;
+            }
+            html.scroll-motion .skills-heading h2,
+            html.scroll-motion #diary-title,
+            html.scroll-motion #about-title,
+            html.scroll-motion .about-contact h3 {
+                translate: 0 var(--scroll-shift, 0px);
+            }
+        }
+        @keyframes about-tree-sway {
+            from { transform: rotate(-1.3deg); }
+            to { transform: rotate(1.3deg); }
+        }
+        @keyframes about-leaf-fall {
+            0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0deg); }
+            12% { opacity: 0.85; }
+            85% { opacity: 0.65; }
+            100% { opacity: 0; transform: translate3d(var(--leaf-drift, 60px), 250px, 0) rotate(300deg); }
+        }
+        @media (max-width: 700px) {
+            .about-tree-backdrop {
+                top: 0;
+                right: -7rem;
+                width: 110%;
+                height: 32rem;
+                opacity: 0.32;
+            }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .about-tree-art { transition: none; }
+            .about-tree-leaf { display: none; }
+        }
     </style>
     <script>
         if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
@@ -8801,6 +10309,7 @@
                 <a class="site-brand" href="#top" aria-label="Rushaan Kuduchkar home">RK<span>.</span></a>
                 <div id="primary-links" class="site-nav-links">
                     <a href="#archive">Work</a>
+                    <a href="#skills">Skills</a>
                     <a href="#groovebox">Play</a>
                     <a href="#photography">Images</a>
                     <a href="#about">About</a>
@@ -8813,6 +10322,7 @@
             </div>
             <div id="mobile-menu" class="site-mobile-menu" hidden>
                 <a href="#archive">Work</a>
+                <a href="#skills">Skills</a>
                 <a href="#groovebox">Play</a>
                 <a href="#photography">Images</a>
                 <a href="#about">About</a>
@@ -8864,13 +10374,13 @@
                                 <button class="orbit-node is-selected" type="button" data-orbit-project data-project-id="cutting-threshold" data-title="The Cutting Threshold" data-category="Immersive installation / TouchDesigner" data-image="assets/cutting-threshold/room-experience.jpg" data-alt="An immersive projected room from The Cutting Threshold" aria-pressed="true" aria-label="Select project 1: The Cutting Threshold"><img src="assets/cutting-threshold/room-experience.jpg" alt=""><span>01</span></button>
                                 <button class="orbit-node" type="button" data-orbit-project data-project-id="resonant-habitat" data-title="Resonant Habitat" data-category="Calm technology / Passive sensing" data-image="assets/resonant-habitat/sensor-node.jpg" data-alt="Resonant Habitat passive sensing node" aria-pressed="false" aria-label="Select project 2: Resonant Habitat"><img src="assets/resonant-habitat/sensor-node.jpg" alt=""><span>02</span></button>
                                 <button class="orbit-node" type="button" data-orbit-project data-project-id="stillness-sound" data-title="Stillness in Sound" data-category="Interactive installation / Sound" data-image="assets/stillness-in-sound/mandala-thumbnail.png" data-alt="Orange and gold mandala artwork from Stillness in Sound" aria-pressed="false" aria-label="Select project 3: Stillness in Sound"><img src="assets/stillness-in-sound/mandala-thumbnail.png" alt=""><span>03</span></button>
-                                <button class="orbit-node" type="button" data-orbit-project data-project-id="leopard-gummalpur" data-title="The Leopard of Gummalpur" data-category="Physical interaction / Projection" data-image="assets/leopard-of-gummalpur/thumbnail.jpg" data-alt="Archival image from The Leopard of Gummalpur" aria-pressed="false" aria-label="Select project 4: The Leopard of Gummalpur"><img src="assets/leopard-of-gummalpur/thumbnail.jpg" alt=""><span>04</span></button>
-                                <button class="orbit-node" type="button" data-orbit-project data-project-id="groovebox" data-title="Cassette Groovebox" data-category="Playful instrument / p5.js" data-image="assets/groovebox/cassette-thumbnail.png" data-alt="Cassette Groovebox interface" aria-pressed="false" aria-label="Select project 5: Cassette Groovebox"><img src="assets/groovebox/cassette-thumbnail.png" alt=""><span>05</span></button>
-                                <button class="orbit-node" type="button" data-orbit-project data-project-id="savy-greentech" data-title="Savy Greentech" data-category="Visual identity / Communication" data-image="assets/savy-greentech/logo-thumbnail.png" data-alt="Savy Greentech identity mark" aria-pressed="false" aria-label="Select project 6: Savy Greentech"><img src="assets/savy-greentech/logo-thumbnail.png" alt=""><span>06</span></button>
+                                <button class="orbit-node" type="button" data-orbit-project data-project-id="leopard-gummalpur" data-title="The Leopard of Gummalpur" data-category="Physical interaction / Projection" data-image="assets/leopard-of-gummalpur/gummalpur%20thumbnail.png" data-alt="White interwoven motif on black for The Leopard of Gummalpur" aria-pressed="false" aria-label="Select project 4: The Leopard of Gummalpur"><img src="assets/leopard-of-gummalpur/gummalpur%20thumbnail.png" alt=""><span>04</span></button>
+                                <button class="orbit-node" type="button" data-orbit-project data-project-id="radhe-shyam-bakery" data-title="Radhe Shyam Bakery" data-category="Packaging / Communication" data-image="assets/radhe-shyam-bakery/Radhe%20Shyam%20Thumbnail.png" data-alt="Radhe Shyam Bakery logo in white on black" aria-pressed="false" aria-label="Select project 5: Radhe Shyam Bakery"><img src="assets/radhe-shyam-bakery/Radhe%20Shyam%20Thumbnail.png" alt=""><span>05</span></button>
+                                <button class="orbit-node" type="button" data-orbit-project data-project-id="savy-greentech" data-title="Savy Greentech" data-category="Visual identity / Communication" data-image="assets/savy-greentech/savy%20logo.png" data-alt="Savy Greentech identity mark" aria-pressed="false" aria-label="Select project 6: Savy Greentech"><img src="assets/savy-greentech/savy%20logo.png" alt=""><span>06</span></button>
                                 <button class="orbit-node" type="button" data-orbit-project data-project-id="ricardo" data-title="Ricardo Ceramica" data-category="Relationship design / Communication" data-image="assets/ricardo/thumbnail.jpg" data-alt="Ricardo Ceramica logo" aria-pressed="false" aria-label="Select project 7: Ricardo Ceramica"><img src="assets/ricardo/thumbnail.jpg" alt=""><span>07</span></button>
-                                <button class="orbit-node" type="button" data-orbit-project data-project-id="radhe-shyam-bakery" data-title="Radhe Shyam Bakery" data-category="Packaging / Communication" data-image="assets/radhe-shyam-bakery/farali-biscuits-thumbnail.png" data-alt="Farali biscuits packaging for Radhe Shyam Bakery" aria-pressed="false" aria-label="Select project 8: Radhe Shyam Bakery"><img src="assets/radhe-shyam-bakery/farali-biscuits-thumbnail.png" alt=""><span>08</span></button>
-                                <button class="orbit-node" type="button" data-orbit-project data-project-id="tune-weaver" data-title="TuneWeaver 2.0" data-category="Creative tool / Interface" data-image="assets/tune-weaver/tuneweaver-live-thumbnail.png" data-alt="TuneWeaver music sketchpad interface" aria-pressed="false" aria-label="Select project 9: TuneWeaver 2.0"><img src="assets/tune-weaver/tuneweaver-live-thumbnail.png" alt=""><span>09</span></button>
-                                <button class="orbit-node" type="button" data-orbit-project data-project-id="echoes" data-title="Echoes." data-category="Social reflection / Interface" data-image="assets/echoes/echoes-live-thumbnail.png" data-alt="Echoes social mirror landing page" aria-pressed="false" aria-label="Select project 10: Echoes"><img src="assets/echoes/echoes-live-thumbnail.png" alt=""><span>10</span></button>
+                                <button class="orbit-node" type="button" data-orbit-project data-project-id="tune-weaver" data-title="TuneWeaver 2.0" data-category="Creative tool / Interface" data-image="assets/tune-weaver/tuneweaver%20thumbnail.png" data-alt="TuneWeaver logo in white on black" aria-pressed="false" aria-label="Select project 8: TuneWeaver 2.0"><img src="assets/tune-weaver/tuneweaver%20thumbnail.png" alt=""><span>08</span></button>
+                                <button class="orbit-node" type="button" data-orbit-project data-project-id="groovebox" data-title="Cassette Groovebox" data-category="Playful instrument / p5.js" data-image="assets/groovebox/cassette-thumbnail.png" data-alt="Cassette Groovebox interface" aria-pressed="false" aria-label="Select project 9: Cassette Groovebox"><img src="assets/groovebox/cassette-thumbnail.png" alt=""><span>09</span></button>
+                                <button class="orbit-node" type="button" data-orbit-project data-project-id="echoes" data-title="Echoes." data-category="Social reflection / Interface" data-image="assets/echoes/echoes%20thumbnail.png" data-alt="Echoes logo in white on black" aria-pressed="false" aria-label="Select project 10: Echoes"><img src="assets/echoes/echoes%20thumbnail.png" alt=""><span>10</span></button>
                             </div>
                             <button class="showcase-step" type="button" data-showcase-next aria-label="Next project">&rarr;</button>
                         </div>
@@ -8909,11 +10419,11 @@
                 </div>
                 <div id="project-showcase" class="work-atlas">
                     <a href="#archive" onclick="openModal('cutting-threshold', event)" class="work-card work-card-feature" data-project-category="New Media" aria-label="Open The Cutting Threshold project">
-                        <div class="work-card-art"><img src="assets/cutting-threshold/room-experience.jpg" alt="Visitors inside The Cutting Threshold immersive installation" loading="lazy" decoding="async"><span class="work-card-number">01</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
+                        <div class="work-card-art work-card-art-cutting"><img src="assets/cutting-threshold/room-experience.jpg" alt="Visitors inside The Cutting Threshold immersive installation" loading="lazy" decoding="async"><span class="work-card-number">01</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
                         <div class="work-card-info"><span class="work-card-kind">Immersive experience <span>New media</span></span><h3>The Cutting<br>Threshold</h3><p>A three-minute chai pause, translated into an interactive room of light, movement, and spatial sound.</p><span class="work-card-cta">Enter the project <b>&rarr;</b></span></div>
                     </a>
                     <a href="#archive" onclick="openModal('resonant-habitat', event)" class="work-card" data-project-category="New Media" aria-label="Open Resonant Habitat project">
-                        <div class="work-card-art"><img src="assets/resonant-habitat/sensor-node.jpg" alt="Resonant Habitat passive sensing node" loading="lazy" decoding="async"><span class="work-card-number">02</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
+                        <div class="work-card-art work-card-art-original work-card-art-original-cover"><img src="assets/resonant-habitat/sensor-node.jpg" alt="Resonant Habitat passive sensing node" loading="lazy" decoding="async"><span class="work-card-number">02</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
                         <div class="work-card-info"><span class="work-card-kind">Calm technology <span>New media</span></span><h3>Resonant Habitat</h3><p>A calm home that responds without a screen.</p></div>
                     </a>
                     <a href="#archive" onclick="openModal('stillness-sound', event)" class="work-card" data-project-category="New Media" aria-label="Open Stillness in Sound project">
@@ -8921,87 +10431,52 @@
                         <div class="work-card-info"><span class="work-card-kind">Sound &amp; stillness <span>New media</span></span><h3>Stillness in Sound</h3><p>An installation where slowing down lets sound and visuals come into focus.</p></div>
                     </a>
                     <a href="#archive" onclick="openModal('leopard-gummalpur', event)" class="work-card" data-project-category="New Media" aria-label="Open The Leopard of Gummalpur project">
-                        <div class="work-card-art"><img src="assets/leopard-of-gummalpur/thumbnail.jpg" alt="Archival image from The Leopard of Gummalpur" loading="lazy" decoding="async"><span class="work-card-number">04</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
+                        <div class="work-card-art work-card-art-leopard"><img src="assets/leopard-of-gummalpur/gummalpur%20thumbnail.png" alt="White interwoven motif on black for The Leopard of Gummalpur" loading="lazy" decoding="async"><span class="work-card-number">04</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
                         <div class="work-card-info"><span class="work-card-kind">Physical interaction <span>New media</span></span><h3>The Leopard of Gummalpur</h3><p>A projected story revealed through a custom flashlight.</p></div>
                     </a>
-                    <a href="#archive" onclick="openModal('groovebox', event)" class="work-card" data-project-category="New Media" aria-label="Open Cassette Groovebox project">
-                        <div class="work-card-art work-card-art-groove"><img src="assets/groovebox/cassette-thumbnail.png" alt="Cassette Groovebox interface with colorful tracks" loading="lazy" decoding="async"><span class="work-card-number">05</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
-                        <div class="work-card-info"><span class="work-card-kind">Playful instrument <span>New media</span></span><h3>Cassette Groovebox</h3><p>A browser instrument for layering melodies, chords, and percussion.</p></div>
+                    <a href="#archive" onclick="openModal('radhe-shyam-bakery', event)" class="work-card" data-project-category="Communication" aria-label="Open Radhe Shyam Bakery project">
+                        <div class="work-card-art work-card-art-radhe"><img src="assets/radhe-shyam-bakery/Radhe%20Shyam%20Thumbnail.png" alt="Radhe Shyam Bakery logo in white on black" loading="lazy" decoding="async"><span class="work-card-number">05</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
+                        <div class="work-card-info"><span class="work-card-kind">Packaging <span>Communication</span></span><h3>Radhe Shyam Bakery</h3><p>Packaging for handmade Farali biscuits and a familiar local favourite.</p></div>
                     </a>
                     <a href="#archive" onclick="openModal('savy-greentech', event)" class="work-card" data-project-category="Communication" aria-label="Open Savy Greentech project">
-                        <div class="work-card-art work-card-art-paper"><img src="assets/savy-greentech/logo-thumbnail.png" alt="Savy Greentech identity mark" loading="lazy" decoding="async"><span class="work-card-number">06</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
+                        <div class="work-card-art work-card-art-savy"><img src="assets/savy-greentech/savy%20logo.png" alt="Savy Greentech identity mark" loading="lazy" decoding="async"><span class="work-card-number">06</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
                         <div class="work-card-info"><span class="work-card-kind">Visual identity <span>Communication</span></span><h3>Savy Greentech</h3><p>A living identity shaped around continuity and sustainable progress.</p></div>
                     </a>
                     <a href="#archive" onclick="openModal('ricardo', event)" class="work-card" data-project-category="Communication" aria-label="Open Ricardo Ceramica project">
-                        <div class="work-card-art work-card-art-paper"><img src="assets/ricardo/thumbnail.jpg" alt="Ricardo Ceramica logo" loading="lazy" decoding="async"><span class="work-card-number">07</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
+                        <div class="work-card-art work-card-art-ricardo"><img src="assets/ricardo/thumbnail.jpg" alt="Ricardo Ceramica logo" loading="lazy" decoding="async"><span class="work-card-number">07</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
                         <div class="work-card-info"><span class="work-card-kind">Relationship design <span>Communication</span></span><h3>Ricardo Ceramica</h3><p>Relationship-marketing concepts shaped around meaningful tile gifts.</p></div>
                     </a>
-                    <a href="#archive" onclick="openModal('radhe-shyam-bakery', event)" class="work-card" data-project-category="Communication" aria-label="Open Radhe Shyam Bakery project">
-                        <div class="work-card-art work-card-art-paper"><img src="assets/radhe-shyam-bakery/farali-biscuits-thumbnail.png" alt="Farali biscuit packaging for Radhe Shyam Bakery" loading="lazy" decoding="async"><span class="work-card-number">08</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
-                        <div class="work-card-info"><span class="work-card-kind">Packaging <span>Communication</span></span><h3>Radhe Shyam Bakery</h3><p>Packaging for handmade Farali biscuits and a familiar local favourite.</p></div>
-                    </a>
                     <a href="#archive" onclick="openModal('tune-weaver', event)" class="work-card" data-project-category="UI Design" aria-label="Open TuneWeaver project">
-                        <div class="work-card-art work-card-art-ui"><img src="assets/tune-weaver/tuneweaver-live-thumbnail.png" alt="TuneWeaver music sketchpad interface" loading="lazy" decoding="async"><span class="work-card-number">09</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
+                        <div class="work-card-art work-card-art-tune"><img src="assets/tune-weaver/tuneweaver%20thumbnail.png" alt="TuneWeaver logo in white on black" loading="lazy" decoding="async"><span class="work-card-number">08</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
                         <div class="work-card-info"><span class="work-card-kind">Creative tool <span>Interface</span></span><h3>TuneWeaver 2.0</h3><p>A tactile sketchpad for catching fleeting musical ideas.</p></div>
                     </a>
+                    <a href="#archive" onclick="openModal('groovebox', event)" class="work-card" data-project-category="New Media" aria-label="Open Cassette Groovebox project">
+                        <div class="work-card-art work-card-art-groove"><img src="assets/groovebox/cassette-thumbnail.png" alt="Cassette Groovebox interface with colorful tracks" loading="lazy" decoding="async"><span class="work-card-number">09</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
+                        <div class="work-card-info"><span class="work-card-kind">Playful instrument <span>New media</span></span><h3>Cassette Groovebox</h3><p>A browser instrument for layering melodies, chords, and percussion.</p></div>
+                    </a>
                     <a href="#archive" onclick="openModal('echoes', event)" class="work-card" data-project-category="UI Design" aria-label="Open Echoes project">
-                        <div class="work-card-art work-card-art-ui"><img src="assets/echoes/echoes-live-thumbnail.png" alt="Echoes social mirror landing page" loading="lazy" decoding="async"><span class="work-card-number">10</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
+                        <div class="work-card-art work-card-art-echoes"><img src="assets/echoes/echoes%20thumbnail.png" alt="Echoes logo in white on black" loading="lazy" decoding="async"><span class="work-card-number">10</span><span class="work-card-open" aria-hidden="true">&nearr;</span></div>
                         <div class="work-card-info"><span class="work-card-kind">Social reflection <span>Interface</span></span><h3>Echoes.</h3><p>A private social mirror for noticing how everyday choices affect others.</p></div>
                     </a>
                 </div>
             </div>
         </section>
 
-        <section id="groovebox" class="sound-lab" aria-labelledby="sound-title">
-            <div class="sound-lab-inner">
-                <div class="sound-lab-heading" data-reveal><p class="section-stamp"><span>02</span> / Play something</p><div><h2 id="sound-title">Cassette <i>Groovebox.</i></h2><p>A tiny browser instrument. Layer a loop, find a rhythm, stay a while.</p></div><a class="sound-lab-open" href="https://rushaankuduchkar.github.io/groovebox/" target="_blank" rel="noopener noreferrer">Launch full screen <span aria-hidden="true">&nearr;</span></a></div>
-                <div class="groovebox-frame sound-lab-frame" data-reveal><iframe src="assets/groovebox/index.html" title="Interactive Cassette Groovebox p5.js sketch" loading="lazy" allow="autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-                <p class="groovebox-hint">Click inside the sketch to enable audio. Keyboard controls live in the corners.</p>
-            </div>
-        </section>
-
-        <section id="photography" class="image-diary" aria-labelledby="diary-title">
-            <div class="photography-feature" data-reveal>
-                <div class="photography-feature-preview image-diary-preview">
-                    <img src="assets/photography/misty-lake.jpg" alt="Misty lake landscape from the photography portfolio" loading="lazy" decoding="async">
-                    <div class="image-diary-topline"><span>03 / Photography showcase</span></div>
-                    <div class="photography-feature-copy"><p class="photography-feature-kicker">A decade of looking closer</p><h2 id="diary-title">A world in the <span class="photography-headline-nowrap">in-between.</span></h2><p>Small details, passing light, people, places. A personal archive of seeing differently.</p><button type="button" class="photography-feature-action" data-photography-expand>Wander through the photographs <span aria-hidden="true">&nearr;</span></button></div>
-                    <span class="image-diary-coordinate" aria-hidden="true">STILL / MOVING / NOTICING</span>
-                </div>
-                <div class="photography-feature-expanded" id="photo-portfolio-embed" hidden>
-                    <div class="photography-feature-expanded-header"><div><p class="photography-feature-kicker">Photography / Visual stories</p><h2>Rushaan Kuduchkar &mdash; Photography Portfolio</h2></div><div class="photography-feature-controls"><button type="button" class="photography-feature-close" data-photography-collapse>Return to the page</button><a class="photography-feature-open" href="https://rushaankuduchkar.github.io/MonoPortfolio26/" target="_blank" rel="noopener noreferrer">Open in a new tab <span aria-hidden="true">&nearr;</span></a></div></div>
-                    <p class="photography-feature-local-note" data-photography-local-note hidden>Local file previews block external embeds. Open the portfolio in a new tab, or view this page from a web server to use the embed.</p>
-                    <iframe data-src="https://rushaankuduchkar.github.io/MonoPortfolio26/" title="Rushaan Kuduchkar Photography Portfolio" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
-                </div>
-            </div>
-        </section>
-
-        <section id="capabilities" class="practice-room" aria-labelledby="about-title">
-            <span id="about" aria-hidden="true"></span>
-            <div class="practice-room-inner" data-reveal-group>
-                <div class="about-manifesto" data-reveal>
-                    <p class="section-stamp"><span>04</span> / About &amp; practice</p>
-                    <h2 id="about-title">Curious<br><i>by design.</i></h2>
-                </div>
-                <figure class="about-profile" data-reveal>
-                    <div class="about-profile-image">
-                        <img src="assets/Rushaan-Kuduchkar-portrait.jpg" alt="Portrait of Rushaan Kuduchkar" loading="lazy" decoding="async">
-                    </div>
-                    <figcaption><span>Rushaan Kuduchkar / Interaction designer</span><span>01 / 01</span></figcaption>
-                </figure>
-                <div class="practice-room-content" data-reveal>
-                    <div class="about-bio">
-                        <p class="about-bio-kicker">A little context / What I make</p>
-                        <p>Hi, I'm <strong>Rushaan Kuduchkar</strong>, an Interaction Designer working across user experience, UI, graphic and publication design, sound, new media, and installation spaces.</p>
-                        <p>I'm curious about how people interact with spaces, sounds, and screens, and use that curiosity to shape thoughtful digital and physical experiences.</p>
-                    </div>
-                    <p class="about-skills-label">Choose a discipline, then select a skill &darr;</p>
+        <section id="skills" class="skills-index" aria-labelledby="skills-title">
+            <div class="skills-index-inner">
+                <header class="skills-heading" data-reveal>
+                    <p class="section-stamp"><span>02</span> / Skills &amp; practice</p>
+                    <h2 id="skills-title">The ways <i>I make.</i></h2>
+                    <p>Choose a discipline, then select a skill to explore the practice behind the work.</p>
+                </header>
+                <div class="skills-console" data-reveal>
                     <div class="capability-tabs" role="tablist" aria-label="Explore practice and tools" aria-orientation="horizontal">
                         <button class="capability-tab" id="skills-tab-design" type="button" role="tab" aria-selected="true" aria-controls="skills-panel-design" tabindex="0" data-skill-tab>Design <span>01</span></button>
                         <button class="capability-tab" id="skills-tab-image" type="button" role="tab" aria-selected="false" aria-controls="skills-panel-image" tabindex="-1" data-skill-tab>Image <span>02</span></button>
                         <button class="capability-tab" id="skills-tab-interactive" type="button" role="tab" aria-selected="false" aria-controls="skills-panel-interactive" tabindex="-1" data-skill-tab>Interactive <span>03</span></button>
                         <button class="capability-tab" id="skills-tab-tools" type="button" role="tab" aria-selected="false" aria-controls="skills-panel-tools" tabindex="-1" data-skill-tab>Tools <span>04</span></button>
                     </div>
+                    <div class="skills-panels">
                     <div class="capability-panel" id="skills-panel-design" role="tabpanel" aria-labelledby="skills-tab-design">
                         <p class="capability-panel-note">From a visual identity to the way an interface feels, I bring ideas together through form, narrative, and interaction.</p>
                         <ul class="skill-tags">
@@ -9033,40 +10508,180 @@
                     <div class="capability-panel" id="skills-panel-tools" role="tabpanel" aria-labelledby="skills-tab-tools" hidden>
                         <p class="capability-panel-note">A flexible toolkit for making across graphics, sound, interaction, code, and 3D.</p>
                         <ul class="skill-tags">
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A suite of creative tools for image-making, graphics, and visual media.">Adobe</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="Creative tools for graphics, image editing, and layouts.">Affinity</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A visual programming environment for real-time visuals and interactive installations.">TouchDesigner</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A visual programming environment for sound, signals, and interactive media.">Pure Data</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A digital audio workstation for composing and producing sound.">FL Studio</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A collaborative tool for designing interfaces and prototypes.">Figma</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A tool for designing and publishing interactive websites.">Framer</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A 3D creation tool for modelling, rendering, and animation.">Blender</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A 3D modelling tool for exploring objects and spatial ideas.">SketchUp</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A creative coding library for building interactive visuals and browser experiences.">p5.js</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A platform for connecting code with sensors, electronics, and physical interaction.">Arduino</button></li>
-                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-detail="A real-time engine for building interactive 2D and 3D experiences.">Unity</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="adobe" data-skill-detail="A suite of creative tools for image-making, graphics, and visual media.">Adobe</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="affinity" data-skill-detail="Creative tools for graphics, image editing, and layouts.">Affinity</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="touchdesigner" data-skill-detail="A visual programming environment for real-time visuals and interactive installations.">TouchDesigner</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="puredata" data-skill-detail="A visual programming environment for sound, signals, and interactive media.">Pure Data</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="flstudio" data-skill-detail="A digital audio workstation for composing and producing sound.">FL Studio</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="figma" data-skill-detail="A collaborative tool for designing interfaces and prototypes.">Figma</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="framer" data-skill-detail="A tool for designing and publishing interactive websites.">Framer</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="blender" data-skill-detail="A 3D creation tool for modelling, rendering, and animation.">Blender</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="sketchup" data-skill-detail="A 3D modelling tool for exploring objects and spatial ideas.">SketchUp</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="p5js" data-skill-detail="A creative coding library for building interactive visuals and browser experiences.">p5.js</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="arduino" data-skill-detail="A platform for connecting code with sensors, electronics, and physical interaction.">Arduino</button></li>
+                            <li><button type="button" class="capability-skill-tag" aria-pressed="false" data-skill-app="unity" data-skill-detail="A real-time engine for building interactive 2D and 3D experiences.">Unity</button></li>
                         </ul>
                         <div class="practice-example"><span class="practice-example-label">See it in practice &darr;</span><div class="practice-example-links"><a href="#archive" onclick="openModal('groovebox', event)">Cassette Groovebox <span aria-hidden="true">&nearr;</span></a><a href="#archive" onclick="openModal('cutting-threshold', event)">The Cutting Threshold <span aria-hidden="true">&nearr;</span></a></div></div>
                     </div>
-                    <div class="practice-detail" aria-live="polite" aria-atomic="true">
-                        <p class="practice-detail-label">In focus</p>
+                    </div>
+                    <div class="practice-detail skills-readout" aria-live="polite" aria-atomic="true">
+                        <p class="practice-detail-label"><span data-skill-channel>Design</span> / In focus</p>
+                        <div class="skills-dial" aria-hidden="true"><span class="skills-dial-marker"></span><span data-skill-position>01 / 05</span></div>
                         <h3 data-skill-detail-title>Sound &amp; Visual Design</h3>
                         <p data-skill-detail-copy>Combining sound and visual elements to shape the mood and character of an experience.</p>
+                        <div class="adobe-apps" data-adobe-tools role="list" aria-label="Adobe creative applications" hidden>
+                            <div class="adobe-app adobe-app-illustrator" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#FF9A00"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">Ai</text></svg></span><span class="adobe-app-name">Illustrator</span></div>
+                            <div class="adobe-app adobe-app-photoshop" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#31A8FF"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">Ps</text></svg></span><span class="adobe-app-name">Photoshop</span></div>
+                            <div class="adobe-app adobe-app-indesign" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#F13A3A"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">Id</text></svg></span><span class="adobe-app-name">InDesign</span></div>
+                            <div class="adobe-app adobe-app-premiere" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#EA77FF"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">Pr</text></svg></span><span class="adobe-app-name">Premiere Pro</span></div>
+                            <div class="adobe-app adobe-app-lightroom" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#31C5F0"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">Lr</text></svg></span><span class="adobe-app-name">Lightroom</span></div>
+                            <div class="adobe-app adobe-app-audition" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#00B8E6"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">Au</text></svg></span><span class="adobe-app-name">Audition</span></div>
+                        </div>
+                        <div class="adobe-apps affinity-apps" data-affinity-tools role="list" aria-label="Affinity creative applications" hidden>
+                            <div class="adobe-app affinity-app-designer" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#2E70C4"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">Ad</text></svg></span><span class="adobe-app-name">Designer</span></div>
+                            <div class="adobe-app affinity-app-photo" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#C8102E"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">Ap</text></svg></span><span class="adobe-app-name">Photo</span></div>
+                            <div class="adobe-app affinity-app-publisher" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#A4A403"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">Ap</text></svg></span><span class="adobe-app-name">Publisher</span></div>
+                        </div>
+                        <div class="adobe-apps tool-apps" data-touchdesigner-tools role="list" aria-label="TouchDesigner" hidden>
+                            <div class="adobe-app" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#000000"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">TD</text></svg></span><span class="adobe-app-name">TouchDesigner</span></div>
+                        </div>
+                        <div class="adobe-apps tool-apps" data-puredata-tools role="list" aria-label="Pure Data" hidden>
+                            <div class="adobe-app" role="listitem"><img class="tool-logo" src="https://puredata.info/favicon.ico" alt="Pure Data" loading="lazy" decoding="async"/><span class="adobe-app-name">Pure Data</span></div>
+                        </div>
+                        <div class="adobe-apps tool-apps" data-flstudio-tools role="list" aria-label="FL Studio" hidden>
+                            <div class="adobe-app" role="listitem"><span class="adobe-app-logo" aria-hidden="true"><svg viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg"><rect width="192" height="192" rx="40" fill="#F7931E"/><text x="96" y="130" font-size="80" font-weight="bold" fill="white" text-anchor="middle" font-family="system-ui, -apple-system">FL</text></svg></span><span class="adobe-app-name">FL Studio</span></div>
+                        </div>
+                        <div class="adobe-apps tool-apps" data-figma-tools role="list" aria-label="Figma" hidden>
+                            <div class="adobe-app" role="listitem"><img class="tool-logo" src="https://cdn.simpleicons.org/figma/F24E1E" alt="Figma" loading="lazy" decoding="async"/><span class="adobe-app-name">Figma</span></div>
+                        </div>
+                        <div class="adobe-apps tool-apps" data-framer-tools role="list" aria-label="Framer" hidden>
+                            <div class="adobe-app" role="listitem"><img class="tool-logo" src="https://cdn.simpleicons.org/framer/0055FF" alt="Framer" loading="lazy" decoding="async"/><span class="adobe-app-name">Framer</span></div>
+                        </div>
+                        <div class="adobe-apps tool-apps" data-blender-tools role="list" aria-label="Blender" hidden>
+                            <div class="adobe-app" role="listitem"><img class="tool-logo" src="https://cdn.simpleicons.org/blender/E87D0D" alt="Blender" loading="lazy" decoding="async"/><span class="adobe-app-name">Blender</span></div>
+                        </div>
+                        <div class="adobe-apps tool-apps" data-sketchup-tools role="list" aria-label="SketchUp" hidden>
+                            <div class="adobe-app" role="listitem"><img class="tool-logo" src="https://cdn.simpleicons.org/sketchup/005F9E" alt="SketchUp" loading="lazy" decoding="async"/><span class="adobe-app-name">SketchUp</span></div>
+                        </div>
+                        <div class="adobe-apps tool-apps" data-p5js-tools role="list" aria-label="p5.js" hidden>
+                            <div class="adobe-app" role="listitem"><img class="tool-logo" src="https://cdn.simpleicons.org/p5dotjs/ED225D" alt="p5.js" loading="lazy" decoding="async"/><span class="adobe-app-name">p5.js</span></div>
+                        </div>
+                        <div class="adobe-apps tool-apps" data-arduino-tools role="list" aria-label="Arduino" hidden>
+                            <div class="adobe-app" role="listitem"><img class="tool-logo" src="https://cdn.simpleicons.org/arduino/00878F" alt="Arduino" loading="lazy" decoding="async"/><span class="adobe-app-name">Arduino</span></div>
+                        </div>
+                        <div class="adobe-apps tool-apps" data-unity-tools role="list" aria-label="Unity" hidden>
+                            <div class="adobe-app" role="listitem"><img class="tool-logo" src="https://cdn.simpleicons.org/unity/FFFFFF" alt="Unity" loading="lazy" decoding="async"/><span class="adobe-app-name">Unity</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="groovebox" class="sound-lab" aria-labelledby="sound-title">
+            <div class="sound-lab-inner">
+                <div class="sound-lab-heading" data-reveal><p class="section-stamp"><span>03</span> / Play something</p><div><h2 id="sound-title">Cassette <i>Groovebox.</i></h2><p>A tiny browser instrument. Layer a loop, find a rhythm, stay a while.</p></div><a class="sound-lab-open" href="https://rushaankuduchkar.github.io/groovebox/" target="_blank" rel="noopener noreferrer">Launch full screen <span aria-hidden="true">&nearr;</span></a></div>
+                <div class="groovebox-frame sound-lab-frame" data-reveal><iframe src="assets/groovebox/index.html" title="Interactive Cassette Groovebox p5.js sketch" loading="lazy" allow="autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+                <p class="groovebox-hint">Please allow a few seconds for the Groovebox to load. Tap or click the cassette to enable audio; keyboard controls are shown inside the sketch.</p>
+            </div>
+        </section>
+
+        <section id="photography" class="image-diary" aria-labelledby="diary-title">
+            <div class="photography-feature" data-reveal>
+                <div class="sound-lab-heading photography-heading">
+                    <p class="section-stamp"><span>04</span> / Photography showcase</p>
+                    <div><h2 id="diary-title">A world in the <i>in-between.</i></h2><p>Small details, passing light, people, places. A personal archive of seeing differently.</p></div>
+                    <button type="button" class="sound-lab-open" data-photography-expand aria-expanded="false" aria-controls="photo-portfolio-embed">Explore photographs <span aria-hidden="true">&nearr;</span></button>
+                </div>
+                <div class="photography-feature-preview image-diary-preview">
+                    <button type="button" class="photography-preview-button" data-photography-expand aria-expanded="false" aria-controls="photo-portfolio-embed" aria-label="Explore the photography portfolio">
+                        <img src="assets/photography/misty-lake.jpg" alt="Misty lake landscape from the photography portfolio" loading="lazy" decoding="async">
+                        <span aria-hidden="true">Explore the photographs &nearr;</span>
+                    </button>
+                </div>
+                <div class="photography-feature-expanded" id="photo-portfolio-embed" hidden>
+                    <div class="photography-feature-expanded-header"><div><p class="photography-feature-kicker">Photography / Visual stories</p><h2>Rushaan Kuduchkar &mdash; Photography Portfolio</h2></div><div class="photography-feature-controls"><button type="button" class="photography-feature-close" data-photography-collapse>Return to the page</button><a class="photography-feature-open" href="https://rushaankuduchkar.github.io/MonoPortfolio26/" target="_blank" rel="noopener noreferrer">Open in a new tab <span aria-hidden="true">&nearr;</span></a></div></div>
+                    <p class="photography-feature-local-note" data-photography-local-note hidden>Local file previews block external embeds. Open the portfolio in a new tab, or view this page from a web server to use the embed.</p>
+                    <iframe data-src="https://rushaankuduchkar.github.io/MonoPortfolio26/" title="Rushaan Kuduchkar Photography Portfolio" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <section id="capabilities" class="practice-room" aria-labelledby="about-title">
+            <span id="about" aria-hidden="true"></span>
+            <div class="about-tree-backdrop" aria-hidden="true">
+                <div class="about-tree-art">
+                    <svg viewBox="0 0 800 850" focusable="false">
+                        <defs>
+                            <pattern id="about-tree-dots" width="5" height="5" patternUnits="userSpaceOnUse">
+                                <circle cx="1" cy="1" r="1.15" fill="#a5d6d1"/>
+                                <circle cx="3.5" cy="3.5" r=".7" fill="#d2e8de"/>
+                            </pattern>
+                            <radialGradient id="about-tree-haze">
+                                <stop stop-color="#6ea6a3" stop-opacity=".3"/>
+                                <stop offset="1" stop-color="#6ea6a3" stop-opacity="0"/>
+                            </radialGradient>
+                        </defs>
+                        <ellipse cx="432" cy="330" rx="340" ry="310" fill="url(#about-tree-haze)"/>
+                        <g fill="none" stroke="url(#about-tree-dots)" stroke-linecap="round" stroke-linejoin="round">
+                            <path stroke-width="46" d="M473 788 C439 721 456 677 438 625 C425 584 447 557 459 526 C473 487 451 451 464 413 C473 386 493 368 493 335"/>
+                            <path stroke-width="25" d="M459 528 C430 481 399 458 357 439 C310 418 270 390 244 350 M463 428 C437 386 409 365 370 345 C320 320 301 291 285 257 M487 363 C527 332 550 312 568 276 C584 241 601 223 636 204 M480 463 C521 434 548 404 561 369 C573 340 603 324 644 321"/>
+                            <path stroke-width="12" d="M357 439 C318 447 282 442 248 425 M317 416 C297 379 279 366 246 357 M370 345 C356 311 346 286 317 266 M334 325 C295 322 268 306 245 281 M493 335 C484 296 470 265 443 237 M528 316 C536 276 533 247 520 214 M567 276 C600 267 628 252 647 231 M559 371 C597 367 629 379 651 397 M566 368 C565 327 575 302 600 283"/>
+                            <path stroke-width="5" d="M244 350 L208 320 L187 278 M247 355 L212 368 L173 359 M245 425 L213 452 L173 454 M285 257 L268 220 L239 205 M317 266 L312 226 L295 194 M245 281 L205 274 L184 250 M443 237 L424 208 L416 174 M443 237 L465 196 L467 164 M520 214 L508 175 L488 147 M520 214 L552 187 L568 151 M636 204 L659 173 L680 164 M647 231 L690 230 L716 214 M644 321 L682 306 L704 279 M651 397 L683 414 L710 407 M600 283 L630 293 L658 283"/>
+                            <path stroke-width="3" d="M208 320 L177 310 M187 278 L160 261 M173 359 L148 343 M173 454 L149 442 M239 205 L213 180 M295 194 L271 176 M416 174 L390 153 M467 164 L450 131 M568 151 L585 123 M680 164 L696 135 M716 214 L740 196 M704 279 L731 258 M710 407 L738 390"/>
+                        </g>
+                        <g fill="url(#about-tree-dots)" opacity=".75">
+                            <ellipse cx="184" cy="263" rx="41" ry="15" transform="rotate(22 184 263)"/><ellipse cx="229" cy="194" rx="40" ry="13" transform="rotate(35 229 194)"/><ellipse cx="294" cy="187" rx="38" ry="14" transform="rotate(-16 294 187)"/><ellipse cx="386" cy="150" rx="39" ry="13" transform="rotate(28 386 150)"/><ellipse cx="459" cy="124" rx="35" ry="14" transform="rotate(-27 459 124)"/><ellipse cx="555" cy="143" rx="42" ry="14" transform="rotate(-25 555 143)"/><ellipse cx="665" cy="162" rx="38" ry="13" transform="rotate(-33 665 162)"/><ellipse cx="707" cy="219" rx="34" ry="12" transform="rotate(-10 707 219)"/><ellipse cx="696" cy="286" rx="36" ry="12" transform="rotate(-22 696 286)"/><ellipse cx="705" cy="398" rx="35" ry="12" transform="rotate(18 705 398)"/><ellipse cx="168" cy="362" rx="36" ry="13" transform="rotate(18 168 362)"/><ellipse cx="158" cy="447" rx="34" ry="12" transform="rotate(-12 158 447)"/>
+                            <ellipse cx="150" cy="235" rx="18" ry="8" transform="rotate(-28 150 235)"/><ellipse cx="200" cy="225" rx="20" ry="8" transform="rotate(55 200 225)"/><ellipse cx="265" cy="167" rx="18" ry="7" transform="rotate(40 265 167)"/><ellipse cx="328" cy="205" rx="21" ry="8" transform="rotate(-35 328 205)"/><ellipse cx="353" cy="133" rx="19" ry="7" transform="rotate(28 353 133)"/><ellipse cx="423" cy="171" rx="20" ry="7" transform="rotate(-48 423 171)"/><ellipse cx="496" cy="147" rx="20" ry="8" transform="rotate(36 496 147)"/><ellipse cx="589" cy="164" rx="21" ry="8" transform="rotate(-42 589 164)"/><ellipse cx="628" cy="144" rx="18" ry="7" transform="rotate(28 628 144)"/><ellipse cx="681" cy="195" rx="20" ry="7" transform="rotate(40 681 195)"/><ellipse cx="728" cy="263" rx="18" ry="7" transform="rotate(-35 728 263)"/><ellipse cx="674" cy="369" rx="20" ry="7" transform="rotate(30 674 369)"/><ellipse cx="202" cy="388" rx="19" ry="7" transform="rotate(-36 202 388)"/>
+                        </g>
+                        <g fill="#beddd7" opacity=".8">
+                            <circle cx="113" cy="210" r="3"/><circle cx="250" cy="128" r="2"/><circle cx="331" cy="119" r="3"/><circle cx="411" cy="75" r="2"/><circle cx="605" cy="87" r="3"/><circle cx="745" cy="153" r="2"/><circle cx="116" cy="404" r="2"/><circle cx="739" cy="348" r="3"/><circle cx="286" cy="484" r="2"/>
+                        </g>
+                    </svg>
+                </div>
+                <span class="about-tree-leaf" style="--leaf-top: 21%; --leaf-left: 35%; --leaf-delay: -3s; --leaf-drift: -55px;"></span>
+                <span class="about-tree-leaf" style="--leaf-top: 28%; --leaf-left: 65%; --leaf-delay: -6s; --leaf-duration: 11s; --leaf-drift: 75px; --leaf-size: 4px;"></span>
+                <span class="about-tree-leaf" style="--leaf-top: 38%; --leaf-left: 72%; --leaf-delay: -1s; --leaf-duration: 8s; --leaf-drift: -45px;"></span>
+                <span class="about-tree-leaf" style="--leaf-top: 18%; --leaf-left: 52%; --leaf-delay: -8s; --leaf-duration: 10s; --leaf-drift: 60px; --leaf-size: 5px;"></span>
+                <span class="about-tree-leaf" style="--leaf-top: 41%; --leaf-left: 25%; --leaf-delay: -4s; --leaf-duration: 9s; --leaf-drift: 50px;"></span>
+            </div>
+            <div class="practice-room-inner" data-reveal-group>
+                <div class="about-manifesto" data-reveal>
+                    <p class="section-stamp"><span>05</span> / About</p>
+                    <h2 id="about-title">Curious<br><i>by design.</i></h2>
+                </div>
+                <figure class="about-profile" data-reveal>
+                    <div class="about-profile-image">
+                        <img src="assets/Rushaan-Kuduchkar-portrait.jpg" alt="Portrait of Rushaan Kuduchkar" loading="lazy" decoding="async">
+                    </div>
+                    <figcaption><span>Rushaan Kuduchkar / Interaction designer</span><span>01 / 01</span></figcaption>
+                </figure>
+                <div class="practice-room-content" data-reveal>
+                    <div class="about-bio">
+                        <p class="about-bio-kicker">A little context / What I make</p>
+                        <p>Hi, I'm <strong>Rushaan Kuduchkar</strong>, an Interaction Designer working across user experience, UI, graphic and publication design, sound, new media, and installation spaces.</p>
+                        <p>I'm curious about how people interact with spaces, sounds, and screens, and use that curiosity to shape thoughtful digital and physical experiences.</p>
                     </div>
                     <div class="practice-room-bottom"><span>CV / PDF</span><a href="rushaankuduchkar-cv.pdf" target="_blank" rel="noopener noreferrer">Open my CV <span aria-hidden="true">&nearr;</span></a><a href="rushaankuduchkar-cv.pdf" download="rushaankuduchkar-cv.pdf">Download <span aria-hidden="true">&darr;</span></a></div>
+                </div>
+                <div id="contact" class="about-contact" data-reveal>
+                    <p class="about-contact-kicker">Open to collaborations / Say hello</p>
+                    <h3>Have a good feeling?</h3>
+                    <p class="about-contact-copy">A question, a sound, a half-formed idea? Let's make something thoughtful together.</p>
+                    <a class="about-contact-cta" href="mailto:rkuduchkar@gmail.com"><span aria-hidden="true">&nearr;</span> Let's make something</a>
+                    <div class="about-contact-links">
+                        <a href="mailto:rkuduchkar@gmail.com">rkuduchkar@gmail.com</a>
+                        <a href="tel:+919099628683">+91 90996 28683</a>
+                        <a href="https://www.linkedin.com/in/rushaankuduchkar" target="_blank" rel="noopener noreferrer">LinkedIn &nearr;</a>
+                        <a href="https://www.instagram.com/rushaankuduchkar?psln=cmtubm91ZGVlbjQ4" target="_blank" rel="noopener noreferrer">Instagram &nearr;</a>
+                    </div>
                 </div>
             </div>
         </section>
 
     </main>
 
-
-        <footer id="contact" class="contact-field">
-        <div class="contact-field-inner" data-reveal-group>
-            <p class="section-stamp" data-reveal><span>05</span> / The next thing</p>
-            <div class="contact-field-main" data-reveal><h2>Have a good<br><i>feeling?</i></h2><div class="contact-field-aside"><p>Available for select projects and thoughtful collaborations. If you have a question, a sound, a half-formed idea&mdash;send it over.</p><a class="contact-big-link" href="mailto:rkuduchkar@gmail.com">Let's make something <span aria-hidden="true">&nearr;</span></a></div></div>
-            <div class="contact-field-bottom" data-reveal><a href="mailto:rkuduchkar@gmail.com">rkuduchkar@gmail.com</a><a href="tel:+919099628683">+91 90996 28683</a><a href="https://www.linkedin.com/in/rushaankuduchkar" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">&nearr;</span></a><a href="https://www.instagram.com/rushaankuduchkar?psln=cmtubm91ZGVlbjQ4" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">&nearr;</span></a><span>&copy; 2026 Rushaan Kuduchkar</span></div>
-        </div>
+    <footer class="site-footer">
+        <p>&copy; 2026 Rushaan Kuduchkar</p>
     </footer>
 
     <!-- Project Modal -->
@@ -9123,6 +10738,7 @@
             'resonant-habitat': {
                 title: 'Resonant Habitat',
                 tags: ['Calm Technology', 'Passive Sensing', 'Smart Living'],
+                caseIntro: { kicker: 'Calm technology / Responsive living', first: 'A quieter', accent: 'kind of home.' },
                 description: `
                     <h4 class="text-xl font-display font-bold mb-4">A calm home that responds without a screen.</h4>
                     <p class="mb-4">Resonant Habitat is a calm-technology concept built around a discreet sensing node. It reads environmental and physiological cues, then adjusts the room without screens, buttons, or stored recordings.</p>
@@ -9145,6 +10761,7 @@
             'cutting-threshold': {
                 title: 'The Cutting Threshold',
                 tags: ['TouchDesigner', 'Pure Data', 'OSC', 'Spatial Audio'],
+                caseIntro: { kicker: 'Spatial experience / A moment to pause', first: 'Step out of', accent: 'the rush.' },
                 description: `
                     <p class="mb-4">The project turns the urban ritual of a three-minute "cutting" chai into a spatial invitation to pause. It responds to constant momentum, directed-attention fatigue and sensory overload by making rest part of the room experience.</p>
                     <p class="mb-4">Interviews with an agency owner, a corporate employee, a tea stall owner and a design student explore the pace of daily work and the need for a moment away from it. The research brings together attention restoration, third spaces, ideas from neuroscience and psychoacoustics.</p>
@@ -9167,6 +10784,7 @@
             'stillness-sound': {
                 title: 'Stillness in Sound',
                 tags: ['Interaction Design', 'Projection Mapping', 'Blender', 'TouchDesigner'],
+                caseIntro: { kicker: 'Interactive installation / Sound and light', first: 'Find more in', accent: 'stillness.' },
                 description: `
                     <p class="mb-4">Stillness in Sound is an interactive installation centered on Shantinath, the sixteenth Tirthankara of Jainism, and the ideas of peace and tranquillity associated with the figure.</p>
                     <p class="mb-4">A circular sensor field surrounds the sculpture. Movement subtly resets or softens the experience; when a visitor remains still, layered sound and visuals gradually intensify. A projected stone path leads toward a final circle that invites visitors to stand still and listen.</p>
@@ -9183,6 +10801,7 @@
             'leopard-gummalpur': {
                 title: 'The Leopard of Gummalpur',
                 tags: ['Unity', 'Arduino', 'Physical Interaction', 'Projection'],
+                caseIntro: { kicker: 'Immersive storytelling / Physical interaction', first: 'A story found', accent: 'in the dark.' },
                 description: `
                     <p class="mb-4">Inspired by Kenneth Anderson's account of the Gummalpur leopard, this project turns the story into a shared immersive experience without a headset.</p>
                     <p class="mb-4">Visitors approach a dark projected environment and use a custom flashlight to reveal details. The experience moves through five stages—approach, first contact, tension, exploration, and exit—using movement and the responsive beam to build suspense and guide discovery.</p>
@@ -9200,6 +10819,7 @@
             'groovebox': {
                 title: 'Cassette Groovebox',
                 tags: ['New Media', 'p5.js', 'Audio Interaction'],
+                caseIntro: { kicker: 'Playful instrument / Sound in the browser', first: 'Press play.', accent: 'Make a little noise.' },
                 description: `
                     <p class="mb-4">Cassette Groovebox is a playful browser instrument built with p5.js and p5.sound. Its cassette deck brings together melodic notes, chords, percussion, and sound effects in one interactive sketch.</p>
                     <p>Click the deck to enable audio, then explore the sound controls with your mouse and keyboard.</p>
@@ -9212,14 +10832,19 @@
                 title: 'Savy Greentech',
                 tags: ['Branding', 'Logo Design', 'Stationery'],
                 description: `
-                    <p class="mb-4">The Savy Greentech rebrand centers on an updated logo made from a continuous, flowing form. The uninterrupted path represents trust, long-term partnerships and sustainable collaboration.</p>
-                    <p class="mb-4">A central line resembles a road or pathway to suggest progress and forward momentum, while its curve subtly forms the initials S and E.</p>
-                    <p>The identity is presented through stationery and branded applications. Its stated aim is to connect continuity, sustainability and intelligent technological advancement with the company's vision.</p>
+                    <div class="savy-intro">
+                        <div class="savy-intro-mark" aria-hidden="true"></div>
+                        <div class="savy-intro-kicker">Identity in motion / Savy Greentech</div>
+                        <h4>A brighter way <span>forward.</span></h4>
+                        <p class="savy-intro-copy">A visual identity built around continuity and forward momentum. A flowing mark, an electric palette and clean typography bring sustainability and technology into the same conversation.</p>
+                        <div class="savy-intro-foot"><span>Brand identity &amp; applications</span><span>Explore the system &darr;</span></div>
+                    </div>
                 `,
                 enableLightbox: true,
                 images: [
-                    { src: 'assets/savy-greentech/logo.png', alt: 'Savy Greentech logo in lime green, blue, and black', caption: 'Logo — A continuous, flowing mark that suggests a pathway and subtly forms the initials S and E.' },
-                    { src: 'assets/savy-greentech/Envelope.jpg', alt: 'Savy Greentech branded envelope', caption: 'Envelope — The identity applied to business correspondence.' },
+                    { src: 'assets/savy-greentech/savy%20logo.png', alt: 'Savy Greentech logo in lime green and turquoise on black', caption: 'The identity / A simple, continuous form for a forward-looking brand.', loading: 'eager' },
+                    { src: 'assets/savy-greentech/Savy%20Main%201.png', alt: 'Savy Greentech identity board showing the logo, colour palette, typography and applications', caption: 'The visual system / Colour, typography and a versatile mark come together.' },
+                    { src: 'assets/savy-greentech/Envelope.jpg', alt: 'Savy Greentech branded stationery envelope', caption: 'Stationery / The identity in everyday correspondence.' },
                     { src: 'assets/savy-greentech/Visiting%20Card.png', alt: 'Front and back of a Savy Greentech business card', caption: 'Visiting card — Brand colors and logo paired with contact information.' },
                     { src: 'assets/savy-greentech/T%20Shirt%20One.png', alt: 'Savy Greentech logo on a white T-shirt', caption: 'T-shirt — A branded apparel application.' },
                     { src: 'assets/savy-greentech/helmet-branding.jpg', alt: 'Savy Greentech logo on a safety helmet', caption: 'Helmet — The identity applied to worksite safety gear.' }
@@ -9229,8 +10854,12 @@
                 title: 'Ricardo Ceramica',
                 tags: ['Relationship Marketing', 'Product Concepts', 'Tile Gifting'],
                 description: `
-                    <p class="mb-4">A relationship-marketing project exploring thoughtful, tile-inspired gifts for building stronger connections with distributors and architects.</p>
-                    <p>Explore three product concepts below. Each one pairs a clear relationship story with its form, finish, and dimensions.</p>
+                    <div class="ricardo-intro">
+                        <div class="ricardo-intro-kicker">Ricardo Ceramica / Relationship design</div>
+                        <h4>Made to <span>mean more.</span></h4>
+                        <p class="ricardo-intro-copy">Three tile-inspired gift concepts turn material and craft into a gesture of appreciation, designed to build stronger connections with distributors and architects.</p>
+                        <div class="ricardo-intro-foot"><span>Material / Memory / Connection</span><span>Explore the collection &darr;</span></div>
+                    </div>
                 `,
                 enableLightbox: true,
                 images: [
@@ -9266,6 +10895,7 @@
             'radhe-shyam-bakery': {
                 title: 'Radhe Shyam Bakery',
                 tags: ['Packaging Design', 'Farali Biscuits', 'Food Branding'],
+                caseIntro: { kicker: 'Packaging design / Radhe Shyam Bakery', first: 'A familiar treat,', accent: 'beautifully wrapped.' },
                 description: `
                     <p class="mb-4">Packaging design for Radhe Shyam Bakery's hand-made Farali biscuits. The navy-and-cream packs pair the bakery's logo with biscuit photography and warm decorative motifs.</p>
                     <p>The designs introduce the product with “Every cookie, a new celebration” and “Add some delicious to your life.”</p>
@@ -9287,6 +10917,7 @@
             'tune-weaver': {
                 title: 'TuneWeaver 2.0',
                 tags: ['Music Sketchpad', 'Web Audio API', 'MIDI + WAV Export'],
+                caseIntro: { kicker: 'Creative tool / Music sketchpad', first: 'Catch a melody.', accent: 'Let it grow.' },
                 description: `
                     <h4 class="tuneweaver-project-heading">A tactile melodic sketchpad for fleeting musical ideas.</h4>
                     <p>TuneWeaver 2.0 bridges spontaneous vocal humming and studio production. Capture an off-the-cuff melody in your browser, map its pitch contour and rhythm onto expressive acoustic or analog instruments, then export DAW-ready stems.</p>
@@ -9307,6 +10938,7 @@
             'echoes': {
                 title: 'Echoes.',
                 tags: ['Social Mirror Theory', 'Anonymous Echo Wall', 'Zero Judgment Loop'],
+                caseIntro: { kicker: 'Social reflection / Interactive prototype', first: 'See the space', accent: 'between words.' },
                 description: `
                     <h4 class="text-xl font-display font-bold mb-4">Hear how the world experiences you.</h4>
                     <p class="mb-4">Echoes. is a private, local-first Social Mirror Prototype v2.0. Instead of labeling someone defensive or self-centered, it places you inside realistic social friction and plays back the unspoken impact of your words.</p>
@@ -9349,8 +10981,15 @@
             clearTimeout(galleryClearTimer);
 
             // Populate Data
+            modal.classList.toggle('savy-case', projectId === 'savy-greentech');
+            modal.classList.toggle('ricardo-case', projectId === 'ricardo');
+            modal.classList.toggle('editorial-case', Boolean(data.caseIntro));
+            modal.dataset.caseTheme = projectId;
             modalTitle.innerText = data.title;
-            modalDesc.innerHTML = data.description;
+            const caseIntro = data.caseIntro
+                ? `<div class="case-intro"><div class="case-intro-kicker">${data.caseIntro.kicker}</div><h4>${data.caseIntro.first} <span>${data.caseIntro.accent}</span></h4><div class="case-intro-foot"><span>${data.title} / Selected work</span><span>Explore the project &darr;</span></div></div>`
+                : '';
+            modalDesc.innerHTML = caseIntro + data.description;
             const videoFirst = projectId === 'cutting-threshold';
             modalEmbed.classList.toggle('video-first', videoFirst);
             if (videoFirst) {
@@ -9545,14 +11184,51 @@
         const practiceSkills = Array.from(document.querySelectorAll('[data-skill-detail]'));
         const practiceDetailTitle = document.querySelector('[data-skill-detail-title]');
         const practiceDetailCopy = document.querySelector('[data-skill-detail-copy]');
+        const practiceDetailChannel = document.querySelector('[data-skill-channel]');
+        const practiceDetailPosition = document.querySelector('[data-skill-position]');
+        const practiceDial = document.querySelector('.skills-dial');
+        const adobeTools = document.querySelector('[data-adobe-tools]');
+        const affinityTools = document.querySelector('[data-affinity-tools]');
+        
+        // All tool app containers
+        const toolContainers = {
+            'adobe': adobeTools,
+            'affinity': affinityTools,
+            'touchdesigner': document.querySelector('[data-touchdesigner-tools]'),
+            'puredata': document.querySelector('[data-puredata-tools]'),
+            'flstudio': document.querySelector('[data-flstudio-tools]'),
+            'figma': document.querySelector('[data-figma-tools]'),
+            'framer': document.querySelector('[data-framer-tools]'),
+            'blender': document.querySelector('[data-blender-tools]'),
+            'sketchup': document.querySelector('[data-sketchup-tools]'),
+            'p5js': document.querySelector('[data-p5js-tools]'),
+            'arduino': document.querySelector('[data-arduino-tools]'),
+            'unity': document.querySelector('[data-unity-tools]')
+        };
 
         function selectPracticeSkill(selectedSkill) {
             const panel = selectedSkill.closest('.capability-panel');
-            panel.querySelectorAll('[data-skill-detail]').forEach((skill) => {
+            const panelSkills = Array.from(panel.querySelectorAll('[data-skill-detail]'));
+            const index = panelSkills.indexOf(selectedSkill);
+            panelSkills.forEach((skill) => {
                 skill.setAttribute('aria-pressed', String(skill === selectedSkill));
             });
-            practiceDetailTitle.textContent = selectedSkill.textContent;
+            practiceDetailChannel.textContent = document.getElementById(panel.getAttribute('aria-labelledby')).firstChild.textContent.trim();
+            practiceDetailPosition.textContent = `${String(index + 1).padStart(2, '0')} / ${String(panelSkills.length).padStart(2, '0')}`;
+            practiceDial.style.setProperty('--skill-angle', `${index * 360 / panelSkills.length}deg`);
+            practiceDetailTitle.textContent = selectedSkill.textContent.trim();
             practiceDetailCopy.textContent = selectedSkill.dataset.skillDetail;
+            const skillApp = selectedSkill.getAttribute('data-skill-app');
+            
+            // Hide all tool containers first
+            Object.values(toolContainers).forEach(container => {
+                if (container) container.hidden = true;
+            });
+            
+            // Show the selected tool container
+            if (skillApp && toolContainers[skillApp]) {
+                toolContainers[skillApp].hidden = false;
+            }
         }
 
         practiceSkills.forEach((skill) => {
@@ -9596,8 +11272,9 @@
         const photographyExpanded = photographyFeature && photographyFeature.querySelector('.photography-feature-expanded');
         const photographyFrame = photographyExpanded && photographyExpanded.querySelector('iframe');
         const photographyLocalNote = photographyExpanded && photographyExpanded.querySelector('[data-photography-local-note]');
-        const photographyExpandButton = photographyFeature && photographyFeature.querySelector('[data-photography-expand]');
+        const photographyExpandButtons = photographyFeature ? photographyFeature.querySelectorAll('[data-photography-expand]') : [];
         const photographyCollapseButton = photographyFeature && photographyFeature.querySelector('[data-photography-collapse]');
+        let photographyOpener = null;
         const canEmbedPhotography = window.location.protocol !== 'file:';
 
         function setPhotographyExpanded(isExpanded) {
@@ -9606,6 +11283,10 @@
             photographyFeature.classList.toggle('is-expanded', isExpanded);
             photographyPreview.hidden = isExpanded;
             photographyExpanded.hidden = !isExpanded;
+            photographyExpandButtons.forEach((button) => {
+                button.setAttribute('aria-expanded', String(isExpanded));
+                if (!photographyPreview.contains(button)) button.hidden = isExpanded;
+            });
 
             if (isExpanded) {
                 photographyFrame.hidden = !canEmbedPhotography;
@@ -9621,11 +11302,18 @@
             scheduleScrollMotion();
         }
 
-        if (photographyExpandButton) {
-            photographyExpandButton.addEventListener('click', () => setPhotographyExpanded(true));
-        }
+        photographyExpandButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                photographyOpener = button;
+                setPhotographyExpanded(true);
+                if (photographyCollapseButton) photographyCollapseButton.focus();
+            });
+        });
         if (photographyCollapseButton) {
-            photographyCollapseButton.addEventListener('click', () => setPhotographyExpanded(false));
+            photographyCollapseButton.addEventListener('click', () => {
+                setPhotographyExpanded(false);
+                if (photographyOpener) photographyOpener.focus();
+            });
         }
 
         projectFilters.forEach((filter) => {
@@ -9676,13 +11364,14 @@
         const scrollMotionTargets = [
             ['.hero-intro-copy', '.hero-name-block', -10, 'px'],
             ['.work-index-heading h2', '.work-index-heading', -24, 'px'],
+            ['.skills-heading h2', '.skills-heading', -16, 'px'],
             ['.practice-room-heading h2', '.practice-room-heading', -14, 'px'],
-            ['.photography-feature-copy h2', '.photography-feature-preview', -5, 'px'],
             ['.sound-lab-heading h2', '.sound-lab-heading', -6, 'px'],
+            ['#diary-title', '.photography-heading', -12, 'px'],
+            ['#about-title', '.about-manifesto', -12, 'px'],
+            ['.about-contact h3', '.about-contact', -8, 'px'],
             ['.about-field-copy h2', '.about-field-copy', -24, 'px'],
-            ['.contact-field-main h2', '.contact-field-main', -24, 'px'],
             ['.work-card-feature .work-card-art img', '.work-card-feature .work-card-art', 3, '%'],
-            ['.photography-feature-preview > img', '.photography-feature-preview', 3, '%'],
             ['.about-field-stamp', '.about-field-portrait', -18, 'px']
         ].map(([target, container, distance, unit]) => ({
             target: document.querySelector(target),
@@ -9718,6 +11407,21 @@
         window.addEventListener('scroll', scheduleScrollMotion, { passive: true });
         window.addEventListener('resize', scheduleScrollMotion);
         syncScrollMotionPreference();
+
+        const aboutSection = document.querySelector('#capabilities');
+        const aboutTree = document.querySelector('.about-tree-art');
+        if (aboutSection && aboutTree) {
+            aboutSection.addEventListener('pointermove', (event) => {
+                if (event.pointerType === 'touch' || !scrollMotionPreference.matches) return;
+                const bounds = aboutSection.getBoundingClientRect();
+                aboutTree.style.setProperty('--tree-wind-x', `${((event.clientX - bounds.left) / bounds.width - 0.5) * 16}px`);
+                aboutTree.style.setProperty('--tree-wind-y', `${((event.clientY - bounds.top) / bounds.height - 0.5) * 10}px`);
+            });
+            aboutSection.addEventListener('pointerleave', () => {
+                aboutTree.style.removeProperty('--tree-wind-x');
+                aboutTree.style.removeProperty('--tree-wind-y');
+            });
+        }
 
         if (window.matchMedia('(hover: hover) and (pointer: fine)').matches
             && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
