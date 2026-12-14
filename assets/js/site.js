@@ -1,0 +1,403 @@
+/* ------------------------------------------------------------------
+   THE PAGE. One animation loop drives everything; each part only works
+   while it is on screen.
+   ------------------------------------------------------------------ */
+const TUNE = {
+  windowEvery: 2.8,       // seconds each landing window stays wide before the next takes its turn
+  marqueeSpeed: 70        // px per second at rest
+};
+
+(() => {
+  const { Stage, Tin, Line, Blossom, Sound, SCALE, clamp, mix, ease, hash } = window.RK;
+  const WORLDS = window.WORLDS, SKILLS = window.SKILLS, N = WORLDS.length;
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const root = document.documentElement, calm = root.classList.contains('calm');
+  const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const byId = (id) => WORLDS.find((w) => w.id === id);
+  const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+  const pad = (n) => String(n).padStart(2, '0');
+
+  let vw = innerWidth, vh = innerHeight;
+  const P = { x: vw * 0.62, y: vh * 0.36, lx: vw * 0.62, ly: vh * 0.36, sx: vw * 0.62, sy: vh * 0.36, pace: 0 };
+  const scroll = { y: scrollY, v: 0 };
+  const seen = new Map();                               // element -> is it near the viewport?
+  const watch = new IntersectionObserver((es) => es.forEach((e) => seen.set(e.target, e.isIntersecting)), { rootMargin: '12% 0px' });
+  const track = (e) => { seen.set(e, false); watch.observe(e); return e; };
+
+  /* ================= reveals ================= */
+  $$('[data-split]').forEach((h) => {
+    let k = 0;
+    const walk = (node) => [...node.childNodes].forEach((n) => {
+      if (n.nodeType !== 3) return walk(n);
+      const f = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach((w) => {
+        if (!w.trim()) { if (w) f.append(' '); return; }
+        const o = el('span', 'w'), i = el('span'); i.textContent = w; i.style.setProperty('--k', k++); o.append(i); f.append(o);
+      });
+      n.replaceWith(f);
+    });
+    walk(h);
+  });
+  const reveal = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); reveal.unobserve(e.target); } }), { threshold: 0.15 });
+  $$('[data-split], .rv').forEach((e) => reveal.observe(e));
+
+  /* ================= colour in focus ================= */
+  const focusColor = (hex) => root.style.setProperty('--tint', hex);
+
+  /* ================= landing: a sentence with three live windows in it, one project from each category ================= */
+  const SHOWS = ['echoes', 'savy-greentech', 'stillness-sound'];      // interfaces, identities, new media
+  const live = (w, canvas, size) => w.tin ? new Tin(canvas, { size, onready: calm ? () => runPile(1) : null }) : new Stage(canvas, w.id, { centred: true, live: false, size });
+  const hero = track($('#top')), say = $('#say'), L = { t: 0, at: 0, on: -1, held: false };
+  const paneSize = () => { const f = parseFloat(getComputedStyle(say).fontSize); return [Math.round(f * 6.4), Math.round(f * 1.5)]; };
+  const wins = $$('.win', say).map((a, i) => {
+    const w = byId(SHOWS[i]), c = el('canvas'), k = { w, a, c, own: $$(`[data-w="${i}"]`, say) }; c.setAttribute('aria-hidden', 'true'); a.append(c);
+    a.href = '#world/' + w.id; a.dataset.tag = w.title; a.setAttribute('aria-label', `Open ${w.title}, ${w.kind}`); a.style.setProperty('--paper', w.paper); a.style.setProperty('--k', i);
+    k.stage = live(w, c, paneSize);
+    k.own.forEach((e) => { if (hover) { e.addEventListener('pointerenter', () => { L.held = true; lead(i); }); e.addEventListener('pointerleave', () => { L.held = false; L.at = L.t; lead(i); }); } });
+    a.addEventListener('focus', () => { if (a.matches(':focus-visible')) { L.held = true; lead(i); } }); a.addEventListener('blur', () => { L.held = false; L.at = L.t; lead(i); });
+    a.addEventListener('pointermove', (e) => { const r = c.getBoundingClientRect(); k.stage.move(e.clientX - r.left, e.clientY - r.top); });
+    return k;
+  });
+  function lead(i) {
+    if (i !== L.on) { focusColor(wins[i].w.color); if (L.held) Sound.note(SCALE[i * 2], { dur: 0.9, type: 'sine', vol: 0.1 }); }
+    L.on = i; wins.forEach((k, j) => k.own.forEach((e) => e.classList.toggle('on', j === i))); say.classList.toggle('held', L.held);
+  }
+  function runHero(dt) {
+    L.t += dt; if (!L.held && L.t - L.at > TUNE.windowEvery) { L.at = L.t; lead((L.on + 1) % wins.length); }      // left alone, they take turns to open wide
+    wins.forEach((k) => k.stage.frame(dt));
+  }
+  function sizeHero() { const [w, h] = paneSize(); wins.forEach((k) => { k.c.style.width = w + 'px'; k.c.style.height = h + 'px'; k.stage.resize(); if (calm) for (let i = 0; i < 160; i++) k.stage.frame(0.03); }); }
+
+  /* ================= marquee ================= */
+  const mq = $('#marquee'), names = Object.values(SKILLS).flatMap((g) => g.items.map((i) => i[0]));
+  mq.innerHTML = [...names, ...names].map((n) => `<span>${esc(n)}</span>`).join(''); track(mq.parentNode);
+  let mx = 0, mw = 0;
+  function runMarquee(dt) {
+    mx += (TUNE.marqueeSpeed + Math.abs(scroll.v) * 0.55) * dt * (scroll.v < -40 ? -1 : 1);
+    if (mw) mx = ((mx % mw) + mw) % mw;
+    mq.style.transform = `translate3d(${-mx}px,0,0) skewX(${clamp(scroll.v / 160, -14, 14).toFixed(2)}deg)`;
+  }
+
+  /* ================= selected work: one frame at a time through a fixed gate ================= */
+  const flight = track($('#flight')), planesBox = $('#planes'), ticksBox = $('#ticks');
+  const planes = WORLDS.map((w, i) => {
+    const a = el('a', 'plane', `<img src="${w.thumb}" alt="${esc(w.alt)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async">`);
+    a.href = '#world/' + w.id; a.dataset.tag = 'Open'; a.setAttribute('aria-label', 'Open ' + w.title); a.style.setProperty('--paper', w.paper);
+    planesBox.append(a);
+    if (!calm) a.addEventListener('pointermove', (e) => a.stage && a.stage.move(e.offsetX, e.offsetY));
+    return a;
+  });
+  const ticks = WORLDS.map((w, i) => {
+    const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Go to ${w.title}`);
+    b.addEventListener('click', () => goTo(i)); ticksBox.append(b); return b;
+  });
+  let cam = 0, current = -1, flightOn = false;
+  const span = () => flight.offsetHeight - vh;
+  function goTo(i) { scrollTo({ top: flight.getBoundingClientRect().top + scrollY + span() * clamp(i, 0, N - 1) / (N - 1), behavior: calm ? 'auto' : 'smooth' }); }
+  $('#flight-prev').addEventListener('click', () => goTo((current - 1 + N) % N));
+  $('#flight-next').addEventListener('click', () => goTo((current + 1) % N));
+  function arrive(i) {
+    const w = WORLDS[i], copy = $('.flight-copy'); current = i;
+    $('#flight-kind').textContent = w.kind; $('#flight-line').textContent = w.line; $('#flight-title').textContent = w.title;
+    copy.classList.remove('swap'); void copy.offsetWidth; copy.classList.add('swap');
+    planes.forEach((p, k) => { p.tabIndex = k === i ? 0 : -1; }); ticks.forEach((b, k) => b.toggleAttribute('aria-current', k === i));
+    if (flightOn) { focusColor(w.color); Sound.note(SCALE[i], { dur: 1.1, type: 'sine' }); }
+  }
+  function runFlight(dt) {
+    const top = flight.getBoundingClientRect().top, raw = clamp(-top / span()) * (N - 1);
+    flightOn = top < vh * 0.5 && top > -flight.offsetHeight + vh * 0.5;
+    cam += (raw - cam) * ease(dt, 9);
+    const k = Math.floor(cam), q = clamp((cam - k - 0.25) / 0.5), pos = k + q * q * (3 - 2 * q);    // rest on each frame, then advance
+    const i = Math.round(pos); if (i !== current) arrive(i);
+    planes.forEach((p, j) => {
+      const d = j - pos, show = Math.abs(d) < 1;
+      if (p._on !== show) { p._on = show; p.style.visibility = show ? 'visible' : 'hidden'; }
+      if (!show) return; p.style.transform = `translate3d(0,${(d * 103).toFixed(2)}%,0)`;
+      if (!p.stage) { const c = el('canvas'); p.append(c); p.stage = live(WORLDS[j], c); } p.stage.frame(dt);      // always the living version, never a still
+    });
+  }
+  if (calm) planes.forEach((p, i) => { const c = el('p'); c.textContent = WORLDS[i].title; p.append(c); });
+
+  /* ================= index: a stack of sheets that riffles open ================= */
+  const pile = track($('#index-list')), K = { strip: 60, body: 380, open: 2, moving: true };
+  const cards = $$('li', pile).map((li, i) => {
+    const w = WORLDS[i], a = $('a', li), c = el('canvas'); li.style.setProperty('--c', w.color); li.style.setProperty('--paper', w.paper); c.setAttribute('aria-hidden', 'true'); a.append(c);
+    const card = { li, a, c, w, i, y: 0, v: 0, x: 0, vx: 0, off: false, stage: null };
+    if (hover) li.addEventListener('pointerenter', () => openCard(i)); a.addEventListener('focus', () => openCard(i));
+    a.addEventListener('pointerdown', () => { card.was = K.open === i; });
+    a.addEventListener('click', (e) => { if (!hover && e.detail && !card.was) { e.preventDefault(); e.stopImmediatePropagation(); openCard(i); } });      // touch: first tap opens the sheet
+    c.addEventListener('pointermove', (e) => card.stage && card.stage.move(e.offsetX, e.offsetY));
+    return card;
+  });
+  function openCard(i) {
+    if (cards[i].off || (K.open === i && cards[i].stage)) return; K.open = i; K.moving = true; const k = cards[i];
+    cards.forEach((c) => c.li.classList.toggle('open', c.i === i)); if (!k.stage) k.stage = live(k.w, k.c);
+    if (seen.get(pile)) { focusColor(k.w.color); Sound.note(SCALE[i], { dur: 0.7, type: 'sine', vol: 0.08 }); }
+    if (calm) runPile(1);
+  }
+  function sizePile() {
+    K.strip = Math.round(clamp(vh * 0.068, 50, 78)); K.body = Math.round(Math.min(vh * 0.5, vw * 0.86, 560)); pile.style.setProperty('--strip', K.strip + 'px'); pile.style.setProperty('--body', K.body + 'px');
+    cards.forEach((c) => { if (c.stage) c.stage.resize(); }); K.moving = true; placePile(); if (calm) { cards[K.open].stage ? runPile(1) : openCard(K.open); }
+  }
+  function placePile() { let y = 0; cards.forEach((c) => { c.to = y; if (!c.off) y += K.strip + (c.i === K.open ? K.body : 0); }); pile.style.height = y + 'px'; }
+  function runPile(dt) {
+    const top = cards[K.open]; if (!top.stage) return openCard(K.open); if (calm) for (let i = 0; i < 160; i++) top.stage.frame(0.03); else top.stage.frame(dt);
+    if (!K.moving) return; placePile(); let far = 0; const h = Math.min(dt, 0.034) / 2;
+    cards.forEach((c) => {
+      const tx = c.off ? vw * 1.15 * (c.i % 2 ? 1 : -1) : 0; if (calm) { c.y = c.to; c.x = tx; } else for (let n = 0; n < 2; n++) { const lag = 1 / (1 + Math.abs(c.i - K.open) * 0.09); c.v += ((c.to - c.y) * 190 * lag - c.v * 19) * h; c.y += c.v * h; c.vx += ((tx - c.x) * 70 - c.vx * 15) * h; c.x += c.vx * h; }
+      far = Math.max(far, Math.abs(c.to - c.y), Math.abs(c.v), Math.abs(tx - c.x)); c.li.style.visibility = c.off && Math.abs(tx - c.x) < vw * 0.12 ? 'hidden' : '';
+      c.li.style.transform = `translate3d(${c.x.toFixed(1)}px,${c.y.toFixed(1)}px,0) rotate(${(clamp(c.v * 0.0011, -2.4, 2.4) * (c.i % 2 ? 1 : -1) + c.x * 0.004).toFixed(3)}deg)`;
+    });
+    K.moving = far > 0.1;
+  }
+  $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+    const f = b.dataset.filter; $$('[data-filter]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    cards.forEach((c) => { c.off = f !== 'all' && c.li.dataset.cat !== f; c.a.tabIndex = c.off ? -1 : 0; c.li.toggleAttribute('aria-hidden', c.off); if (c.off) c.li.setAttribute('aria-hidden', 'true'); });
+    const left = cards.filter((c) => !c.off); $('#count').textContent = f === 'all' ? `${left.length} projects, 2022–2026` : `${left.length} projects`; K.moving = true;
+    if (cards[K.open].off) openCard(left[0].i); else if (calm) runPile(1);
+  }));
+
+  /* ================= skills ================= */
+  const ink = new Line(track($('#lab-line')));                // the one line that draws every skill (line.js)
+  new ResizeObserver(() => { ink.resize(); if (calm) ink.frame(1, true); }).observe(ink.c);
+  const groups = Object.keys(SKILLS), list = $('#lab'), LOGOS = window.LOGOS; let group = 0;
+  const tabs = groups.map((g, i) => {
+    const b = el('button'); b.type = 'button'; b.id = 'lab-tab-' + i; b.textContent = g; b.setAttribute('role', 'tab'); b.setAttribute('aria-controls', 'lab');
+    b.addEventListener('click', () => openGroup(i));
+    b.addEventListener('keydown', (e) => { const k = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: groups.length - 1 }[e.key]; if (k === undefined) return; e.preventDefault(); const j = (k + groups.length) % groups.length; openGroup(j); tabs[j].focus(); });
+    $('#lab-tabs').append(b); return b;
+  });
+  const logo = (n) => LOGOS[n] ? `<i class="logo" style="--c:${LOGOS[n].c}">${LOGOS[n].svg}</i>` : '';
+  function openGroup(i) {
+    group = i; tabs.forEach((t, k) => { t.setAttribute('aria-selected', String(k === i)); t.tabIndex = k === i ? 0 : -1; });
+    const g = SKILLS[groups[i]], tools = g.items.every((s) => LOGOS[s[0]]);
+    list.setAttribute('aria-labelledby', 'lab-tab-' + i); $('#lab-note').textContent = g.note;
+    list.className = 'lab-list swap' + (tools ? ' tools' : '');
+    list.innerHTML = g.items.map((s, k) => `<button type="button" class="skill" data-k="${k}" style="--k:${k}">${tools ? logo(s[0]) : ''}<span>${esc(s[0])}</span></button>`).join('');
+    pick(0);
+  }
+  function pick(k) {
+    const [name, copy, links, apps = []] = SKILLS[groups[group]].items[k], btns = $$('.skill', list);
+    if (btns[k].getAttribute('aria-pressed') === 'true') return;
+    btns.forEach((b, j) => b.setAttribute('aria-pressed', String(j === k)));
+    const read = $('.lab-read'); read.classList.remove('swap'); void read.offsetWidth; read.classList.add('swap');
+    $('#lab-title').textContent = name; $('#lab-copy').textContent = copy;
+    $('#lab-apps').innerHTML = apps.map((a) => `<li>${logo(a)}${esc(a)}</li>`).join('');
+    $('#lab-links').innerHTML = links.map((id) => { const w = byId(id); return `<a href="${w ? '#world/' + id : id}"><img src="${w ? w.thumb : 'assets/thumbs/misty-lake.jpg'}" alt=""><span>${w ? esc(w.title) : 'Photography portfolio'}</span></a>`; }).join('');
+    const lead = links.map(byId).find(Boolean), own = LOGOS[name] && /^#/.test(LOGOS[name].c) && LOGOS[name].c; ink.show(name, k, lead ? lead.color : own || '#f2a32c'); if (calm) ink.frame(1, true);
+    Sound.note(SCALE[k % SCALE.length], { dur: 0.5 });
+  }
+  const skillAt = (e) => { const b = e.target.closest('.skill'); if (b) pick(+b.dataset.k); };
+  list.addEventListener('click', skillAt); list.addEventListener('focusin', skillAt); if (hover) list.addEventListener('pointerover', skillAt);
+
+  /* ================= cassette ================= */
+  const groove = track($('#groovebox')), tapes = $$('.tape i'), reels = $$('.reel'), deck = $('#deck'); let spin = 0;
+  function runGroove(dt) {
+    const r = groove.getBoundingClientRect(), p = clamp((vh - r.top) / (vh * 0.95));
+    spin += dt * (18 + scroll.v * 0.32); reels.forEach((e) => { e.style.transform = `rotate(${spin.toFixed(1)}deg)`; });
+    tapes.forEach((t, i) => { const q = clamp(p * 1.7 - i * 0.2); t.style.transform = `scaleX(${(1 - (1 - q) ** 3).toFixed(3)})`; });
+    const b = deck.getBoundingClientRect(), q = clamp((vh - b.top) / (vh * 0.75)); deck.style.transform = `scale(${(0.82 + q * 0.18).toFixed(4)}) rotate(${((1 - q) * -5).toFixed(2)}deg)`;
+  }
+
+  /* ================= photography: a small window opens to the whole view; colour follows the cursor through the mist ================= */
+  const photo = track($('#photography')), gate = $('#photo-gate'), spot = { x: 0.5, y: 0.6, t: 0 };
+  function runPhoto(dt) {
+    const p = clamp((vh * 0.3 - photo.getBoundingClientRect().top) / (vh * 0.95)), q = p * p * (3 - 2 * p), g = gate.getBoundingClientRect(); spot.t += dt;
+    const here = hover && q > 0.2 && P.y > g.top && P.y < g.bottom, tx = here ? (P.x - g.left) / g.width : 0.5 + Math.sin(spot.t * 0.4) * 0.3, ty = here ? (P.y - g.top) / g.height : 0.56 + Math.cos(spot.t * 0.53) * 0.2, k = ease(dt, here ? 6 : 1.6);
+    spot.x += (tx - spot.x) * k; spot.y += (ty - spot.y) * k;
+    gate.style.clipPath = `inset(${((1 - q) * 25).toFixed(2)}% ${((1 - q) * (vw < 700 ? 14 : 33)).toFixed(2)}% round ${((1 - q) * 16).toFixed(1)}px)`;
+    gate.style.setProperty('--z', (1.22 - q * 0.22).toFixed(4)); gate.style.setProperty('--mx', (spot.x * 100).toFixed(2) + '%'); gate.style.setProperty('--my', (spot.y * 100).toFixed(2) + '%');
+  }
+
+  /* ================= about: the blossom (blossom.js) ================= */
+  const tree = track($('#tree')), blossom = new Blossom(tree, { calm, small: vw < 700 });
+  tree.addEventListener('click', (e) => { if (calm) return; const [x, y] = e.detail ? blossom.at(e) : [560, 300]; blossom.shake(x, y, e.detail ? 250 : 900); Sound.note(392, { dur: 1.8, type: 'sine', vol: 0.12 }); });
+
+  /* ================= case studies ================= */
+  const dlg = $('#case'), box = $('#case-scroll'); let stage = null, panel = null, panelSeen = false, openId = null, viaPage = false, origin = null, shots = [], caseIO = null, stageSeen = true;
+  const shotHtml = (im, i) => `<figure class="shot${im.wide ? ' wide' : ''}${im.small ? ' small' : ''}"><button type="button" data-shot="${i}" aria-label="Enlarge: ${esc(im.alt)}"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy" decoding="async"></button><figcaption>${esc(im.caption)}</figcaption></figure>`;
+  function layout(images) {                              // first image wide, pairs after, no orphans
+    if (images.some((i) => i.wide)) return images;
+    return images.map((im, i) => ({ ...im, wide: !im.small && (i === 0 || (i === images.length - 1 && i % 2 === 1)) }));
+  }
+  const dropStage = () => { [stage, panel].forEach((s) => { if (!s) return; if (s.scene.stop) s.scene.stop(); if (s.destroy) s.destroy(); }); stage = panel = null; panelSeen = false; };
+
+  /* Radhe Shyam Bakery: the two option files, folded into a tin by scrolling (tin.js) */
+  const tinHtml = (w) => `
+    <section class="tin"><div class="tin-pin">
+      <p class="tin-word" aria-hidden="true">${w.tin.options.map(([n]) => `<span>${esc(n)}</span>`).join('')}</p>
+      <canvas role="img" aria-label="${esc(w.images.map((i) => i.alt).join('. '))}"></canvas>
+      ${w.tin.options.map(([n], i) => `<div class="tin-copy" data-o="${i}"><h3>${esc(n)}</h3><p>${w.tin.note.map(esc).join(' <br>')}</p></div>`).join('')}
+      <div class="tin-name"><h2 id="case-title">${esc(w.title)}</h2><p>${esc(w.kind)}</p></div>
+    </div></section>
+    <div class="boards">${w.images.map((im, i) => `<button type="button" data-shot="${i}" aria-label="Enlarge: ${esc(im.alt)}"><img src="${im.src}" alt="${esc(im.alt)}" width="3600" height="1572" loading="lazy" decoding="async"></button>`).join('')}</div>`;
+  function wireTin(w) {
+    const sec = $('.tin', box), pin = $('.tin-pin', box), cv = $('canvas', pin), copy = $$('.tin-copy', pin), name = $('.tin-name', pin), word = $('.tin-word', pin);
+    const flat = () => { sec.classList.add('flat'); dropStage(); };          // no WebGL or reduced motion: just the two boards
+    if (caseIO) caseIO.disconnect(); stageSeen = true; if (calm) return flat();
+    const rgb = w.tin.options.map(([, c]) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+    const mine = new Tin(cv, {
+      progress: () => clamp(box.scrollTop / Math.max(1, sec.offsetHeight - box.clientHeight)), onfail: () => { if (stage === mine || !stage) flat(); },
+      onframe: ({ p, wipe, unit }) => {
+        const bg = `rgb(${rgb[0].map((v, i) => Math.round(mix(v, rgb[1][i], wipe))).join(',')})`; pin.style.backgroundColor = bg; pin.style.setProperty('--u', unit + 'px');
+        const a = 1 - clamp((p - 0.03) / 0.05), b = clamp((p - 0.93) / 0.05); [a, b].forEach((v, i) => { copy[i].style.opacity = v; copy[i].style.transform = `translateY(${(1 - v) * (i ? 50 : -50)}px)`; });
+        name.style.opacity = a; const show = clamp((p - 0.1) / 0.1) * (1 - clamp((p - 0.84) / 0.08)); word.style.opacity = show;
+        word.style.transform = `translate3d(${(vw * 0.5 - (word.scrollWidth - vw * 0.2) * clamp((p - 0.12) / 0.76)).toFixed(1)}px,-50%,0)`;
+      }
+    });
+    if (mine.dead) return flat(); stage = mine;
+    const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    cv.addEventListener('pointermove', (e) => mine.move(...at(e)));
+    cv.addEventListener('pointerdown', (e) => { if (e.button) return; mine.press(...at(e)); cv.setPointerCapture(e.pointerId); });
+    ['pointerup', 'pointercancel'].forEach((v) => cv.addEventListener(v, () => mine.lift()));
+    caseIO = new IntersectionObserver((es) => es.forEach((e) => { stageSeen = e.isIntersecting; $('.case-bar').classList.toggle('on', !e.isIntersecting); }), { root: box }); caseIO.observe(sec);
+  }
+  function build(w) {
+    const nx = WORLDS[(WORLDS.indexOf(w) + 1) % N]; shots = layout(w.images);
+    dlg.style.cssText = `--paper:${w.paper};--ink:${w.ink};--c:${w.color};--accent:${w.light ? w.ink : w.color}`; dlg.style.colorScheme = w.light ? 'light' : 'dark';
+    $('#case-bar-title').textContent = w.title; $('.case-bar').classList.remove('on');
+    dropStage();
+    const next = `<a class="next" href="#world/${nx.id}" style="--np:${nx.color};--ni:#0b0b0b"><p>Next world</p><strong>${esc(nx.title)}</strong></a>`;
+    if (w.tin) { box.innerHTML = tinHtml(w) + next; box.scrollTop = 0; return; }
+    box.innerHTML = `
+      <section class="case-hero${w.id === 'tune-weaver' ? ' draws' : ''}"><canvas aria-hidden="true"></canvas>
+        <div class="case-top"><p class="case-kind">${esc(w.kind)}</p><h2 id="case-title">${esc(w.title)}</h2>
+          <div class="case-meta"><div class="modes"></div><p class="case-hint">${esc(w.hint)}</p></div></div></section>
+      <div class="case-intro rv2"><h3>${esc(w.intro[0])} <i>${esc(w.intro[1])}</i></h3></div>
+      <div class="case-body"><div class="case-side"><ul class="chips">${w.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><div class="play${w.id === 'tune-weaver' ? ' draws' : ''}"><canvas role="img" aria-label="Interactive: ${esc(w.hint)}"></canvas></div><div class="play-foot"><div class="modes"></div><p>${esc(w.hint)}</p></div></div><div class="case-text">${w.body.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
+      ${w.stats ? `<div class="stats">${w.stats.map(([n, t]) => `<div><b data-count="${n}">${n}%</b><p>${esc(t)}</p></div>`).join('')}</div>` : ''}
+      ${w.steps ? `<div class="steps">${w.steps.map(([h, t]) => `<div><h4>${esc(h)}</h4><p>${esc(t)}</p></div>`).join('')}</div>` : ''}
+      ${w.note ? `<p class="case-note">${esc(w.note)}</p>` : ''}
+      ${w.video ? `<a class="video" href="https://www.youtube.com/watch?v=${w.video.id}" target="_blank" rel="noopener noreferrer"><img src="${w.video.poster}" alt=""><span>Play<br>the film</span></a>` : ''}
+      ${w.images.length ? `<div class="gallery">${shots.map(shotHtml).join('')}</div>` : ''}
+      ${w.link ? `<p class="case-link"><a href="${w.link[0]}" target="_blank" rel="noopener noreferrer"><span>${esc(w.link[1])}</span><span aria-hidden="true">↗</span></a></p>` : ''}
+      ${next}`;
+    box.scrollTop = 0;
+  }
+  function wireCase(w) {
+    if (w.tin) { wireTin(w); wireNext(); return; }
+    const heroEl = $('.case-hero', box), side = $('.play', box); stageSeen = true;
+    const wire = (host, cv, opts) => {                   // the same living piece, twice: full screen, and beside the text
+      const st = new Stage(cv, w.id, opts), at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }; st.quiet = calm;
+      const still = () => { if (calm) for (let i = 0; i < 3; i++) st.frame(0.016); };
+      host.addEventListener('pointermove', (e) => { st.move(...at(e)); if (st.scene.over) cv.style.cursor = st.scene.over(...at(e)) ? 'pointer' : 'default'; still(); });
+      cv.addEventListener('pointerdown', (e) => { st.press(...at(e)); if (e.pointerType === 'mouse' || host.classList.contains('draws')) cv.setPointerCapture(e.pointerId); still(); });
+      ['pointerup', 'pointercancel'].forEach((v) => cv.addEventListener(v, () => { st.lift(); still(); }));
+      if (calm) for (let i = 0; i < 160; i++) st.frame(0.03); return st;
+    };
+    stage = wire(heroEl, $('canvas', heroEl)); panel = wire(side, $('canvas', side), { centred: true });
+    if (stage.scene.modes) $$('.modes', box).forEach((m) => stage.scene.modes.forEach(([n, d], i) => {
+      const b = el('button', '', `${esc(n)}<small>${esc(d)}</small>`); b.type = 'button'; b.dataset.m = i; b.setAttribute('aria-pressed', String(!i));
+      b.addEventListener('click', () => { stage.scene.setMode(i); panel.scene.setMode(i, true); $$('.modes button', box).forEach((o) => o.setAttribute('aria-pressed', String(+o.dataset.m === i))); if (calm) for (let k = 0; k < 160; k++) { stage.frame(0.03); panel.frame(0.03); } }); m.append(b);
+    }));
+    if (caseIO) caseIO.disconnect();
+    caseIO = new IntersectionObserver((es) => es.forEach((e) => {
+      if (e.target === heroEl) { stageSeen = e.isIntersecting; $('.case-bar').classList.toggle('on', e.intersectionRatio < 0.25); return; }
+      if (e.target === side) { panelSeen = e.isIntersecting; return; }
+      if (!e.isIntersecting) return; e.target.classList.add('in'); caseIO.unobserve(e.target);
+      const n = +e.target.dataset.count; if (n && !calm) { const t0 = performance.now(); (function up(t) { const q = clamp((t - t0) / 1500); e.target.textContent = Math.round(n * (1 - (1 - q) ** 4)) + '%'; if (q < 1) requestAnimationFrame(up); })(t0); }
+    }), { root: box, threshold: [0, 0.2, 0.3] });
+    caseIO.observe(heroEl); caseIO.observe(side); $$('.shot, [data-count]', box).forEach((s) => caseIO.observe(s));
+    const v = $('.video', box);
+    if (v && location.protocol !== 'file:') v.addEventListener('click', (e) => { e.preventDefault(); const d = el('div', 'video', `<iframe src="https://www.youtube-nocookie.com/embed/${w.video.id}?autoplay=1&playsinline=1" title="${esc(w.title)} project video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`); v.replaceWith(d); });
+    wireNext();
+  }
+  function wireNext() {
+    $('.next', box).addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const h = e.currentTarget.getAttribute('href'); history.replaceState(null, '', h); openCase(h.slice(7), e.currentTarget.getBoundingClientRect()); });
+  }
+  const deckKey = (e) => {                               // the groovebox keeps its keyboard
+    const st = panelSeen ? panel : stage; if (!st || !st.scene.key || e.ctrlKey || e.metaKey || e.altKey || light.open) return; const k = e.key.toLowerCase(), moves = k.length > 1 || k === ' ';
+    if (e.type === 'keydown' && moves && (!(stageSeen || panelSeen) || e.target.closest('a, button'))) return; if (st.scene.key(k, e.type === 'keydown') && moves) e.preventDefault();
+  };
+  dlg.addEventListener('keydown', deckKey); dlg.addEventListener('keyup', deckKey);
+  const insetOf =(r) => r ? `inset(${Math.max(0, r.top)}px ${Math.max(0, vw - r.right)}px ${Math.max(0, vh - r.bottom)}px ${Math.max(0, r.left)}px round 14px)` : `inset(46% 46% 46% 46% round 50%)`;
+  function openCase(id, from) {
+    const w = byId(id); if (!w) return; if (openId === id) return; const swap = !!openId; openId = id; focusColor(w.color);
+    build(w); if (!dlg.open) dlg.showModal(); root.classList.add('locked'); document.title = `${w.title} | Rushaan Kuduchkar`;
+    wireCase(w); box.focus({ preventScroll: true });
+    if (!calm) {
+      dlg.animate([{ clipPath: insetOf(from) }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: swap ? 900 : 1050, easing: 'cubic-bezier(.76,0,.18,1)' });
+      const top = $('.case-top', box); if (top) top.animate([{ transform: 'translateY(90px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 1000, delay: 480, easing: 'cubic-bezier(.16,1,.3,1)', fill: 'backwards' });
+    }
+  }
+  function closeCase() {
+    if (!openId) return; openId = null; document.title = 'Rushaan Kuduchkar | Interaction Designer'; if (light.open) light.close();
+    const done = () => { if (openId) return; dlg.close(); root.classList.remove('locked'); dropStage(); box.innerHTML = ''; if (caseIO) caseIO.disconnect(); };
+    if (calm) return done();
+    const r = origin && origin.isConnected ? origin.getBoundingClientRect() : null, ok = r && r.width && r.bottom > 0 && r.top < vh;
+    const a = dlg.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: insetOf(ok ? r : null) }], { duration: 700, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'forwards' }); a.onfinish = () => { done(); a.cancel(); };
+  }
+  function leave() { if (viaPage) history.back(); else { history.replaceState(null, '', location.pathname + location.search); closeCase(); } }
+  function route(first) { const m = location.hash.match(/^#world\/([\w-]+)/); if (m && byId(m[1])) { if (!openId) viaPage = first !== true; openCase(m[1], origin && origin.getBoundingClientRect()); } else closeCase(); }
+  document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#world/"]'); if (a) origin = $('img', a) || a; }, true);
+  addEventListener('hashchange', route); $('#case-close').addEventListener('click', leave); let lightShut = 0;       // browsers may hand one Esc to both dialogs
+  dlg.addEventListener('cancel', (e) => { if (e.target !== dlg) return; e.preventDefault(); if (!light.open && performance.now() - lightShut > 120) leave(); });
+  $$('[data-surprise]').forEach((b) => b.addEventListener('click', () => { origin = b; location.hash = '#world/' + WORLDS[Math.floor(Math.random() * N)].id; }));
+
+  /* ================= lightbox + photo portfolio ================= */
+  const light = $('#light'); let shot = 0;
+  const show = (i) => { shot = (i + shots.length) % shots.length; const s = shots[shot], im = $('img', light), n = im.cloneNode(); n.src = s.src; n.alt = s.alt; im.replaceWith(n); $('p', light).textContent = s.caption; $$('.light-prev, .light-next', light).forEach((b) => { b.hidden = shots.length < 2; }); };
+  box.addEventListener('click', (e) => { const b = e.target.closest('[data-shot]'); if (b) { show(+b.dataset.shot); light.showModal(); } });
+  $('.light-prev').addEventListener('click', () => show(shot - 1)); $('.light-next').addEventListener('click', () => show(shot + 1));
+  light.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(shot - 1); if (e.key === 'ArrowRight') show(shot + 1); });
+  light.addEventListener('click', (e) => { if (e.target.tagName === 'IMG' || e.target === light) light.close(); });
+  light.addEventListener('close', () => { lightShut = performance.now(); });
+  const photos = $('#photos');
+  $$('[data-photos]').forEach((b) => b.addEventListener('click', () => {
+    $('.sheet-body').innerHTML = location.protocol === 'file:' ? '<p>Local file previews block external embeds. Open the portfolio in a new tab with the link above, or view this page from a web server.</p>' : '<iframe src="https://rushaankuduchkar.github.io/MonoPortfolio26/" title="Rushaan Kuduchkar Photography Portfolio" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    photos.showModal(); root.classList.add('locked'); if (!calm) photos.animate([{ clipPath: 'inset(25% 33% round 16px)', opacity: 0 }, { opacity: 1, offset: 0.2 }, { clipPath: 'inset(0% 0% round 0px)', opacity: 1 }], { duration: 950, easing: 'cubic-bezier(.76,0,.18,1)' });
+  }));
+  photos.addEventListener('close', () => { $('.sheet-body').innerHTML = ''; root.classList.remove('locked'); });
+  $$('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
+
+  /* ================= nav, cursor label, magnets ================= */
+  const nav = $('#nav'), menu = $('#menu'), navLinks = $$('#nav-links a'), mark = $('.nav-mark');
+  const setMenu = (o) => { nav.classList.toggle('open', o); menu.setAttribute('aria-expanded', String(o)); menu.textContent = o ? 'Close' : 'Menu'; root.classList.toggle('locked', o); };
+  menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
+  navLinks.forEach((a) => a.addEventListener('click', () => nav.classList.contains('open') && setMenu(false)));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
+  const moveMark = (a) => { mark.style.opacity = a ? 1 : 0; if (a) { mark.style.width = a.offsetWidth + 'px'; mark.style.transform = `translateX(${a.offsetLeft}px)`; } };
+  const here = new IntersectionObserver((es) => es.forEach((e) => {
+    const a = navLinks.find((l) => l.hash === '#' + e.target.id);
+    if (e.isIntersecting) { navLinks.forEach((l) => l.toggleAttribute('aria-current', l === a)); moveMark(a); if (['skills', 'photography', 'about'].includes(e.target.id)) focusColor({ skills: '#e8e8e2', photography: '#b9c0b4', about: '#f3b3c5' }[e.target.id]); if (e.target.id === 'contact') focusColor('#f3b3c5'); }
+  }), { rootMargin: '-50% 0px -49% 0px' });
+  $$('main > section[id], #about, #contact').forEach((s) => here.observe(s));
+  $('#sound').addEventListener('click', (e) => { const on = Sound.toggle(); e.currentTarget.setAttribute('aria-pressed', String(on)); });
+
+  const tag = $('#tag'); $('.photo-open').dataset.tag = 'Explore the photographs';
+  addEventListener('pointermove', (e) => { P.x = e.clientX; P.y = e.clientY; if (e.pointerType === 'touch') return; const t = e.target.closest && e.target.closest('[data-tag]'); if (t) tag.textContent = t.dataset.tag; tag.classList.toggle('on', !!t && !calm); }, { passive: true });
+  root.addEventListener('pointerleave', () => { tag.classList.remove('on'); });
+  if (hover && !calm) $$('[data-magnet]').forEach((m) => { const k = +m.dataset.magnet || 0.22; m.addEventListener('pointermove', (e) => { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * k}px,${(e.clientY - r.top - r.height / 2) * k}px)`; }); m.addEventListener('pointerleave', () => { m.style.transform = ''; }); });
+
+  /* ================= the loop ================= */
+  let last = performance.now(), tilt = 0;
+  function loop(now) {
+    requestAnimationFrame(loop);
+    const ms = now - last, dt = Math.min(0.05, ms / 1000); last = now; if (!dt) return;
+    if (dlg.open) { if (stage && stageSeen) stage.frame(dt); if (panel && panelSeen) panel.frame(dt); if (!root.classList.contains('locked') || dlg.getAnimations().length === 0) return; }
+    if (photos.open) return;
+    const sy = scrollY, v = (sy - scroll.y) / dt; scroll.v += (v - scroll.v) * ease(dt, 8); scroll.y = sy;
+    const k = ease(dt, 7); P.sx += (P.x - P.sx) * k; P.sy += (P.y - P.sy) * k;
+    const speed = Math.hypot(P.x - P.lx, P.y - P.ly) / dt; P.lx = P.x; P.ly = P.y;
+    const rush = clamp(speed / 2200 + Math.abs(scroll.v) / 5200); P.pace += (rush - P.pace) * ease(dt, rush > P.pace ? 5 : 1.1);
+    Sound.pace(P.pace);
+    if (seen.get(hero)) runHero(dt); if (seen.get(pile)) runPile(dt); if (seen.get(mq.parentNode)) runMarquee(dt); if (seen.get(flight)) runFlight(dt);
+    if (seen.get(groove)) runGroove(dt); if (seen.get(photo)) runPhoto(dt); if (seen.get(tree)) blossom.frame(dt); if (seen.get(ink.c)) ink.frame(dt);
+    if (tag.classList.contains('on')) { tilt += (clamp((P.x - P.sx) * 0.16, -16, 16) - tilt) * ease(dt, 10); tag.style.transform = `translate3d(${(P.x + 16).toFixed(1)}px,${(P.y + 16).toFixed(1)}px,0) rotate(${tilt.toFixed(2)}deg)`; }
+  }
+  let lastY = scrollY;
+  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) > 6) { nav.classList.toggle('away', y > lastY && y > vh * 0.8 && !nav.classList.contains('open')); lastY = y; } tag.classList.remove('on'); }, { passive: true });
+
+  function size() {
+    vw = innerWidth; vh = innerHeight; mw = mq.scrollWidth / 2; blossom.resize(); ink.resize(); sizeHero(); sizePile();
+    if (stage) stage.resize(); if (panel) panel.resize(); planes.forEach((p) => { if (p.stage) p.stage.resize(); });
+    if (calm) { ink.frame(1, true); if (stage) for (let i = 0; i < 60; i++) stage.frame(0.03); }
+  }
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 120); });
+  size(); openGroup(0);
+  if (document.fonts) document.fonts.ready.then(() => { size(); });
+  if (!calm) requestAnimationFrame(loop);
+
+  route(true);
+})();

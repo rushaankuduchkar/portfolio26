@@ -1,0 +1,261 @@
+/* ------------------------------------------------------------------
+   CONTENT. Every world on the site is described here.
+   Change words, colours, images or order without touching the motion code.
+
+   color  the world's accent: used for accents and the cursor label
+   paper  background of its case study      ink  text colour on that paper
+   ------------------------------------------------------------------ */
+window.WORLDS = [
+  {
+    id: 'cutting-threshold', title: 'The Cutting Threshold', kind: 'Immersive installation', cat: 'New Media',
+    thumb: 'assets/thumbs/cutting-threshold.jpg', alt: 'Visitor standing inside a room of projected gold filaments',
+    color: '#f2a32c', paper: '#0d0904', ink: '#f7efe0',
+    line: 'I translated a three-minute chai pause into an interactive room of light, movement, and spatial sound.',
+    intro: ['Step out of', 'the rush.'], hint: 'Rush around the room, then slow down',
+    tags: ['TouchDesigner', 'Pure Data', 'OSC', 'Spatial Audio'],
+    body: [
+      'I turned the urban ritual of a three-minute "cutting" chai into a spatial invitation to pause. I respond to constant momentum, directed-attention fatigue and sensory overload by making rest part of the room experience.',
+      'I interviewed an agency owner, a corporate employee, a tea stall owner and a design student about the pace of daily work and the need for a moment away from it. My research brings together attention restoration, third spaces, ideas from neuroscience and psychoacoustics.',
+      'I use an overhead depth camera to track walking velocity. TouchDesigner maps that movement to visual noise, speed-streaks and a crossfade from chaotic imagery to calmer forms such as ripples, forest light, embers or open sky. The floor adds gentle tactile vibration as visitors slow down.',
+      'I send velocity as OSC data to a Pure Data audio patch, which shapes an eight-channel spatial mix and routes a 25Hz sine wave to floor transducers. I encourage visitors to wander at their own pace rather than requiring them to stand still.'
+    ],
+    video: { id: 'QlAwr3XHL70', poster: 'assets/thumbs/cutting-threshold.jpg' },
+    images: [
+      { src: 'assets/cutting-threshold/room.png', alt: 'The room experience shown in chaotic and calm visual states', caption: 'The room experience. Projected visuals shift from chaotic to calm.' },
+      { src: 'assets/cutting-threshold/flow.png', alt: 'Experience flow from walking and depth-camera tracking to visuals and spatial audio', caption: 'Experience flow. Walking velocity connects the sensing layer, TouchDesigner projections and Pure Data audio.' },
+      { src: 'assets/cutting-threshold/research.png', alt: 'Research into environmental psychology, neuroscience, urban sociology and psychoacoustics', caption: 'Research. Ideas from attention restoration, third spaces, neuroscience and psychoacoustics inform the concept.' },
+      { src: 'assets/cutting-threshold/interview.png', alt: 'Interview research with an agency owner, a corporate employee, a tea stall owner and a design student', caption: 'Interviews. Four perspectives on daily pace, fatigue and taking a break.' },
+      { src: 'assets/cutting-threshold/touchdesigner-study.jpg', alt: 'TouchDesigner visual exploration for The Cutting Threshold', caption: 'Visual development. An exploration made in TouchDesigner.' },
+      { src: 'assets/cutting-threshold/room-experience.jpg', alt: 'Projected room experience for The Cutting Threshold', caption: 'Room visualization. A visitor surrounded by the projected environment.' }
+    ]
+  },
+  {
+    id: 'resonant-habitat', title: 'Resonant Habitat', kind: 'Calm technology', cat: 'New Media',
+    thumb: 'assets/thumbs/resonant-habitat.jpg', alt: 'Resonant Habitat cylindrical sensing node',
+    color: '#58b4d6', paper: '#0a0d10', ink: '#eaf1f4',
+    line: 'I imagined a calm home that responds without a screen.',
+    intro: ['A quieter', 'kind of home.'], hint: 'Switch the room between its two moods',
+    tags: ['Calm Technology', 'Passive Sensing', 'Smart Living'],
+    body: [
+      'I designed Resonant Habitat as a calm-technology concept built around a discreet sensing node. It reads environmental and physiological cues, then adjusts the room without screens, buttons, or stored recordings.',
+      'I combined wave radar for micro-motion and respiration, an IR sensor for facial heat changes, and a decibel monitor for room sound into one passive sensing matrix. These inputs inform responsive lighting, climate, and ambient audio.',
+      'I translated the research into two room responses. Agitated Mode pairs an 18°C directional draft with a 2200K amber floor glow and 62Hz audio. Burnout Mode uses a 22°C ambient breeze, a 2700K golden wash, and an 88Hz harmonic drone.'
+    ],
+    stats: [
+      [73, 'report sensory overload during uninterrupted daily activity'],
+      [81, 'identify nature sounds or silence as acoustic relief'],
+      [68, 'want harsh lighting to soften into a warm ambient glow']
+    ],
+    note: 'Research snapshot. The slide credits Google Forms surveys, interviews, and desk research.',
+    images: [
+      { src: 'assets/resonant-habitat/product%20viewer.png', alt: 'Three product views of the Resonant Habitat sensing node', caption: 'Product viewer. Three views of the discreet sensing node.' },
+      { src: 'assets/resonant-habitat/sensor-node.jpg', alt: 'Resonant Habitat cylindrical sensor node', caption: 'Sensor node. A product view of the circular, zero-interface device.' },
+      { src: 'assets/resonant-habitat/sensor-node-detail.jpg', alt: 'Close-up detail of the Resonant Habitat sensor node', caption: 'Product detail. A closer view of the node’s sensing and output surfaces.' },
+      { src: 'assets/resonant-habitat/input.png', alt: 'Passive sensing matrix with wave radar, IR sensor, and decibel monitor', caption: 'Inputs. Wave radar tracks micro-motion and respiration, an IR sensor detects facial heat changes, and a decibel monitor measures room sound.' },
+      { src: 'assets/resonant-habitat/output.png', alt: 'Environmental outputs for the Resonant Habitat concept', caption: 'Outputs. Sensed cues inform changes to lighting, climate, and ambient audio.' },
+      { src: 'assets/resonant-habitat/user%20data.png', alt: 'User research insights on sensory overload, acoustic relief, and visual shifts', caption: 'Research snapshot. 73% sensory overload, 81% acoustic relief, and 68% visual shift.' },
+      { src: 'assets/resonant-habitat/usecase1.png', alt: 'Agitated Mode Resonant Habitat use case', caption: 'Use case 01. Agitated Mode: a directional 18°C draft, 2200K amber floor glow, and 62Hz audio.' },
+      { src: 'assets/resonant-habitat/usecase2.png', alt: 'Burnout Mode Resonant Habitat use case', caption: 'Use case 02. Burnout Mode: a 22°C ambient breeze, 2700K golden wash, and 88Hz harmonic drone.' }
+    ]
+  },
+  {
+    id: 'stillness-sound', title: 'Stillness in Sound', kind: 'Sound & stillness', cat: 'New Media',
+    thumb: 'assets/thumbs/stillness-sound.jpg', alt: 'Orange and gold mandala artwork from Stillness in Sound',
+    color: '#ff7a2e', paper: '#0c0603', ink: '#fff1e2',
+    line: 'I designed an installation where slowing down lets sound and visuals come into focus.',
+    intro: ['Find more in', 'stillness.'], hint: 'Hold still and the mandala opens',
+    tags: ['Interaction Design', 'Projection Mapping', 'Blender', 'TouchDesigner'],
+    body: [
+      'I designed Stillness in Sound as an interactive installation centered on Shantinath, the sixteenth Tirthankara of Jainism, and the ideas of peace and tranquillity associated with the figure.',
+      'A circular sensor field surrounds the sculpture. Movement subtly resets or softens the experience; when a visitor remains still, layered sound and visuals gradually intensify. A projected stone path leads toward a final circle that invites visitors to stand still and listen.',
+      'I explored evolving mandala prototypes in Blender and developed the visuals in TouchDesigner, with 3D mapping proposed around the sculpture. My concept also includes softly appearing Sanskrit and Gujarati inscriptions, ambient tanpura, wind chimes, low chants and temple bells.'
+    ],
+    images: [
+      { src: 'assets/stillness-in-sound/about.png', alt: 'About Shantinath, the sixteenth Tirthankara of Jainism, with a photograph of the sculpture', caption: 'About Shantinath. The project draws on the ideas of peace and tranquillity associated with the sixteenth Tirthankara.' },
+      { src: 'assets/stillness-in-sound/elements.png', alt: 'Blender prototypes of evolving mandalas for projection around the sculpture', caption: 'Elements. Evolving mandala prototypes developed in Blender for the proposed mapped experience.' },
+      { src: 'assets/stillness-in-sound/output.png', alt: 'TouchDesigner output showing an orange mandala', caption: 'Visual output. A mandala exploration in TouchDesigner.' },
+      { src: 'assets/stillness-in-sound/installation-view.jpg', alt: 'TouchDesigner network used to develop the rotating mandala', caption: 'Process. The TouchDesigner network behind the mandala study.' }
+    ]
+  },
+  {
+    id: 'leopard-gummalpur', title: 'The Leopard of Gummalpur', kind: 'Physical interaction', cat: 'New Media',
+    thumb: 'assets/thumbs/leopard-gummalpur.jpg', alt: 'White interwoven motif on black for The Leopard of Gummalpur',
+    color: '#d8e07a', paper: '#050705', ink: '#eef0df',
+    line: 'I reveal a projected story through a custom flashlight.',
+    intro: ['A story found', 'in the dark.'], hint: 'Sweep the torch. Something is watching',
+    tags: ['Unity', 'Arduino', 'Physical Interaction', 'Projection'],
+    body: [
+      'Inspired by Kenneth Anderson’s account of the Gummalpur leopard, I turned the story into a shared immersive experience without a headset.',
+      'Visitors approach a dark projected environment and use a custom flashlight to reveal details. The experience moves through five stages—approach, first contact, tension, exploration, and exit—using movement and the responsive beam to build suspense and guide discovery.',
+      'I built the environment in Unity. My flashlight controller combines an Arduino Uno, HW-505 tilt sensor, green LED, buzzer, and push button. Playtesting helped me shape the interaction and its projection in the installation space.'
+    ],
+    images: [
+      { src: 'assets/leopard-of-gummalpur/components.png', alt: 'Arduino flashlight components including a tilt sensor, green LED, Arduino Uno, buzzer, and push button', caption: 'Flashlight controller. HW-505 tilt sensor, green LED, Arduino Uno, buzzer, and push button.' },
+      { src: 'assets/leopard-of-gummalpur/process%202.png', alt: 'Playtesting the projected environment with the flashlight controller', caption: 'Playtesting. Testing the projected experience and flashlight interaction in context.' },
+      { src: 'assets/leopard-of-gummalpur/process.png', alt: 'Unity environment and prototype flashlight controller during development', caption: 'Development. Building the Unity environment and assembling the Arduino flashlight controller.' },
+      { src: 'assets/leopard-of-gummalpur/userflow.png', alt: 'Five-stage user flow from approach through exit', caption: 'Experience flow. Approach, first contact, tension, exploration, and exit.' },
+      { src: 'assets/leopard-of-gummalpur/anderson-and-nipper.jpg', alt: 'Kenneth Anderson with his dog Nipper', caption: 'Story context. Kenneth Anderson, whose account inspired the project, with Nipper.', small: true }
+    ]
+  },
+  {
+    id: 'radhe-shyam-bakery', title: 'Radhe Shyam Bakery', kind: 'Packaging', cat: 'Communication',
+    thumb: 'assets/thumbs/radhe-shyam-bakery.jpg', alt: 'Radhe Shyam Bakery logo in white on black',
+    color: '#e3a857', paper: '#15152b', ink: '#fff6e4',
+    line: 'I designed packaging for handmade Farali biscuits and a familiar local favourite.',
+    tin: {                                               // shown as the folding 3D tin (tin.js), nothing else
+      note: ['festive', 'cookie options', 'with clean and', 'minimal package', 'options'],
+      options: [['option one', '#15152b'], ['option two', '#a78864']]
+    },
+    images: [
+      { src: 'assets/thumbs/radhe-option-1.jpg', alt: 'Option one: navy Farali Biscuits tin with a grid of nine biscuits, its back panel and side wrap', caption: 'Option one' },
+      { src: 'assets/thumbs/radhe-option-2.jpg', alt: 'Option two: tan Farali Biscuits tin with a dark brown mandala and three biscuits, its back panel and side wrap', caption: 'Option two' }
+    ]
+  },
+  {
+    id: 'savy-greentech', title: 'Savy Greentech', kind: 'Visual identity', cat: 'Communication',
+    thumb: 'assets/thumbs/savy-greentech.jpg', alt: 'Savy Greentech identity mark',
+    color: '#b4dc0a', paper: '#070a06', ink: '#f3f7e6',
+    line: 'I shaped a living identity around continuity and sustainable progress.',
+    intro: ['A brighter way', 'forward.'], hint: 'Sweep across the mark to set it turning',
+    tags: ['Branding', 'Logo Design', 'Stationery'],
+    body: [
+      'I built a visual identity around continuity and forward momentum. A flowing mark, an electric palette and clean typography bring sustainability and technology into the same conversation.'
+    ],
+    images: [
+      { src: 'assets/thumbs/savy-greentech.jpg', alt: 'Savy Greentech logo in lime green and turquoise on black', caption: 'The identity. A simple, continuous form for a forward-looking brand.', wide: true },
+      { src: 'assets/thumbs/savy-board.jpg', alt: 'Savy Greentech identity board showing the logo, colour palette, typography and applications', caption: 'The visual system. Colour, typography and a versatile mark come together.', wide: true },
+      { src: 'assets/savy-greentech/Envelope.jpg', alt: 'Savy Greentech branded stationery envelope', caption: 'Stationery. The identity in everyday correspondence.' },
+      { src: 'assets/savy-greentech/Visiting%20Card.png', alt: 'Front and back of a Savy Greentech business card', caption: 'Visiting card. Brand colors and logo paired with contact information.' },
+      { src: 'assets/savy-greentech/T%20Shirt%20One.png', alt: 'Savy Greentech logo on a white T-shirt', caption: 'T-shirt. A branded apparel application.' },
+      { src: 'assets/savy-greentech/helmet-branding.jpg', alt: 'Savy Greentech logo on a safety helmet', caption: 'Helmet. The identity applied to worksite safety gear.' }
+    ]
+  },
+  {
+    id: 'ricardo', title: 'Ricardo Ceramica', kind: 'Relationship design', cat: 'Communication',
+    thumb: 'assets/thumbs/ricardo.jpg', alt: 'Ricardo Ceramica logo',
+    color: '#f7941d', paper: '#fdf3cf', ink: '#1c1712', light: true,
+    line: 'I shaped relationship-marketing concepts around meaningful tile gifts.',
+    intro: ['Made to', 'mean more.'], hint: 'Click to break the tiles, then watch them find home',
+    tags: ['Relationship Marketing', 'Product Concepts', 'Tile Gifting'],
+    body: [
+      'I turned material and craft into three tile-inspired gift concepts, each a gesture of appreciation designed to build stronger connections with distributors and architects.'
+    ],
+    images: [
+      { src: 'assets/ricardo/frame1.png', alt: 'Photo frame made with cut tiles and wood, with space for a portrait', caption: 'Photo Frame. A personalized keepsake pairing cut tile and wood with a hand-drawn portrait. At 17 × 17 × 1 cm, it celebrates appreciation and keeps a valued relationship in sight.', wide: true },
+      { src: 'assets/ricardo/frame2.png', alt: 'Alternate front view of the tile photo frame', caption: 'Photo Frame, front.' },
+      { src: 'assets/ricardo/frame3.png', alt: 'Side view showing the wood backing of the tile photo frame', caption: 'Photo Frame, wood backing.' },
+      { src: 'assets/ricardo/paperweight1.png', alt: 'Asterisk-shaped tile paperweight concept', caption: 'Asterisk Paperweight. A matte-glazed, 10 × 2 × 10 cm paperweight with embossed branding. Its handcrafted form symbolizes excellence and partnership.', wide: true },
+      { src: 'assets/ricardo/paperweight2.png', alt: 'Alternate view of the asterisk-shaped tile paperweight', caption: 'Asterisk Paperweight, alternate view.' },
+      { src: 'assets/ricardo/paperweight3.jpg', alt: 'Side profile of the Ricardo branded paperweight', caption: 'Asterisk Paperweight, profile.' },
+      { src: 'assets/ricardo/tangram1.png', alt: 'Tile playset arranged inside a wooden box', caption: 'Tile Playset. A 17 × 17 × 1 cm wooden box of cut tiles, designed as a creative desk accessory. The geometric set invites imaginative architectural play.', wide: true },
+      { src: 'assets/ricardo/tangram2.jpg', alt: 'Alternate arrangement of the tile playset pieces', caption: 'Tile Playset, rearranged.' },
+      { src: 'assets/ricardo/tangram3.png', alt: 'Ricardo branded wooden box for the tile playset', caption: 'Tile Playset, branded box.' }
+    ]
+  },
+  {
+    id: 'tune-weaver', title: 'TuneWeaver 2.0', kind: 'Creative tool', cat: 'UI Design',
+    thumb: 'assets/thumbs/tune-weaver.jpg', alt: 'TuneWeaver logo in white on black',
+    color: '#e0453a', paper: '#ddd3c2', ink: '#1b1512', light: true,
+    line: 'I made a tactile sketchpad for catching fleeting musical ideas.',
+    intro: ['Catch a melody.', 'Let it grow.'], hint: 'Drag across the grid to draw a tune. It plays back',
+    tags: ['Music Sketchpad', 'Web Audio API', 'MIDI + WAV Export'],
+    body: [
+      'I made a tactile melodic sketchpad for fleeting musical ideas.',
+      'I built TuneWeaver 2.0 to bridge spontaneous vocal humming and studio production. Capture an off-the-cuff melody in your browser, map its pitch contour and rhythm onto expressive acoustic or analog instruments, then export DAW-ready stems.'
+    ],
+    steps: [
+      ['Capture', 'Hum into your mic for up to 12 seconds, drop in an existing voice memo or audio sample in WAV, MP3, M4A, or OGG, or load the sample hum. Review your take or record again.'],
+      ['Weave', 'Detect pitch and map rhythm, then hear your idea re-voiced with an instrument such as the live demo’s saxophone.'],
+      ['Export', 'Preview the melody, then download editable MIDI or uncompressed 16-bit, 44.1 kHz PCM WAV for your next session.']
+    ],
+    note: 'Web Audio API · Zero-backend browser synthesis · Stereo / mono compatible',
+    images: [
+      { src: 'assets/tune-weaver/tuneweaver-live-thumbnail.png', alt: 'TuneWeaver studio with the app title, navigation, audio upload, instrument selection, and recording controls', caption: 'The live TuneWeaver studio screen, from the title and navigation through its three melody-making controls.' }
+    ],
+    link: ['https://rushaankuduchkar.github.io/tuneweaver/', 'Launch TuneWeaver']
+  },
+  {
+    id: 'groovebox', title: 'Cassette Groovebox', kind: 'Playful instrument', cat: 'New Media',
+    thumb: 'assets/thumbs/groovebox.jpg', alt: 'Cassette Groovebox interface with colorful tracks',
+    color: '#76b7bd', paper: '#161616', ink: '#f1ebdf',
+    line: 'I made a browser instrument for layering melodies, chords, and percussion.',
+    intro: ['Press play.', 'Make a little noise.'], hint: 'Tap the pads, hold the spools, or press the red button',
+    tags: ['New Media', 'p5.js', 'Audio Interaction'],
+    body: [
+      'I built Cassette Groovebox as a playful browser instrument with p5.js and p5.sound. Its cassette deck brings together melodic notes, chords, percussion, and sound effects in one interactive sketch.',
+      'Click the deck to enable audio, then explore the sound controls with your mouse and keyboard.'
+    ],
+    images: [],
+    link: ['https://rushaankuduchkar.github.io/groovebox/', 'Launch the Groovebox']
+  },
+  {
+    id: 'echoes', title: 'Echoes.', kind: 'Social reflection', cat: 'UI Design',
+    thumb: 'assets/thumbs/echoes.jpg', alt: 'Echoes logo in white on black',
+    color: '#5b8cff', paper: '#1747c9', ink: '#f4f7ff',
+    line: 'I designed a private social mirror for noticing how everyday choices affect others.',
+    intro: ['See the space', 'between words.'], hint: 'Click to say something. Listen to what returns',
+    tags: ['Social Mirror Theory', 'Anonymous Echo Wall', 'Zero Judgment Loop'],
+    body: [
+      'Hear how the world experiences you.',
+      'I made Echoes. as a private, local-first Social Mirror Prototype v2.0. Instead of labeling someone defensive or self-centered, it places you inside realistic social friction and plays back the unspoken impact of your words.',
+      'Choose a two-turn scenario: Engage in a conflict (deadline friction), Group Discussion (airtime and listening), or Difficult Feedback (receiving critique). At each turn, choose how to respond and watch the conversation unfold.',
+      'The Anonymous Echo Wall offers three peer-style reflections on how your responses may have landed. Then choose what resonated, optionally write a private note to your future self, and mark your emotional response as Unsettled, Neutral, or Clarity.',
+      'A Reflection Dashboard summarizes perspective alignment, completed mirrors, observed tone pattern, and the latest module. I built the experience around Social Mirror Theory, the Anonymous Echo Wall, and the Zero Judgment Loop.',
+      'Your dialogue choices and reflections never leave your browser.'
+    ],
+    images: [
+      { src: 'assets/echoes/echoes-live-thumbnail.png', alt: 'Echoes. landing screen introducing the private, local-first social mirror', caption: 'The live introduction frames the experience: hear how the world experiences you, privately in your browser.', wide: true },
+      { src: 'assets/echoes/echoes-live-scenarios.png', alt: 'Live Echoes scenario selection with conflict, group discussion, and difficult feedback modules', caption: 'Choose between three two-turn mirrors: deadline friction, airtime and listening, or receiving critique.' },
+      { src: 'assets/echoes/echoes-live-simulation.png', alt: 'Live Echoes conflict simulation with dialogue and defensive, dismissive, and ownership response choices', caption: 'A two-turn conversation lets you try different responses and see the dialogue continue.' },
+      { src: 'assets/echoes/echoes-live-dashboard.png', alt: 'Live Echoes reflection dashboard with perspective alignment, completed mirrors, tone pattern, and last module', caption: 'The reflection dashboard summarizes perspective alignment, completed sessions, observed tone, and the latest module.', wide: true }
+    ],
+    link: ['https://rushaankuduchkar.github.io/echoes/', 'Launch Echoes']
+  }
+];
+
+/* SKILLS. Each item: [name, description, linked worlds, apps]
+   Linked worlds grow out of the skill as little nodes when it is selected. */
+window.SKILLS = {
+  Design: {
+    note: 'From a visual identity to the way an interface feels, I bring ideas together through form, narrative, and interaction.',
+    items: [
+      ['Sound & Visual Design', 'I combine sound and visual elements to shape the mood and character of an experience.', ['stillness-sound', 'cutting-threshold']],
+      ['Graphic Design', 'I build visual identities, layouts, and graphics that give ideas a clear and coherent form.', ['savy-greentech', 'radhe-shyam-bakery']],
+      ['Experience Design', 'I consider the full journey through an experience, from its first impression to how people take part.', ['cutting-threshold', 'resonant-habitat']],
+      ['UI/UX Design', 'I shape digital interfaces around how people navigate, understand, and interact with them.', ['echoes', 'tune-weaver']],
+      ['Team Management', 'I coordinate ideas and collaboration to help a team move a project forward.', []]
+    ]
+  },
+  Image: {
+    note: 'I use photography, moving image, and three-dimensional form to explore how a story can be seen and felt.',
+    items: [
+      ['Commercial Photography', 'I use composition, light, and detail to make images for a subject, product, or visual story.', ['#photography']],
+      ['Cinematography', 'I work with framing, movement, and light to shape stories through moving images.', []],
+      ['3D Modelling', 'I explore objects, forms, and spaces as three-dimensional digital models.', ['stillness-sound']]
+    ]
+  },
+  Interactive: {
+    note: 'I connect people, spaces, and technology through experiences that respond to participation.',
+    items: [
+      ['Interactive Installation Design', 'I design spatial experiences where movement, sound, light, or participation become part of the work.', ['cutting-threshold', 'stillness-sound', 'leopard-gummalpur']],
+      ['Physical Tech Use', 'I bring physical technologies and tangible inputs into interactive prototypes and experiences.', ['leopard-gummalpur']]
+    ]
+  },
+  Tools: {
+    note: 'I keep a flexible toolkit for making across graphics, sound, interaction, code, and 3D.',
+    items: [
+      ['Adobe', 'I use this suite of creative tools for image-making, graphics, and visual media.', [], ['Illustrator', 'Photoshop', 'InDesign', 'Premiere Pro', 'Lightroom', 'Audition']],
+      ['Affinity', 'I use these creative tools for graphics, image editing, and layouts.', [], ['Designer', 'Photo', 'Publisher']],
+      ['TouchDesigner', 'I use this visual programming environment for real-time visuals and interactive installations.', ['cutting-threshold', 'stillness-sound']],
+      ['Pure Data', 'I use this visual programming environment for sound, signals, and interactive media.', ['cutting-threshold']],
+      ['FL Studio', 'I use this digital audio workstation for composing and producing sound.', []],
+      ['Figma', 'I use this collaborative tool for designing interfaces and prototypes.', []],
+      ['Framer', 'I use this tool for designing and publishing interactive websites.', []],
+      ['Blender', 'I use this 3D creation tool for modelling, rendering, and animation.', ['stillness-sound']],
+      ['SketchUp', 'I use this 3D modelling tool for exploring objects and spatial ideas.', []],
+      ['p5.js', 'I use this creative coding library for building interactive visuals and browser experiences.', ['groovebox']],
+      ['Arduino', 'I use this platform for connecting code with sensors, electronics, and physical interaction.', ['leopard-gummalpur']],
+      ['Unity', 'I use this real-time engine for building interactive 2D and 3D experiences.', ['leopard-gummalpur']]
+    ]
+  }
+};
