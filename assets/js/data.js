@@ -191,7 +191,7 @@ window.WORLDS = [
   {
     id: 'echoes', title: 'Echoes.', kind: 'Social reflection', cat: 'UI Design',
     thumb: 'assets/thumbs/echoes.jpg', alt: 'Echoes logo in white on black',
-    color: '#5b8cff', paper: '#1747c9', ink: '#f4f7ff',
+    color: '#5b8cff', accent: '#b3cbff', paper: '#1747c9', ink: '#f4f7ff',
     line: 'I designed a private social mirror for noticing how everyday choices affect others.',
     intro: ['See the space', 'between words.'], hint: 'Click to say something. Listen to what returns',
     tags: ['Social Mirror Theory', 'Anonymous Echo Wall', 'Zero Judgment Loop'],

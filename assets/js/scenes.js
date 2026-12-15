@@ -473,7 +473,8 @@
 
   /* ---------- runs any scene on a canvas ---------- */
   class Stage {
-    constructor(canvas, id, { centred = false, live = true, size } = {}) {
+    constructor(canvas, id, { centred = false, live = true, size, floor } = {}) {
+      this.floor = floor;                                  // where the words begin, so the piece stays above them on phones
       this.canvas = canvas; this.c = canvas.getContext('2d'); this.scene = S[id](); this.centred = centred; this.size = size; this.t = 0; this.touched = -9;
       this.m = { x: 0, y: 0, dx: 0, dy: 0, speed: 0, still: 1, down: false, live, w: 1 };
       this.resize();
@@ -483,9 +484,10 @@
       const [w, h] = this.size ? this.size() : [this.canvas.clientWidth || 1, this.canvas.clientHeight || 1], d = Math.min(window.devicePixelRatio || 1, 1.75);
       this.w = w; this.h = h; this.m.w = w;
       this.canvas.width = Math.round(w * d); this.canvas.height = Math.round(h * d); this.d = d;
-      const wide = w > 820 && !this.centred;
+      const wide = (w > 820 || w > h * 1.3) && !this.centred;
       this.f = this.centred ? { x: w / 2, y: h / 2, r: Math.min(w, h) * 0.3 }
-        : wide ? { x: w * 0.69, y: h * 0.44, r: Math.min(w * 0.17, h * 0.29) } : { x: w / 2, y: h * 0.33, r: Math.min(w * 0.27, h * 0.17) };
+        : wide ? { x: w * (w > 820 ? 0.69 : 0.66), y: h * (h < 480 ? 0.37 : 0.44), r: Math.min(w * 0.17, h * (h < 480 ? 0.22 : 0.29)) } : { x: w / 2, y: h * 0.33, r: Math.min(w * 0.27, h * 0.17) };
+      const top = !wide && !this.centred && this.floor ? this.floor() : 0; if (top > 180) { this.f.y = 58 + (top - 58) / 2; this.f.r = Math.min(w * 0.27, h * 0.17, (top - 58) * 0.36); }
     }
     move(x, y) { this.in = [x, y]; this.touched = this.t; }
     press(x, y) { this.move(x, y); this.m.x = x; this.m.y = y; this.m.down = true; if (this.scene.press) this.scene.press(this.m); }

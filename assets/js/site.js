@@ -13,6 +13,7 @@ const TUNE = {
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement, calm = root.classList.contains('calm');
   const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!hover) WORLDS.forEach((w) => { if (w.hint) w.hint = w.hint.replace(/^Click/, 'Tap'); });   // touch screens
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const byId = (id) => WORLDS.find((w) => w.id === id);
   const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
@@ -162,7 +163,8 @@ const TUNE = {
   /* ================= photography: a small window opens to the whole view; colour follows the cursor through the mist ================= */
   const photo = track($('#photography')), gate = $('#photo-gate'), spot = { x: 0.5, y: 0.6, t: 0 };
   function runPhoto(dt) {
-    const p = clamp((vh * 0.3 - photo.getBoundingClientRect().top) / (vh * 0.95)), q = p * p * (3 - 2 * p), g = gate.getBoundingClientRect(); spot.t += dt;
+    const top = photo.getBoundingClientRect().top, p = vw <= 620 ? clamp((vh * 0.8 - top) / (vh * 0.75)) : clamp((vh * 0.3 - top) / (vh * 0.95)),   // phones: fully open by the time it arrives, so the words rest on the picture
+      q = p * p * (3 - 2 * p), g = gate.getBoundingClientRect(); spot.t += dt;
     const here = hover && q > 0.2 && P.y > g.top && P.y < g.bottom, tx = here ? (P.x - g.left) / g.width : 0.5 + Math.sin(spot.t * 0.4) * 0.3, ty = here ? (P.y - g.top) / g.height : 0.56 + Math.cos(spot.t * 0.53) * 0.2, k = ease(dt, here ? 6 : 1.6);
     spot.x += (tx - spot.x) * k; spot.y += (ty - spot.y) * k;
     gate.style.clipPath = `inset(${((1 - q) * 25).toFixed(2)}% ${((1 - q) * (vw < 700 ? 14 : 33)).toFixed(2)}% round ${((1 - q) * 16).toFixed(1)}px)`;
@@ -198,9 +200,11 @@ const TUNE = {
     const rgb = w.tin.options.map(([, c]) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
     const mine = new Tin(cv, {
       progress: () => clamp(box.scrollTop / Math.max(1, sec.offsetHeight - box.clientHeight)), onfail: () => { if (stage === mine || !stage) flat(); },
+      /* tall screens: the gap between the words, in pixels, that the flat artwork has to fit into */
+      room: (second) => { const c = copy[second ? 1 : 0]; return [c.offsetTop + c.offsetHeight + 16, second ? pin.clientHeight - 28 : name.offsetTop - 16]; },
       onframe: ({ p, wipe, unit }) => {
         const bg = `rgb(${rgb[0].map((v, i) => Math.round(mix(v, rgb[1][i], wipe))).join(',')})`; pin.style.backgroundColor = bg; pin.style.setProperty('--u', unit + 'px');
-        const a = 1 - clamp((p - 0.03) / 0.05), b = clamp((p - 0.93) / 0.05); [a, b].forEach((v, i) => { copy[i].style.opacity = v; copy[i].style.transform = `translateY(${(1 - v) * (i ? 50 : -50)}px)`; });
+        const a = 1 - clamp((p - 0.03) / 0.05), b = clamp((p - 0.93) / 0.05); [a, b].forEach((v, i) => { copy[i].style.opacity = v; copy[i].style.transform = `translateY(${(1 - v) * (vw <= vh ? -12 : i ? 50 : -50)}px)`; });
         name.style.opacity = a; const show = clamp((p - 0.1) / 0.1) * (1 - clamp((p - 0.84) / 0.08)); word.style.opacity = show;
         word.style.transform = `translate3d(${(vw * 0.5 - (word.scrollWidth - vw * 0.2) * clamp((p - 0.12) / 0.76)).toFixed(1)}px,-50%,0)`;
       }
@@ -214,7 +218,7 @@ const TUNE = {
   }
   function build(w) {
     const nx = WORLDS[(WORLDS.indexOf(w) + 1) % N]; shots = layout(w.images);
-    dlg.style.cssText = `--paper:${w.paper};--ink:${w.ink};--c:${w.color};--accent:${w.light ? w.ink : w.color}`; dlg.style.colorScheme = w.light ? 'light' : 'dark';
+    dlg.style.cssText = `--paper:${w.paper};--ink:${w.ink};--c:${w.color};--accent:${w.accent || (w.light ? w.ink : w.color)}`; dlg.style.colorScheme = w.light ? 'light' : 'dark';
     $('#case-bar-title').textContent = w.title; $('.case-bar').classList.remove('on');
     dropStage(); if (caseLayer) { drift.drop(caseLayer); caseLayer = null; }
     const next = `<a class="next" href="#world/${nx.id}" style="--np:${nx.color};--ni:#0b0b0b"><p>Next world</p><strong>${esc(nx.title)}</strong></a>`;
@@ -232,7 +236,7 @@ const TUNE = {
       ${w.images.length ? `<div class="gallery">${shots.map(shotHtml).join('')}</div>` : ''}
       ${w.link ? `<p class="case-link"><a href="${w.link[0]}" target="_blank" rel="noopener noreferrer"><span>${esc(w.link[1])}</span><span aria-hidden="true">↗</span></a></p>` : ''}
       ${next}`;
-    box.scrollTop = caseY = 0; caseLayer = drift.add(box, w.light ? 0.6 : 0.42); if (calm) drift.draw(caseLayer);
+    box.scrollTop = caseY = 0; caseLayer = drift.add(box); if (calm) drift.draw(caseLayer);
   }
   function wireCase(w) {
     if (w.tin) { wireTin(w); wireNext(); return; }
@@ -245,11 +249,12 @@ const TUNE = {
       ['pointerup', 'pointercancel'].forEach((v) => cv.addEventListener(v, () => { st.lift(); still(); }));
       if (calm) for (let i = 0; i < 160; i++) st.frame(0.03); return st;
     };
-    stage = wire(heroEl, $('canvas', heroEl)); panel = wire(side, $('canvas', side), { centred: true });
+    const words = $('.case-top', heroEl); stage = wire(heroEl, $('canvas', heroEl), { floor: () => words.offsetTop }); panel = wire(side, $('canvas', side), { centred: true });
     if (stage.scene.modes) $$('.modes', box).forEach((m) => stage.scene.modes.forEach(([n, d], i) => {
       const b = el('button', '', `${esc(n)}<small>${esc(d)}</small>`); b.type = 'button'; b.dataset.m = i; b.setAttribute('aria-pressed', String(!i));
       b.addEventListener('click', () => { stage.scene.setMode(i); panel.scene.setMode(i, true); $$('.modes button', box).forEach((o) => o.setAttribute('aria-pressed', String(+o.dataset.m === i))); if (calm) for (let k = 0; k < 160; k++) { stage.frame(0.03); panel.frame(0.03); } }); m.append(b);
     }));
+    stage.resize(); if (calm) stage.frame(0.016);         // the mode buttons have moved the title up
     if (caseIO) caseIO.disconnect();
     caseIO = new IntersectionObserver((es) => es.forEach((e) => {
       if (e.target === heroEl) { stageSeen = e.isIntersecting; $('.case-bar').classList.toggle('on', e.intersectionRatio < 0.25); return; }
@@ -332,8 +337,8 @@ const TUNE = {
   /* ================= sound: soft clicks, only on things that take you somewhere ================= */
   document.addEventListener('click', (e) => { const b = e.target.closest('button, a'); if (!b || b.closest('.play, .modes, .tree') || b.matches('#tree, #case-close, a[href^="#world/"]')) return; Sound.ui(b.matches('[data-close]') ? 'close' : b.matches('[data-photos], [data-shot]') ? 'open' : 'tap'); });
 
-  /* ================= the backdrop: pieces of the projects, adrift (drift.js) ================= */
-  const drift = new Drift(), layers = [['#top', 0.62], ['#work'], ['#skills'], ['#groovebox', 0.5], ['.photo-pin']].map(([q, a]) => { const o = drift.add($(q), a); track(o.box); return o; }); let caseLayer = null, caseY = 0;
+  /* ================= the backdrop: two slow dials (drift.js) ================= */
+  const drift = new Drift(), layers = [['#top'], ['#work'], ['#skills'], ['#groovebox'], ['.photo-pin']].map(([q, a]) => { const o = drift.add($(q), a); track(o.box); return o; }); let caseLayer = null, caseY = 0;
   if (calm) layers.forEach((o) => drift.draw(o));
 
   /* ================= the loop ================= */

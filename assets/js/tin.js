@@ -101,7 +101,8 @@
 
   class Tin {
     /* progress: () => 0..1, or nothing to let the tin play by itself */
-    constructor(canvas, { progress, onframe, onready, onfail, size } = {}) {
+    constructor(canvas, { progress, onframe, onready, onfail, size, room } = {}) {
+      this.room = room; this.shift = 0;
       this.canvas = canvas; this.size = size; this.progress = progress; this.onframe = onframe; this.t = 0; this.p = progress ? progress() : 0.3; this.born = 0;
       this.look = [0, 0]; this.lookAt = [0, 0]; this.turnBy = [0, 0]; this.spin = [0, 0]; this.grab = null; this.scene = {};
       const gl = this.gl = canvas.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: true });
@@ -163,7 +164,7 @@
       this.p += (want - this.p) * ease(dt, auto ? 60 : 7); const p = this.p;
       const inK = smooth(CUE.fold[0], CUE.fold[1], p), outK = smooth(CUE.unfold[0], CUE.unfold[1], p), raw = p < .5 ? clamp((p - CUE.fold[0]) / (CUE.fold[1] - CUE.fold[0])) : 1 - clamp((p - CUE.unfold[0]) / (CUE.unfold[1] - CUE.unfold[0])), fold = p < .5 ? inK : 1 - outK;
       const second = p > .5, wipe = smooth(...CUE.reprint, p), open = smooth(...CUE.open, p) * (1 - smooth(...CUE.shut, p)), air = smooth(...CUE.out, p) * (1 - smooth(...CUE.back, p));
-      const unit = this.layout(fold); this.view *= 1 + open * .16;
+      const unit = this.layout(fold, second); this.view *= 1 + open * .16;
       if (this.onframe) this.onframe({ p, wipe, fold, unit });
       if (!this.tex || this.dead) return;
       const e = this.born = Math.min(1, this.born + dt / 1.7);
@@ -180,7 +181,7 @@
       gl.viewport(0, 0, this.canvas.width, this.canvas.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(this.pr);
       const fov = 28 * PI / 180, f = 1 / Math.tan(fov / 2), near = 60, far = 12000, z = this.view / 2 * f, a = this.w / this.h;
       const P = new Float32Array([f / a, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]);
-      gl.uniformMatrix4fv(u.uVP, false, mul(P, T(0, 0, -z))); gl.uniform3f(u.uEye, 0, 0, z); gl.uniform1f(u.uWipe, wipe); gl.uniform1f(u.uFold, fold); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uRad, 46);
+      gl.uniformMatrix4fv(u.uVP, false, mul(P, T(0, this.shift, -z))); gl.uniform3f(u.uEye, 0, -this.shift, z); gl.uniform1f(u.uWipe, wipe); gl.uniform1f(u.uFold, fold); gl.uniform1f(u.uFade, 1); gl.uniform1f(u.uRad, 46);
 
       /* back panel: turns round and slides behind */
       let q = step(0, .55), grow = step(.35, .75); const bs = mix(1, .93, grow); gl.uniform2f(u.uHalf, BACK.w / 2 * bs, BACK.h / 2 * bs);
@@ -206,12 +207,13 @@
       });
     }
     /* where the flat pieces lie, and how much of the world the window shows */
-    layout(fold) {
+    layout(fold, second) {
       const a = this.w / this.h, tall = a < 1;
       this.flat = tall ? { lid: [[0, 300], [0, 300]], back: [[0, -205], [0, -205]], wrap: [[0, -520], [0, -520]], k: .39 }
         : { lid: [[-714, 152], [-687, 147]], back: [[184, 152], [214, 154]], wrap: [[6, -279], [38, -279]], k: 1 };
-      const flat = tall ? Math.max(960 / a, 1560) : Math.max(2500 / a, 1330), solid = Math.max(1180, 1120 / a);
-      this.view = mix(flat, solid, fold); return this.h / flat;
+      let flat = tall ? Math.max(960 / a, 1180) : Math.max(2500 / a, 1330), mid = 0; const solid = Math.max(1180, 1120 / a);
+      if (tall && this.room) { const [t, b] = this.room(second), gap = Math.max(120, b - t); flat = Math.max(960 / a, 1120 * this.h / gap); mid = (.5 - (t + b) / 2 / this.h) * flat + 13; }   // the laid-out pieces are 1090 tall, centred on -13
+      this.shift = mid * (1 - fold); this.view = mix(flat, solid, fold); return this.h / flat;
     }
   }
   window.RK.Tin = Tin;
