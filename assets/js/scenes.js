@@ -298,37 +298,54 @@
     };
   };
 
-  /* 08  Draw a contour, hear it snapped to notes. */
+  /* 08  TuneWeaver's loom: draw a tune across the strings and it is woven, then played. */
   S['tune-weaver'] = () => {
-    const N = 16, ROWS = 10, tune = [4, 5, 6, 5, 3, 2, 3, 5, 7, 8, 7, 5, 4, 3, 2, 4], amp = new Array(N).fill(0);
-    let pos = 0, last = -1, played = false, G = null, prev = -1;
+    const N = 16, ROWS = 10, tune = [4, 5, 6, 6, 3, 2, 3, 5, 7, 8, 8, 5, 4, 3, 3, 4], lit = new Array(N).fill(0);
+    const RED = '#c9332b', CREAM = '#ffe9cf', BLACK = '#120e0c', GOLD = '#ffb72e', swing = new Array(ROWS + 2).fill(0), phase = swing.map((_, i) => i);
+    let pos = 0, last = -1, played = false, G = null, prev = -1, py = null, cloth = null, ride = null;
     const set = (m) => {
-      const i = Math.floor((m.x - G.x) / G.cw), v = clamp(Math.round((G.y + G.h - m.y) / G.rh - 0.5), 0, ROWS - 1);
-      if (i < 0 || i >= N || m.y < G.y - 60 || m.y > G.y + G.h + 60) { prev = -1; return; }
+      const i = clamp(Math.floor((m.x - G.x) / G.cw), 0, N - 1), v = clamp(Math.round((G.y + G.h - m.y) / G.rh - 0.5), 0, ROWS - 1);
+      if (m.y < G.y - 60 || m.y > G.y + G.h + 60) { prev = -1; return; }
       const from = prev < 0 ? i : prev, a = tune[from]; // fill skipped columns on fast strokes
       for (let k = Math.min(from, i); k <= Math.max(from, i); k++) tune[k] = from === i ? v : Math.round(mix(a, v, (k - from) / (i - from)));
       prev = i; played = true;
     };
+    const twill = (c, k) => {                            // the saxophone's cloth
+      const q = document.createElement('canvas'); q.width = q.height = k * 4; const x = q.getContext('2d');
+      for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 4 < 2 ? CREAM : BLACK; x.fillRect(i * k, j * k, k, k); }
+      return c.createPattern(q, 'repeat');
+    };
     return {
       press(m) { if (G) { prev = -1; set(m); Sound.wake(); } },
       draw(c, w, h, t, dt, m, f) {
-        const gw = Math.min(w - 68, f.r * 3.3), gh = f.r * 1.6, x = clamp(f.x - gw / 2, 34, Math.max(34, w - gw - 34)), y = f.y - gh * 0.5;   // the board is 18 wider on every side, and always keeps 16 clear of the edge
-        G = { x, y, h: gh, cw: gw / N, rh: gh / ROWS };
+        const top = f.floor ? 92 : h * 0.1, end = f.floor ? Math.max(top + 120, f.floor - 34) : h * 0.9, side = Math.max(14, w * 0.035);
+        G = { x: side, y: top, h: end - top, cw: (w - side * 2) / N, rh: (end - top) / ROWS };
         if (m.down) set(m); else prev = -1;
-        pos = (pos + dt * 6.2) % N; const now = Math.floor(pos);
-        if (now !== last) { last = now; amp[now] = 1; Sound.note(SCALE[tune[now]], { dur: 0.42, vol: 0.16, force: played && m.live }); }
-        c.fillStyle = '#d0372c'; c.beginPath(); c.roundRect(x - 18, y - 18, gw + 36, gh + 36, 26); c.fill();
-        c.fillStyle = 'rgba(40,6,4,0.34)';
-        for (let i = 0; i < N; i++) for (let j = 0; j < ROWS; j++) { disc(c, x + (i + 0.5) * G.cw, y + (j + 0.5) * G.rh, 1.7); c.fill(); }
-        c.fillStyle = 'rgba(255,240,220,0.13)'; c.fillRect(x + now * G.cw, y - 18, G.cw, gh + 36);
-        const pt = (i) => [x + (i + 0.5) * G.cw, y + gh - (tune[i] + 0.5) * G.rh];
-        c.strokeStyle = '#1b1512'; c.lineWidth = 3; c.lineJoin = c.lineCap = 'round'; c.beginPath();
-        for (let i = 0; i < N; i++) { const [px, py] = pt(i); if (!i) c.moveTo(px, py); else { const [qx, qy] = pt(i - 1); c.bezierCurveTo((px + qx) / 2, qy, (px + qx) / 2, py, px, py); } }
-        c.stroke();
-        for (let i = 0; i < N; i++) {
-          const [px, py] = pt(i); amp[i] = Math.max(0, amp[i] - dt * 2.6);
-          c.fillStyle = amp[i] > 0.05 ? '#f4ecdc' : '#1b1512'; disc(c, px, py, Math.min(G.cw, G.rh) * (0.27 + amp[i] * 0.3)); c.fill();
+        const now = Math.floor(pos = (pos + dt * 5.4) % N), yOf = (v) => G.y + G.h - (v + 0.5) * G.rh;
+        if (now !== last) { last = now; lit[now] = 1; swing[tune[now] + 1] = Math.min(G.rh * 0.3, 8); if (!now || tune[now] !== tune[now - 1]) Sound.note(SCALE[tune[now]], { dur: 0.46, vol: 0.16, force: played && m.live }); }
+        c.fillStyle = RED; c.fillRect(0, 0, w, h);
+        /* strings, edge to edge. They swing when a note lands or a hand brushes past, and stay silent */
+        for (let i = 0; i < ROWS + 2; i++) {
+          const y = yOf(i - 1); if (py !== null && !m.down && (py - y) * (m.y - y) < 0) swing[i] = Math.max(swing[i], Math.min(G.rh * 0.26, 2 + m.speed * 0.008));
+          swing[i] *= Math.exp(-dt * 3.2); phase[i] += dt * 42; c.strokeStyle = CREAM; c.globalAlpha = 0.72; c.lineWidth = G.rh > 24 ? 2 : 1.4; c.beginPath(); c.moveTo(0, y);
+          if (swing[i] < 0.15) c.lineTo(w, y); else for (let k = 1; k <= 28; k++) c.lineTo(w * k / 28, y + Math.sin(Math.PI * k / 28) * Math.cos(phase[i]) * swing[i]);
+          c.stroke();
         }
+        c.globalAlpha = 1; py = m.y;
+        /* the tune, as cloth. Neighbours on the same string are one longer piece */
+        const size = Math.max(3, Math.round(G.rh / 6)); if (!cloth || cloth.size !== size) cloth = { size, fill: twill(c, size) };
+        const runs = []; tune.forEach((v, i) => { const r = runs[runs.length - 1]; lit[i] = Math.max(0, lit[i] - dt * 2.4); if (r && r.v === v) { r.b = i; r.lit = Math.max(r.lit, lit[i]); } else runs.push({ v, a: i, b: i, lit: lit[i] }); });
+        c.strokeStyle = CREAM; c.lineWidth = Math.max(2, G.rh * 0.08); c.beginPath();
+        runs.forEach((r, i) => { const q = runs[i - 1]; if (!q) return; const x = G.x + r.a * G.cw, d = G.cw * 0.3; c.moveTo(x - d, yOf(q.v)); c.bezierCurveTo(x + d, yOf(q.v), x - d, yOf(r.v), x + d, yOf(r.v)); }); c.stroke();
+        runs.forEach((r) => {
+          const tall = G.rh * (0.74 + r.lit * 0.22), x = G.x + r.a * G.cw + 1.5, y = yOf(r.v) - tall / 2, wide = (r.b - r.a + 1) * G.cw - 3;
+          c.beginPath(); c.roundRect(x, y, wide, tall, Math.min(tall, wide) * 0.28); c.fillStyle = cloth.fill; c.fill(); c.strokeStyle = r.lit > 0.05 ? GOLD : BLACK; c.lineWidth = r.lit > 0.05 ? 3 : 2; c.stroke();
+        });
+        /* the shuttle is the playhead */
+        const x = G.x + pos * G.cw, goal = yOf(tune[now]), k = Math.min(1, G.rh / 30, Math.max(0.5, G.cw / 50)), was = ride === null ? goal : ride; ride = mix(was, goal, ease(dt, 16)); const tilt = clamp((ride - was) / Math.max(1, dt * 60) * 0.12, -0.7, 0.7);
+        c.strokeStyle = GOLD; c.lineWidth = 2; c.beginPath(); c.moveTo(x, G.y - G.rh * 0.5); c.lineTo(x, G.y + G.h + G.rh * 0.5); c.stroke();
+        c.save(); c.translate(x, ride); c.rotate(tilt); c.scale(k, k); c.fillStyle = GOLD; c.beginPath(); c.moveTo(-38, 0); c.quadraticCurveTo(0, -23, 38, 0); c.quadraticCurveTo(0, 23, -38, 0); c.fill();
+        c.fillStyle = RED; c.beginPath(); c.roundRect(-15, -5, 30, 10, 5); c.fill(); c.fillStyle = '#fff3e4'; for (let i = 0; i < 5; i++) c.fillRect(-11 + i * 4.8, -4, 2.8, 8); c.restore();
       }
     };
   };
@@ -492,6 +509,7 @@
       this.f = this.centred ? { x: w / 2, y: h / 2, r: Math.min(w, h) * 0.3 }
         : wide ? { x: w * (w > 820 ? 0.69 : 0.66), y: h * (h < 480 ? 0.37 : 0.44), r: Math.min(w * 0.17, h * (h < 480 ? 0.22 : 0.29)) } : { x: w / 2, y: h * 0.33, r: Math.min(w * 0.27, h * 0.17) };
       const top = !wide && !this.centred && this.floor ? this.floor() : 0; if (top > 180) { this.f.y = 58 + (top - 58) / 2; this.f.r = Math.min(w * 0.27, h * 0.17, (top - 58) * 0.36); }
+      this.f.floor = !this.centred && this.floor ? this.floor() : 0;
     }
     move(x, y) { this.in = [x, y]; this.touched = this.t; }
     press(x, y) { this.move(x, y); this.m.x = x; this.m.y = y; this.m.down = true; if (this.scene.press) this.scene.press(this.m); }

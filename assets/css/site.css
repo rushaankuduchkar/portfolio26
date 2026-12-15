@@ -271,7 +271,7 @@ dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; co
 }
 @media (min-aspect-ratio: 1/1) and (max-height: 480px) { .tin-name { bottom: 14px; display: flex; align-items: baseline; gap: 16px; } .tin-name p { margin: 0; } }
 .case-link { padding: 0 var(--gut) clamp(70px, 10vw, 150px); }
-.case-link a { display: flex; justify-content: space-between; align-items: center; gap: 20px; background: var(--c); color: #0b0b0b; border-radius: 22px; padding: clamp(24px, 4vw, 60px); font-size: clamp(32px, 6.6vw, 112px); line-height: .95; letter-spacing: -.045em; font-weight: 600; transition: border-radius .7s var(--out); } @media (hover: hover) { .case-link a:hover { border-radius: 120px; } }
+.case-link a { display: flex; justify-content: space-between; align-items: center; gap: 20px; background: var(--launch, var(--c)); color: #0b0b0b; border-radius: 22px; padding: clamp(24px, 4vw, 60px); font-size: clamp(32px, 6.6vw, 112px); line-height: .95; letter-spacing: -.045em; font-weight: 600; transition: border-radius .7s var(--out); } @media (hover: hover) { .case-link a:hover { border-radius: 120px; } }
 .next { display: block; position: relative; background: var(--np); color: var(--ni); padding: clamp(60px, 10vw, 150px) var(--gut); overflow: hidden; }
 .next p { font-size: 18px; margin-bottom: 10px; } .next strong { display: block; font-size: clamp(44px, 10vw, 180px); line-height: .92; letter-spacing: -.045em; font-weight: 620; transition: translate .8s var(--out); }
 @media (hover: hover) { .next:hover strong { translate: 3vw 0; } }

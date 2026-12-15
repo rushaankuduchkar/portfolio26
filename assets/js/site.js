@@ -154,8 +154,8 @@ const TUNE = {
   /* ================= cassette ================= */
   const groove = track($('#groovebox')), tapes = $$('.tape i'), reels = $$('.reel'), deck = $('#deck'); let spin = 0;
   const sketch = $('iframe', deck); let asleep = false;
-  const groom = () => { try { const d = sketch.contentDocument; if (!d || !d.head || d.getElementById('rk')) return; const s = d.createElement('style'); s.id = 'rk'; s.textContent = 'html{-webkit-tap-highlight-color:transparent}canvas{touch-action:pan-y!important}'; d.head.append(s); } catch (e) { /* opened from disk: the browser keeps the two apart */ } };
-  sketch.addEventListener('load', groom); groom();         // a thumb on the cassette can still scroll the page
+  const letKeysGo = () => { if (document.activeElement === sketch) { sketch.blur(); window.focus(); } };      // the sketch lets wheels and swipes through; its keys come back to the page once it is scrolled past
+  new IntersectionObserver(([e]) => { if (e.intersectionRatio < 0.5) letKeysGo(); }, { threshold: 0.5 }).observe(deck);
   function rest(away) {                                     // off screen, the sketch stops drawing unless it is playing its song
     if (away === asleep) return; try { const f = sketch.contentWindow; if (!f.noLoop || (away && f.eval('isAutoplaying'))) return; away ? f.noLoop() : f.loop(); asleep = away; } catch (e) { asleep = away; }
   }
@@ -224,7 +224,7 @@ const TUNE = {
   }
   function build(w) {
     const nx = WORLDS[(WORLDS.indexOf(w) + 1) % N]; shots = layout(w.images);
-    dlg.style.cssText = `--paper:${w.paper};--ink:${w.ink};--c:${w.color};--accent:${w.accent || (w.light ? w.ink : w.color)}`; dlg.style.colorScheme = w.light ? 'light' : 'dark';
+    dlg.style.cssText = `--paper:${w.paper};--ink:${w.ink};--c:${w.color};--launch:${w.launch || w.color};--accent:${w.accent || (w.light ? w.ink : w.color)}`; dlg.style.colorScheme = w.light ? 'light' : 'dark';
     $('#case-bar-title').textContent = w.title; $('.case-bar').classList.remove('on');
     dropStage(); if (caseLayer) { drift.drop(caseLayer); caseLayer = null; }
     const next = `<a class="next" href="#world/${nx.id}" style="--np:${nx.color};--ni:#0b0b0b"><p>Next world</p><strong>${esc(nx.title)}</strong></a>`;
@@ -276,9 +276,10 @@ const TUNE = {
   function wireNext() {
     $('.next', box).addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); const h = e.currentTarget.getAttribute('href'); history.replaceState(null, '', h); openCase(h.slice(7), e.currentTarget.getBoundingClientRect()); });
   }
-  const deckKey = (e) => {                               // the groovebox keeps its keyboard
+  let deckOn = false; dlg.addEventListener('pointerdown', (e) => { deckOn = !!e.target.closest('.case-hero canvas, .play canvas'); }, true); ['wheel', 'touchmove'].forEach((v) => dlg.addEventListener(v, () => { deckOn = false; }, { passive: true }));
+  const deckKey = (e) => {                               // the groovebox plays from the keyboard; arrows and space only after a tap on it, until the page is scrolled
     const st = panelSeen ? panel : stage; if (!st || !st.scene.key || e.ctrlKey || e.metaKey || e.altKey || light.open) return; const k = e.key.toLowerCase(), moves = k.length > 1 || k === ' ';
-    if (e.type === 'keydown' && moves && (!(stageSeen || panelSeen) || e.target.closest('a, button'))) return; if (st.scene.key(k, e.type === 'keydown') && moves) e.preventDefault();
+    if (e.type === 'keydown' && moves && (!deckOn || !(stageSeen || panelSeen) || e.target.closest('a, button'))) return; if (st.scene.key(k, e.type === 'keydown') && moves) e.preventDefault();
   };
   dlg.addEventListener('keydown', deckKey); dlg.addEventListener('keyup', deckKey);
   const insetOf =(r) => r ? `inset(${Math.max(0, r.top)}px ${Math.max(0, vw - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 14px)` : `inset(46% 46% 46% 46% round 50%)`;
@@ -351,7 +352,7 @@ const TUNE = {
   let last = performance.now(), tilt = 0;
   function loop(now) {
     requestAnimationFrame(loop);
-    const ms = now - last, dt = Math.min(0.05, ms / 1000); last = now; if (!dt) return;
+    const ms = now - last, dt = Math.min(0.05, ms / 1000); last = now; if (!(dt > 0)) return;
     rest(!seen.get(groove) || dlg.open || photos.open);
     if (dlg.open) { if (stage && stageSeen) stage.frame(dt); if (panel && panelSeen) panel.frame(dt); if (caseLayer) { const y = box.scrollTop; drift.step(dt, y - caseY, hover ? P.x : -999, P.y); caseY = y; if (y > vh * 0.2) drift.draw(caseLayer); } if (!root.classList.contains('locked') || dlg.getAnimations().length === 0) return; }
     if (photos.open) return;

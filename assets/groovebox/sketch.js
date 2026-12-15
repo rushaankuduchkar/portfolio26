@@ -67,6 +67,11 @@ for (const z in PADS) { holders[z] = new Set(); press[z] = 0; flash[z] = 0; }
 const approach = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-dt * rate));   // the same speed at any frame rate
 
 /* ================================ setup ================================ */
+/* inside another page the cassette must never trap the scroll: wheels and swipes go to the page,
+   and only a spool that is already being held keeps a finger to itself */
+const EMBEDDED = window.parent !== window;
+if (EMBEDDED) document.documentElement.classList.add('embedded');
+
 function setup() {
   pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
   const el = createCanvas(windowWidth, windowHeight).elt;
@@ -80,30 +85,33 @@ function setup() {
   const at = (e) => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
 
   el.addEventListener('pointerdown', (e) => {
-    e.preventDefault(); el.focus({ preventScroll: true });
+    if (!EMBEDDED || e.pointerType === 'mouse') e.preventDefault(); el.focus({ preventScroll: true });
     try { el.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
     const [x, y] = at(e), zone = hitZone(x, y, e.pointerType !== 'mouse');
     pointers.set(e.pointerId, { zone, x, y, touch: e.pointerType !== 'mouse' }); remember(x, y);
-    startAudio(); if (zone) hold(zone, 'p' + e.pointerId);
+    startAudio(); if (!zone) return; const p = pointers.get(e.pointerId), go = () => { clearTimeout(p.wait); p.wait = 0; hold(p.zone, 'p' + e.pointerId); };
+    p.since = e.timeStamp; if (EMBEDDED && p.touch) { p.go = go; p.wait = setTimeout(go, 45); } else go();      // a moment to tell a tap from a swipe, so scrolling past stays quiet
   });
+  if (EMBEDDED) el.addEventListener('touchmove', (e) => { if (e.cancelable && [...pointers.values()].some((p) => p.touch && e.timeStamp - p.since > 180 && (p.zone === 'spoolL' || p.zone === 'spoolR'))) e.preventDefault(); }, { passive: false });
   el.addEventListener('pointermove', (e) => {
     const [x, y] = at(e), p = pointers.get(e.pointerId); remember(x, y);
     if (!p) { if (e.pointerType === 'mouse') hoverZone = hitZone(x, y, false); return; }
-    p.x = x; p.y = y; if (p.zone === 'spoolL' || p.zone === 'spoolR' || p.zone === 'autoBtn') return;     // a held spool follows the finger anywhere
+    p.x = x; p.y = y; if (p.wait) return; if (p.zone === 'spoolL' || p.zone === 'spoolR' || p.zone === 'autoBtn') return;     // a held spool follows the finger anywhere
     const zone = hitZone(x, y, false); if (!zone || zone === p.zone || zone === 'autoBtn' || zone === 'spoolL' || zone === 'spoolR') return;
     if (p.zone) release(p.zone, 'p' + e.pointerId); p.zone = zone; hold(zone, 'p' + e.pointerId);         // slide across the pads to strum them
   });
-  const lift = (e) => { const p = pointers.get(e.pointerId); if (!p) return; pointers.delete(e.pointerId); if (p.zone) release(p.zone, 'p' + e.pointerId); };
+  const lift = (e) => { const p = pointers.get(e.pointerId); if (!p) return; pointers.delete(e.pointerId); if (p.wait) { if (e.type !== 'pointerup') { clearTimeout(p.wait); return; } p.go(); } if (p.zone) release(p.zone, 'p' + e.pointerId); };
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((n) => el.addEventListener(n, lift));
   el.addEventListener('pointerleave', () => { hoverZone = null; });
   el.addEventListener('contextmenu', (e) => e.preventDefault());
 
   window.addEventListener('keydown', (e) => {
+    if (EMBEDDED && e.code === 'Escape') { el.blur(); window.parent.focus(); return; }
     const zone = KEYS[e.code]; if (!zone || e.ctrlKey || e.metaKey || e.altKey) return;
     e.preventDefault(); if (e.repeat) return; typed(); startAudio(); hold(zone, e.code);
   });
   window.addEventListener('keyup', (e) => { const zone = KEYS[e.code]; if (zone) release(zone, e.code); });
-  const letGo = () => { for (const z in holders) [...holders[z]].forEach((id) => release(z, id)); pointers.clear(); };
+  const letGo = () => { for (const z in holders) [...holders[z]].forEach((id) => release(z, id)); pointers.forEach((p) => clearTimeout(p.wait)); pointers.clear(); };
   window.addEventListener('blur', letGo);                  // never leave a note hanging
   document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); if (isAutoplaying) toggleAutoplay(); } });
 }

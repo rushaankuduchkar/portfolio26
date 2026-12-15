@@ -7,6 +7,9 @@ html, body {
   background: #161616;
   -webkit-tap-highlight-color: transparent;
 }
+html.embedded, html.embedded body {
+  overscroll-behavior: auto;
+}
 canvas {
   display: block;
   touch-action: none;
@@ -14,4 +17,7 @@ canvas {
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   outline: none;
+}
+.embedded canvas {
+  touch-action: pan-y pinch-zoom !important; /* p5 writes touch-action: none on the canvas */
 }

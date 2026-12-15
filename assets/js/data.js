@@ -154,24 +154,28 @@ window.WORLDS = [
   },
   {
     id: 'tune-weaver', title: 'TuneWeaver 2.0', kind: 'Creative tool', cat: 'UI Design',
-    thumb: 'assets/thumbs/tune-weaver.jpg', alt: 'TuneWeaver logo in white on black',
-    color: '#e0453a', paper: '#ddd3c2', ink: '#1b1512', light: true,
-    line: 'I made a tactile sketchpad for catching fleeting musical ideas.',
-    intro: ['Catch a melody.', 'Let it grow.'], hint: 'Drag across the grid to draw a tune. It plays back',
+    thumb: 'assets/thumbs/tune-weaver-hum.jpg', alt: 'TuneWeaver: the word HUM in giant black letters behind cream strings on red',
+    color: '#e0453a', accent: '#ffcf7a', launch: '#ffb72e', paper: '#c9332b', ink: '#fff3e4', light: true,
+    line: 'I made a tool that turns a hum into a tune played by an instrument.',
+    intro: ['Hum a tune.', 'Hear it played.'], hint: 'Drag across the strings to draw a tune',
     tags: ['Music Sketchpad', 'Web Audio API', 'MIDI + WAV Export'],
     body: [
-      'I made a tactile melodic sketchpad for fleeting musical ideas.',
-      'I built TuneWeaver 2.0 to bridge spontaneous vocal humming and studio production. Capture an off-the-cuff melody in your browser, map its pitch contour and rhythm onto expressive acoustic or analog instruments, then export DAW-ready stems.'
+      'I made TuneWeaver to catch fleeting melodies. Hum one, and hear an instrument play it.',
+      'It reads your pitch 100 times a second, finds each note you meant, and puts it in tune. Then it weaves the notes into cloth on a set of strings, where you can move, stretch or snip them.',
+      'Six instruments can play your tune: saxophone, cello, flute, guitar, electric piano and synth. Each one has its own colours and its own weave.'
     ],
     steps: [
-      ['Capture', 'Hum into your mic for up to 20 seconds, drop in an existing voice memo or audio sample in WAV, MP3, M4A, or OGG, or load the sample hum. Review your take or record again.'],
-      ['Weave', 'Detect pitch and map rhythm, then hear your idea re-voiced with an instrument such as the live demo’s saxophone.'],
-      ['Export', 'Preview the melody, then download editable MIDI or uncompressed 16-bit, 44.1 kHz PCM WAV for your next session.']
+      ['Hum', 'Record up to 20 seconds, upload a voice memo, or try the sample hum.'],
+      ['Weave', 'Pick an instrument, then reshape the tune on the strings. Keep the natural slides of your voice, or pull every note straight.'],
+      ['Save', 'Take it with you as a WAV recording, an editable MIDI file, or a picture of the cloth.']
     ],
-    note: 'Web Audio API · Zero-backend browser synthesis · Stereo / mono compatible',
+    note: 'Runs entirely in your browser. Your recording never leaves your device.',
     images: [
-      { src: 'assets/tune-weaver/tuneweaver-hum.jpg', alt: 'TuneWeaver start screen: the word HUM in giant letters behind strings, with upload on the H, the instrument on the U and record on the M', caption: 'The start screen. Upload, instrument and record sit side by side on the three letters of HUM.' },
-      { src: 'assets/tune-weaver/tuneweaver-woven.jpg', alt: 'A hummed tune shown as patterned cloth on the strings, with playback, instrument, tuning and save controls', caption: 'A finished tune, woven from a hum. Every note can be moved, stretched or snipped.' }
+      { src: 'assets/tune-weaver/tuneweaver-hum.jpg', alt: 'TuneWeaver start screen: the word HUM in giant letters behind strings, with upload on the H, the instrument on the U and record on the M', caption: 'The start screen. Upload, instrument and record sit side by side on the three letters of HUM.', wide: true },
+      { src: 'assets/tune-weaver/tuneweaver-woven.jpg', alt: 'A hummed tune shown as black and cream cloth on red strings, with playback, instrument, tuning and save controls', caption: 'A finished tune, woven from a hum. Every note can be moved, stretched or snipped.' },
+      { src: 'assets/tune-weaver/tuneweaver-flute.jpg', alt: 'The same tune woven for the flute, in dark green on pale green', caption: 'The same tune on the flute. Changing the instrument changes the colours and the weave.' },
+      { src: 'assets/tune-weaver/tuneweaver-synth.jpg', alt: 'The same tune woven for the synth, in lime and violet on near black', caption: 'And on the synth.' },
+      { src: 'assets/tune-weaver/tuneweaver-guitar.jpg', alt: 'TuneWeaver start screen in the colours of the guitar, brown letters on amber', caption: 'The start screen, dressed for the guitar.' }
     ],
     link: ['assets/tune-weaver/tool/index.html', 'Launch TuneWeaver']
   },

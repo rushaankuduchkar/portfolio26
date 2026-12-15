@@ -47,7 +47,7 @@
     .pad { position: absolute; left: 0; top: 0; width: var(--pad); height: var(--pad); border-radius: 50%; display: grid; place-items: center; pointer-events: auto; background: var(--ground); color: var(--text); transition: background .3s; }
     .pad svg { width: 46%; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
     #pad-rec { background: var(--text); color: var(--ground); } #pad-inst { background-size: calc(var(--pad) * .42); box-shadow: 0 0 0 calc(var(--pad) * .045) var(--text); }
-    body[data-state=idle] #dock { display: grid; grid-template: "up inst rec" auto "sample band max" auto / var(--cols); gap: 12px .02fr; column-gap: 2%; justify-items: center; align-items: start; text-align: center; }
+    body[data-state=idle] #dock { display: grid; grid-template: "up inst rec" auto "sample band max" auto "about about about" auto / var(--cols); gap: 12px .02fr; column-gap: 2%; justify-items: center; align-items: start; text-align: center; }
     body[data-state=idle] .lead { display: none; } .a-up { grid-area: up; } .a-inst { grid-area: inst; } .a-rec { grid-area: rec; } .a-sample { grid-area: sample; } .a-max { grid-area: max; } .a-next { grid-area: next; display: none; } body[data-state=idle] #band { grid-area: band; }
     .a-up, .a-inst, .a-rec { width: min(100%, 250px); min-height: 52px; font-size: 20px; font-weight: 750; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; } .a-max, .a-sample { min-height: 44px; display: grid; place-items: center; } .text { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
     #tag { margin-left: auto; font-size: 16px; } body[data-state=idle] #status:not(:empty) { background: var(--text); color: var(--ground); font-weight: 650; border-radius: 22px; padding: 10px 18px; text-align: left; } #status:not(:empty) ~ #tag { display: none; } body[data-state=idle] #status:empty { display: none; }
@@ -76,24 +76,30 @@
     .cloth { position: relative; width: 62px; height: 62px; border-radius: 10px; background-size: 32px; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .14); } .cloth[aria-checked=true] { box-shadow: 0 0 0 3px var(--ground), 0 0 0 6px var(--text); }
     .cloth span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
+    /* the project in four taps. The four texts share one cell, so nothing shifts when they change */
+    body[data-state=idle] #about { display: grid; } #about { grid-area: about; width: 100%; justify-items: center; gap: 10px; } .steps { display: flex; border-radius: 99px; box-shadow: inset 0 0 0 2px currentColor; }
+    .steps button { min-height: 44px; padding: 0 20px; border-radius: 99px; white-space: nowrap; } .steps [aria-pressed=true] { background: var(--text); color: var(--ground); }
+    .says { display: grid; text-align: center; } .says p { grid-area: 1 / 1; visibility: hidden; opacity: 0; text-wrap: balance; } .says .on { visibility: visible; opacity: 1; transition: opacity .35s; }
+
     #chip { position: fixed; left: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 14px; background: var(--text); color: var(--ground); border-radius: 99px; padding: 4px 4px 4px 18px; font-weight: 750; } #snip { min-height: 38px; padding: 0 16px; border-radius: 99px; background: var(--ground); color: var(--text); font-weight: 650; }
     #drop { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--ground); font-weight: 900; font-size: 8vw; letter-spacing: -.04em; }
 
     @media (max-width: 1720px) { body[data-state=done] .lead { order: 1; } body[data-state=done] #band { order: 2; } body[data-state=done] .tune { order: 3; width: 100%; justify-content: space-between; } body[data-state=done] #spool { width: 96px; height: 96px; } }
     @media (max-width: 900px) { .pick > span, .oct .w { display: none; } #oct { min-width: 30px; } .tune { gap: 10px; } }
-    @media (min-width: 761px) and (max-width: 1100px) and (min-height: 521px) { body[data-state=idle] #dock { grid-template: "up inst rec" auto "sample next max" auto "band band band" auto / var(--cols); row-gap: 6px; } .a-next { display: grid; place-items: center; min-height: 44px; } }
+    @media (min-width: 761px) and (max-width: 1100px) and (min-height: 521px) { body[data-state=idle] #dock { grid-template: "up inst rec" auto "sample next max" auto "band band band" auto "about about about" auto / var(--cols); row-gap: 6px; } .a-next { display: grid; place-items: center; min-height: 44px; } }
     @media (max-width: 760px) {
       body { font-size: 16px; } header { padding-block: 10px 6px; min-height: 56px; gap: 12px; } .brand { font-size: 18px; } #status { font-size: 15px; line-height: 1.15; margin: 0; text-align: left; grid-area: 2 / 1; } #tag { grid-area: 2 / 1; margin: 0; font-size: 15px; } body[data-state=idle] #status:not(:empty) { border-radius: 16px; padding: 8px 14px; } #status:empty { display: none; } header { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 2px; } #again { grid-area: 1 / 2 / span 2; }
       #dock { gap: 14px; padding-top: 8px; } .lead { width: 100%; gap: 16px; } #spool { width: 92px; height: 92px; } body[data-state=done] #spool { width: 72px; height: 72px; } #spool-icon { scale: .8; } #title { font-size: 21px; } .row { margin-top: 10px; } .row .line { font-size: 15px; padding: 0 12px; }
-      body[data-state=idle] #dock { grid-template: "up inst rec" auto "sample next max" auto "band band band" auto / var(--cols); row-gap: 8px; } .a-next { display: grid; place-items: center; min-height: 44px; } .a-up, .a-inst, .a-rec { font-size: 16px; min-height: 48px; padding: 0 4px; line-height: 1.05; white-space: normal; overflow-wrap: normal; } .a-inst { font-stretch: 70%; } .a-sample, .a-next, .a-max { font-size: 14px; line-height: 1.2; max-width: 12ch; } #mic { max-width: 150px; }
+      body[data-state=idle] #dock { grid-template: "up inst rec" auto "sample next max" auto "band band band" auto "about about about" auto / var(--cols); row-gap: 6px; } .a-next { display: grid; place-items: center; min-height: 44px; } .a-up, .a-inst, .a-rec { font-size: 16px; min-height: 48px; padding: 0 4px; line-height: 1.05; white-space: normal; overflow-wrap: normal; } .a-inst { font-stretch: 70%; } .a-sample, .a-next, .a-max { font-size: 14px; line-height: 1.2; max-width: 12ch; } #mic { max-width: 150px; }
       #band { width: 100%; height: 66px; justify-content: space-between; gap: 6px; } .cloth { flex: 1; width: auto; max-width: 76px; height: 46px; }
       .tune { gap: 8px; } .cloth[aria-checked=true] { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--text); } .tension { width: 100%; } .pick { flex: 1; } .tension input { flex: 1; width: auto; } .pick > span, .oct .w { display: none; } select { padding: 0 8px; text-align: center; width: 100%; font-size: 15px; } .oct button { width: 36px; } #oct { min-width: 22px; } .tune .line { padding: 0 10px; font-size: 15px; } .solid { padding: 0 16px; }
     }
+    @media (max-width: 760px) and (min-height: 521px) { #about { gap: 7px; } .steps { width: 100%; } .steps button { flex: 1 1 auto; padding: 0 8px; font-size: 15px; } .says { font-size: 15px; line-height: 1.25; } }
     @media (max-width: 380px) { .tune { gap: 6px; } .oct button { width: 32px; } #oct { min-width: 18px; } select { font-size: 14px; padding: 0 4px; } .tune .line { padding: 0 8px; } .solid { padding: 0 12px; } }
     @media (max-width: 345px) { .tune { gap: 4px; } .oct button { width: 28px; } select { padding: 0; letter-spacing: -.02em; font-stretch: 85%; } .lead { gap: 10px; } body[data-state=done] #spool { width: 60px; height: 60px; } .ab button { padding: 0 10px; font-size: 14px; font-stretch: 85%; } #tag { font-size: 13.5px; white-space: nowrap; font-stretch: 90%; } .a-sample { max-width: none; } .a-sample, .a-next, .a-max { font-size: 13.5px; } }
     @media (max-height: 520px) and (min-width: 561px) {
       header { min-height: 48px; padding-block: 4px 0; } #dock { padding-block: 4px 8px; gap: 6px 18px; flex-wrap: wrap; } #spool, body[data-state=done] #spool { width: 64px; height: 64px; } #spool-icon { scale: .6; } #title { font-size: 18px; max-width: none; } .row { margin-top: 6px; }
-      .a-up, .a-inst, .a-rec { min-height: 44px; font-size: 17px; } .a-sample, .a-max { min-height: 44px; font-size: 15px; } body[data-state=idle] #dock { row-gap: 4px; } body[data-state=idle] #band { justify-content: center; gap: 8px; } body[data-state=idle] .cloth { width: 34px; }
+      .a-up, .a-inst, .a-rec { min-height: 44px; font-size: 17px; } .a-sample, .a-max { min-height: 44px; font-size: 15px; } body[data-state=idle] #dock { grid-template: "up inst rec" auto "sample band max" auto "about about about" auto / var(--cols); row-gap: 2px; } .a-next { display: none; } #about { grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: center; justify-items: start; } .steps button { min-height: 40px; padding: 0 14px; font-size: 15px; } .says { text-align: left; font-size: 14px; line-height: 1.2; } body[data-state=idle] #band { justify-content: center; gap: 8px; } body[data-state=idle] .cloth { width: 34px; }
       #band { width: auto; height: 56px; } .cloth { height: 40px; width: 44px; flex: none; } .lead { width: auto; } .tension { width: auto; } .tension input { width: 110px; flex: none; } .tune { gap: 10px; } .pick > span, .oct .w { display: none; } #oct { min-width: 30px; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
@@ -147,6 +153,16 @@
     </div>
 
     <div id="band" role="radiogroup" aria-label="Instrument"></div>
+
+    <section id="about" data-in="idle" aria-label="About TuneWeaver">
+      <div class="steps"><button type="button" data-step="idea" aria-pressed="true">The idea</button><button type="button" data-step="listen" aria-pressed="false">Listen</button><button type="button" data-step="tune" aria-pressed="false">Tune</button><button type="button" data-step="weave" aria-pressed="false">Weave</button></div>
+      <div class="says" aria-live="polite">
+        <p data-about="idea" class="on">I made TuneWeaver to catch fleeting melodies. Hum one, and hear an instrument play it.</p>
+        <p data-about="listen">It reads your pitch 100 times a second, right in your browser. Your recording never leaves your device.</p>
+        <p data-about="tune">It finds each note you meant, works out how sharp or flat you were, and puts it in tune.</p>
+        <p data-about="weave">Your notes become cloth on the strings. Reshape the tune, then save it as sound, MIDI or a picture.</p>
+      </div>
+    </section>
   </main>
   <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" hidden>
   <div id="drop" hidden>Drop it on the loom</div>
@@ -657,6 +673,11 @@ function makeHum(tune, rate, o = {}) {
     S.inst = Band.LIST[i]; [...band.children].forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; }); setDye(S.inst.id); $('#tag').textContent = `Hum a tune. Hear it on ${S.inst.says}.`; $('#inst').textContent = S.inst.name; $('#pad-inst').style.backgroundImage = band.children[i].style.backgroundImage; register(); sync(); if (quiet) return;
     if (S.state === 'done') rework(true); else if (S.state === 'idle') { const c = S.inst.centre; [0, 4, 7].forEach((d, k) => setTimeout(() => { if (S.state !== 'idle') return; plink(c + d, 0.7, 0.5); pluck(clamp(c + d, 48, 72), 12, Math.random()); }, k * 110)); }
   }
+  /* what this is, in four taps; the strings answer each one, silently */
+  $$('[data-step]').forEach((b, k) => b.addEventListener('click', () => {
+    $$('[data-step]').forEach((o) => o.setAttribute('aria-pressed', String(o === b))); $$('[data-about]').forEach((p) => p.classList.toggle('on', p.dataset.about === b.dataset.step));
+    for (let m = Math.ceil(S.lo), i = 0; m <= S.hi; m++, i++) setTimeout(() => S.state === 'idle' && pluck(m, 9, (k + 0.5) / 4), i * 16);
+  }));
   function keyMenu() {
     const f = S.found, o = (r, m) => `<option value="${r},${m}">${NAMES[r]} ${m}</option>`, all = (m) => NAMES.map((_, r) => o(r, m)).join('');
     $('#key').innerHTML = `<option value="">As hummed</option><optgroup label="Sounds like">${o(f.root, f.mode)}</optgroup><optgroup label="Major">${all('major')}</optgroup><optgroup label="Minor">${all('minor')}</optgroup>`; $('#key').value = '';
