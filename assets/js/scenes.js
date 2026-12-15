@@ -27,7 +27,7 @@
 
   /* ---------- sound: created on the first gesture that asks for it ---------- */
   const Sound = {
-    ctx: null, on: false, drone: null,
+    ctx: null,                                           // no background sound: only projects that are about sound, and soft clicks
     wake() {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!this.ctx && AC) {
@@ -39,7 +39,7 @@
       return this.ctx;
     },
     note(freq, { dur = 0.6, vol = 0.12, type = 'triangle', force = false } = {}) {
-      if (!this.on && !force) return;
+      if (!force) return;
       const ctx = this.wake(); if (!ctx) return;
       const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
       o.type = type; o.frequency.value = freq;
@@ -48,24 +48,8 @@
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
       o.connect(g); g.connect(this.out); o.start(t); o.stop(t + dur + 0.05);
     },
-    toggle() {
-      this.on = !this.on;
-      const ctx = this.wake(); if (!ctx) { this.on = false; return false; }
-      if (this.on && !this.drone) {
-        const filter = ctx.createBiquadFilter(), gain = ctx.createGain();
-        filter.type = 'lowpass'; filter.frequency.value = 220; filter.Q.value = 3; gain.gain.value = 0;
-        [55, 82.5, 110.3].forEach((hz, i) => {
-          const o = ctx.createOscillator(); o.type = i ? 'triangle' : 'sawtooth'; o.frequency.value = hz;
-          o.connect(filter); o.start();
-        });
-        filter.connect(gain); gain.connect(this.out);
-        this.drone = { filter, gain };
-      }
-      if (this.drone) this.drone.gain.gain.setTargetAtTime(this.on ? 0.16 : 0, ctx.currentTime, 0.6);
-      return this.on;
-    },
-    /* the faster you move, the brighter the drone */
-    pace(p) { if (this.on && this.drone) this.drone.filter.frequency.setTargetAtTime(160 + p * 1500, this.ctx.currentTime, 0.2); }
+    /* quiet cues for finding your way around */
+    ui(kind) { (({ tap: [[520, 0]], open: [[392, 0], [587.33, 0.07]], close: [[587.33, 0], [392, 0.07]] })[kind] || []).forEach(([f, at]) => setTimeout(() => this.note(f, { dur: 0.13, vol: 0.045, type: 'sine', force: true }), at * 1000)); }
   };
   const SCALE = [261.63, 293.66, 329.63, 392, 440, 523.25, 587.33, 659.25, 783.99, 880];
 
@@ -161,7 +145,7 @@
       const want = clamp((m.still - 0.15) / 1.2);
       bloom += (want - bloom) * ease(dt, want > bloom ? 0.75 : 2.6);
       turn += dt * (0.05 + (1 - bloom) * 0.5);
-      if (bloom > 0.93 && !chimed) { chimed = true; [392, 587.33, 783.99].forEach((n, i) => setTimeout(() => Sound.note(n, { dur: 2.4, type: 'sine' }), i * 170)); }
+      if (bloom > 0.93 && !chimed) { chimed = true; [392, 587.33, 783.99].forEach((n, i) => setTimeout(() => Sound.note(n, { dur: 2.4, vol: 0.08, type: 'sine', force: m.live }), i * 170)); }
       if (bloom < 0.5) chimed = false;
       const b = bloom, R = f.r * (0.62 + b * 0.62);
       glow(c, f.x, f.y, R * 2.1, '255,110,30', 0.1 + b * 0.2);
@@ -430,7 +414,7 @@
       get playing() { return auto; },
       draw(c, w, h, t, dt, m, f) {
         const W = Math.min(w * 0.86, f.r * (m.live ? 2.8 : 3.4)); if (!L || L.W !== W) L = plan(W); const { H, s } = L; cx = f.x; cy = f.y;
-        const now = m.ghost ? null : hit(m.x - cx, m.y - cy); if (!m.live && now && now !== over) play(now, Sound.on); over = now;       // small previews play under the cursor
+        const now = m.ghost ? null : hit(m.x - cx, m.y - cy); if (!m.live && now && now !== over) play(now, false); over = now;       // small previews play under the cursor
         const self = auto || (m.ghost && !keys.size && !zone); clock += dt;
         if (self && clock > 0.155) { clock = 0; (SONG[step] || []).forEach((z) => play(z, auto)); bump = Math.max(bump, 0.012); step = (step + 1) % 16; }
         for (const z in lit) lit[z] -= dt; const on = (z) => zone === z || keys.has(z) || lit[z] > 0, held = (z) => zone === z || keys.has(z);

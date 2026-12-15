@@ -16,7 +16,13 @@
   const CUE = { fold: [0.05, 0.25], open: [0.4, 0.47], out: [0.43, 0.54], reprint: [0.48, 0.58], back: [0.58, 0.69], shut: [0.67, 0.73], unfold: [0.82, 0.97] };
 
   const BODY = { w: 820, h: 446, r: 50, d: 201 }, LID = { w: 851, h: 473, r: 57, t: 30 }, BACK = { w: 746, h: 460, r: 47 }, WRAP = { w: 2288, h: 190, a: -372 };
-  const PERIM = 2 * (BODY.w + BODY.h) - 8 * BODY.r + TAU * BODY.r, COLS = 260, COUNT = 12;
+  const PERIM = 2 * (BODY.w + BODY.h) - 8 * BODY.r + TAU * BODY.r, COLS = 260;
+
+  /* the biscuits, packed in layers up to the rim: [across, down, height, how untidy]. The top ones fly out, the rest stay so the tin is never empty */
+  const SIZE = 72, PILE = [[5, 2, 0, .05], [6, 3, 34, .12], [5, 2, 66, .22], [6, 2, 88, .4]].flatMap(([nx, ny, z, mess], l) => Array.from({ length: nx * ny }, (_, i) => {
+    const s = l * 50 + i, j = (k) => (hash(s, k) - .5) * mess;
+    return { x: (i % nx - (nx - 1) / 2) * 133 + j(11) * 60, y: (Math.floor(i / nx) - (ny - 1) / 2) * 148 + j(12) * 60, z: z + hash(s, 13) * 8, rx: j(14) * 1.5, ry: j(15) * 1.5, rz: hash(s, 16) * TAU, flies: l > 1 };
+  })); PILE.filter((b) => b.flies).forEach((b, i) => { b.n = i; });
 
   /* ---------- small matrix kit, column major ---------- */
   const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3]; return o; };
@@ -191,13 +197,13 @@
       this.paint(this.lid, M, 0, this.tex.lid1, this.tex.lid2); if (fold > .02 || en > 0) this.paint(this.rim, M, 4);
 
       /* biscuits: packed, thrown, orbiting, packed again */
-      if (open > .01) for (let i = 0; i < COUNT; i++) {
-        const own = clamp(air * 1.5 - hash(i, 2) * .5), j = own * own * (3 - 2 * own), slot = mul(G, T((i % 6 - 2.5) * 128, (Math.floor(i / 6) - .5) * 190, -40 + (i % 2) * 26));
-        const an = i / COUNT * TAU + this.t * .34 + p * 7, w = Math.min(this.view * a * .5, 900) * (.62 + hash(i, 5) * .3), h = this.view * (.27 + hash(i, 6) * .13);
+      if (open > .01) PILE.forEach((b, i) => {
+        const own = b.flies ? clamp(air * 1.5 - hash(i, 2) * .5) : 0, j = own * own * (3 - 2 * own), slot = chain(G, T(b.x, b.y, b.z), RX(b.rx), RY(b.ry), RZ(b.rz));
+        const an = (b.n || 0) * 2.39996 + this.t * .34 + p * 7, w = Math.min(this.view * a * .5, 900) * (.5 + hash(i, 5) * .45), h = this.view * (.24 + hash(i, 6) * .19);
         const x = mix(slot[12], Math.cos(an) * w + this.look[0] * -160, j), y = mix(slot[13], Math.sin(an) * h + this.look[1] * 120, j) + Math.sin(j * PI) * 150, zz = mix(slot[14], Math.sin(an * 2 + i) * 330 + 260, j);
         const rest = slot.slice(); rest[12] = rest[13] = rest[14] = 0; const tw = j * (this.t * (.5 + hash(i, 8)) + i);
-        this.paint(this.bis, chain(T(x, y, zz), rest, RX(tw), RY(tw * .7), SC(62 * mix(1, 1.25 + hash(i, 9) * .7, j) * smooth(0, .25, open))), 3, this.tex.biscuit);
-      }
+        this.paint(this.bis, chain(T(x, y, zz), rest, RX(tw), RY(tw * .7), SC(SIZE * mix(1, 1 + hash(i, 9) * .7, j) * smooth(0, .25, open))), 3, this.tex.biscuit);
+      });
     }
     /* where the flat pieces lie, and how much of the world the window shows */
     layout(fold) {

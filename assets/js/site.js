@@ -8,7 +8,7 @@ const TUNE = {
 };
 
 (() => {
-  const { Stage, Tin, Line, Blossom, Sound, SCALE, clamp, mix, ease, hash } = window.RK;
+  const { Stage, Tin, Line, Blossom, Drift, Sound, clamp, mix, ease, hash } = window.RK;
   const WORLDS = window.WORLDS, SKILLS = window.SKILLS, N = WORLDS.length;
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const root = document.documentElement, calm = root.classList.contains('calm');
@@ -60,7 +60,7 @@ const TUNE = {
     return k;
   });
   function lead(i) {
-    if (i !== L.on) { focusColor(wins[i].w.color); if (L.held) Sound.note(SCALE[i * 2], { dur: 0.9, type: 'sine', vol: 0.1 }); }
+    if (i !== L.on) focusColor(wins[i].w.color);
     L.on = i; wins.forEach((k, j) => k.own.forEach((e) => e.classList.toggle('on', j === i))); say.classList.toggle('held', L.held);
   }
   function runHero(dt) {
@@ -79,65 +79,25 @@ const TUNE = {
     mq.style.transform = `translate3d(${-mx}px,0,0) skewX(${clamp(scroll.v / 160, -14, 14).toFixed(2)}deg)`;
   }
 
-  /* ================= selected work: one frame at a time through a fixed gate ================= */
-  const flight = track($('#flight')), planesBox = $('#planes'), ticksBox = $('#ticks');
-  const planes = WORLDS.map((w, i) => {
-    const a = el('a', 'plane', `<img src="${w.thumb}" alt="${esc(w.alt)}" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async">`);
-    a.href = '#world/' + w.id; a.dataset.tag = 'Open'; a.setAttribute('aria-label', 'Open ' + w.title); a.style.setProperty('--paper', w.paper);
-    planesBox.append(a);
-    if (!calm) a.addEventListener('pointermove', (e) => a.stage && a.stage.move(e.offsetX, e.offsetY));
-    return a;
-  });
-  const ticks = WORLDS.map((w, i) => {
-    const b = el('button'); b.type = 'button'; b.setAttribute('aria-label', `Go to ${w.title}`);
-    b.addEventListener('click', () => goTo(i)); ticksBox.append(b); return b;
-  });
-  let cam = 0, current = -1, flightOn = false;
-  const span = () => flight.offsetHeight - vh;
-  function goTo(i) { scrollTo({ top: flight.getBoundingClientRect().top + scrollY + span() * clamp(i, 0, N - 1) / (N - 1), behavior: calm ? 'auto' : 'smooth' }); }
-  $('#flight-prev').addEventListener('click', () => goTo((current - 1 + N) % N));
-  $('#flight-next').addEventListener('click', () => goTo((current + 1) % N));
-  function arrive(i) {
-    const w = WORLDS[i], copy = $('.flight-copy'); current = i;
-    $('#flight-kind').textContent = w.kind; $('#flight-line').textContent = w.line; $('#flight-title').textContent = w.title;
-    copy.classList.remove('swap'); void copy.offsetWidth; copy.classList.add('swap');
-    planes.forEach((p, k) => { p.tabIndex = k === i ? 0 : -1; }); ticks.forEach((b, k) => b.toggleAttribute('aria-current', k === i));
-    if (flightOn) { focusColor(w.color); Sound.note(SCALE[i], { dur: 1.1, type: 'sine' }); }
-  }
-  function runFlight(dt) {
-    const top = flight.getBoundingClientRect().top, raw = clamp(-top / span()) * (N - 1);
-    flightOn = top < vh * 0.5 && top > -flight.offsetHeight + vh * 0.5;
-    cam += (raw - cam) * ease(dt, 9);
-    const k = Math.floor(cam), q = clamp((cam - k - 0.25) / 0.5), pos = k + q * q * (3 - 2 * q);    // rest on each frame, then advance
-    const i = Math.round(pos); if (i !== current) arrive(i);
-    planes.forEach((p, j) => {
-      const d = j - pos, show = Math.abs(d) < 1;
-      if (p._on !== show) { p._on = show; p.style.visibility = show ? 'visible' : 'hidden'; }
-      if (!show) return; p.style.transform = `translate3d(0,${(d * 103).toFixed(2)}%,0)`;
-      if (!p.stage) { const c = el('canvas'); p.append(c); p.stage = live(WORLDS[j], c); } p.stage.frame(dt);      // always the living version, never a still
-    });
-  }
-  if (calm) planes.forEach((p, i) => { const c = el('p'); c.textContent = WORLDS[i].title; p.append(c); });
-
   /* ================= index: a stack of sheets that riffles open ================= */
   const pile = track($('#index-list')), K = { strip: 60, body: 380, open: 2, moving: true };
   const cards = $$('li', pile).map((li, i) => {
-    const w = WORLDS[i], a = $('a', li), c = el('canvas'); li.style.setProperty('--c', w.color); li.style.setProperty('--paper', w.paper); c.setAttribute('aria-hidden', 'true'); a.append(c);
+    const w = WORLDS[i], a = $('a', li), c = el('canvas'); li.style.setProperty('--c', w.color); li.style.setProperty('--paper', w.paper); c.setAttribute('aria-hidden', 'true'); a.append(c, el('p', 'sheet-line', esc(w.line)), el('b', 'sheet-go', 'Open project'));
     const card = { li, a, c, w, i, y: 0, v: 0, x: 0, vx: 0, off: false, stage: null };
     if (hover) li.addEventListener('pointerenter', () => openCard(i)); a.addEventListener('focus', () => openCard(i));
     a.addEventListener('pointerdown', () => { card.was = K.open === i; });
-    a.addEventListener('click', (e) => { if (!hover && e.detail && !card.was) { e.preventDefault(); e.stopImmediatePropagation(); openCard(i); } });      // touch: first tap opens the sheet
+    a.addEventListener('click', (e) => { if (!hover && e.detail && !card.was) { e.preventDefault(); e.stopPropagation(); Sound.ui('tap'); openCard(i); placePile(); const y = pile.getBoundingClientRect().top + card.to; if (y < 84 || y + K.strip + K.body > vh) scrollBy({ top: y - 84, behavior: calm ? 'auto' : 'smooth' }); } });      // touch: first tap opens the sheet and keeps it in view
     c.addEventListener('pointermove', (e) => card.stage && card.stage.move(e.offsetX, e.offsetY));
     return card;
   });
   function openCard(i) {
     if (cards[i].off || (K.open === i && cards[i].stage)) return; K.open = i; K.moving = true; const k = cards[i];
     cards.forEach((c) => c.li.classList.toggle('open', c.i === i)); if (!k.stage) k.stage = live(k.w, k.c);
-    if (seen.get(pile)) { focusColor(k.w.color); Sound.note(SCALE[i], { dur: 0.7, type: 'sine', vol: 0.08 }); }
+    if (seen.get(pile)) focusColor(k.w.color);
     if (calm) runPile(1);
   }
   function sizePile() {
-    K.strip = Math.round(clamp(vh * 0.068, 50, 78)); K.body = Math.round(Math.min(vh * 0.5, vw * 0.86, 560)); pile.style.setProperty('--strip', K.strip + 'px'); pile.style.setProperty('--body', K.body + 'px');
+    K.strip = Math.round(clamp(vh * 0.068, 50, 78)); K.body = Math.round(clamp(vh * 0.6, 250, Math.min(vw * 0.86 + 92, 660))); pile.style.setProperty('--strip', K.strip + 'px'); pile.style.setProperty('--body', K.body + 'px');
     cards.forEach((c) => { if (c.stage) c.stage.resize(); }); K.moving = true; placePile(); if (calm) { cards[K.open].stage ? runPile(1) : openCard(K.open); }
   }
   function placePile() { let y = 0; cards.forEach((c) => { c.to = y; if (!c.off) y += K.strip + (c.i === K.open ? K.body : 0); }); pile.style.height = y + 'px'; }
@@ -186,7 +146,6 @@ const TUNE = {
     $('#lab-apps').innerHTML = apps.map((a) => `<li>${logo(a)}${esc(a)}</li>`).join('');
     $('#lab-links').innerHTML = links.map((id) => { const w = byId(id); return `<a href="${w ? '#world/' + id : id}"><img src="${w ? w.thumb : 'assets/thumbs/misty-lake.jpg'}" alt=""><span>${w ? esc(w.title) : 'Photography portfolio'}</span></a>`; }).join('');
     const lead = links.map(byId).find(Boolean), own = LOGOS[name] && /^#/.test(LOGOS[name].c) && LOGOS[name].c; ink.show(name, k, lead ? lead.color : own || '#f2a32c'); if (calm) ink.frame(1, true);
-    Sound.note(SCALE[k % SCALE.length], { dur: 0.5 });
   }
   const skillAt = (e) => { const b = e.target.closest('.skill'); if (b) pick(+b.dataset.k); };
   list.addEventListener('click', skillAt); list.addEventListener('focusin', skillAt); if (hover) list.addEventListener('pointerover', skillAt);
@@ -212,7 +171,7 @@ const TUNE = {
 
   /* ================= about: the blossom (blossom.js) ================= */
   const tree = track($('#tree')), blossom = new Blossom(tree, { calm, small: vw < 700 });
-  tree.addEventListener('click', (e) => { if (calm) return; const [x, y] = e.detail ? blossom.at(e) : [560, 300]; blossom.shake(x, y, e.detail ? 250 : 900); Sound.note(392, { dur: 1.8, type: 'sine', vol: 0.12 }); });
+  tree.addEventListener('click', (e) => { if (calm) return; const [x, y] = e.detail ? blossom.at(e) : [560, 300]; blossom.shake(x, y, e.detail ? 250 : 900); });
 
   /* ================= case studies ================= */
   const dlg = $('#case'), box = $('#case-scroll'); let stage = null, panel = null, panelSeen = false, openId = null, viaPage = false, origin = null, shots = [], caseIO = null, stageSeen = true;
@@ -257,7 +216,7 @@ const TUNE = {
     const nx = WORLDS[(WORLDS.indexOf(w) + 1) % N]; shots = layout(w.images);
     dlg.style.cssText = `--paper:${w.paper};--ink:${w.ink};--c:${w.color};--accent:${w.light ? w.ink : w.color}`; dlg.style.colorScheme = w.light ? 'light' : 'dark';
     $('#case-bar-title').textContent = w.title; $('.case-bar').classList.remove('on');
-    dropStage();
+    dropStage(); if (caseLayer) { drift.drop(caseLayer); caseLayer = null; }
     const next = `<a class="next" href="#world/${nx.id}" style="--np:${nx.color};--ni:#0b0b0b"><p>Next world</p><strong>${esc(nx.title)}</strong></a>`;
     if (w.tin) { box.innerHTML = tinHtml(w) + next; box.scrollTop = 0; return; }
     box.innerHTML = `
@@ -273,7 +232,7 @@ const TUNE = {
       ${w.images.length ? `<div class="gallery">${shots.map(shotHtml).join('')}</div>` : ''}
       ${w.link ? `<p class="case-link"><a href="${w.link[0]}" target="_blank" rel="noopener noreferrer"><span>${esc(w.link[1])}</span><span aria-hidden="true">↗</span></a></p>` : ''}
       ${next}`;
-    box.scrollTop = 0;
+    box.scrollTop = caseY = 0; caseLayer = drift.add(box, w.light ? 0.6 : 0.42); if (calm) drift.draw(caseLayer);
   }
   function wireCase(w) {
     if (w.tin) { wireTin(w); wireNext(); return; }
@@ -313,7 +272,7 @@ const TUNE = {
   dlg.addEventListener('keydown', deckKey); dlg.addEventListener('keyup', deckKey);
   const insetOf =(r) => r ? `inset(${Math.max(0, r.top)}px ${Math.max(0, vw - r.right)}px ${Math.max(0, vh - r.bottom)}px ${Math.max(0, r.left)}px round 14px)` : `inset(46% 46% 46% 46% round 50%)`;
   function openCase(id, from) {
-    const w = byId(id); if (!w) return; if (openId === id) return; const swap = !!openId; openId = id; focusColor(w.color);
+    const w = byId(id); if (!w) return; if (openId === id) return; const swap = !!openId; openId = id; focusColor(w.color); Sound.ui('open');
     build(w); if (!dlg.open) dlg.showModal(); root.classList.add('locked'); document.title = `${w.title} | Rushaan Kuduchkar`;
     wireCase(w); box.focus({ preventScroll: true });
     if (!calm) {
@@ -322,7 +281,7 @@ const TUNE = {
     }
   }
   function closeCase() {
-    if (!openId) return; openId = null; document.title = 'Rushaan Kuduchkar | Interaction Designer'; if (light.open) light.close();
+    if (!openId) return; openId = null; Sound.ui('close'); document.title = 'Rushaan Kuduchkar | Interaction Designer'; if (light.open) light.close();
     const done = () => { if (openId) return; dlg.close(); root.classList.remove('locked'); dropStage(); box.innerHTML = ''; if (caseIO) caseIO.disconnect(); };
     if (calm) return done();
     const r = origin && origin.isConnected ? origin.getBoundingClientRect() : null, ok = r && r.width && r.bottom > 0 && r.top < vh;
@@ -363,26 +322,33 @@ const TUNE = {
     if (e.isIntersecting) { navLinks.forEach((l) => l.toggleAttribute('aria-current', l === a)); moveMark(a); if (['skills', 'photography', 'about'].includes(e.target.id)) focusColor({ skills: '#e8e8e2', photography: '#b9c0b4', about: '#f3b3c5' }[e.target.id]); if (e.target.id === 'contact') focusColor('#f3b3c5'); }
   }), { rootMargin: '-50% 0px -49% 0px' });
   $$('main > section[id], #about, #contact').forEach((s) => here.observe(s));
-  $('#sound').addEventListener('click', (e) => { const on = Sound.toggle(); e.currentTarget.setAttribute('aria-pressed', String(on)); });
+
 
   const tag = $('#tag'); $('.photo-open').dataset.tag = 'Explore the photographs';
   addEventListener('pointermove', (e) => { P.x = e.clientX; P.y = e.clientY; if (e.pointerType === 'touch') return; const t = e.target.closest && e.target.closest('[data-tag]'); if (t) tag.textContent = t.dataset.tag; tag.classList.toggle('on', !!t && !calm); }, { passive: true });
   root.addEventListener('pointerleave', () => { tag.classList.remove('on'); });
   if (hover && !calm) $$('[data-magnet]').forEach((m) => { const k = +m.dataset.magnet || 0.22; m.addEventListener('pointermove', (e) => { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * k}px,${(e.clientY - r.top - r.height / 2) * k}px)`; }); m.addEventListener('pointerleave', () => { m.style.transform = ''; }); });
 
+  /* ================= sound: soft clicks, only on things that take you somewhere ================= */
+  document.addEventListener('click', (e) => { const b = e.target.closest('button, a'); if (!b || b.closest('.play, .modes, .tree') || b.matches('#tree, #case-close, a[href^="#world/"]')) return; Sound.ui(b.matches('[data-close]') ? 'close' : b.matches('[data-photos], [data-shot]') ? 'open' : 'tap'); });
+
+  /* ================= the backdrop: pieces of the projects, adrift (drift.js) ================= */
+  const drift = new Drift(), layers = [['#top', 0.62], ['#work'], ['#skills'], ['#groovebox', 0.5], ['.photo-pin']].map(([q, a]) => { const o = drift.add($(q), a); track(o.box); return o; }); let caseLayer = null, caseY = 0;
+  if (calm) layers.forEach((o) => drift.draw(o));
+
   /* ================= the loop ================= */
   let last = performance.now(), tilt = 0;
   function loop(now) {
     requestAnimationFrame(loop);
     const ms = now - last, dt = Math.min(0.05, ms / 1000); last = now; if (!dt) return;
-    if (dlg.open) { if (stage && stageSeen) stage.frame(dt); if (panel && panelSeen) panel.frame(dt); if (!root.classList.contains('locked') || dlg.getAnimations().length === 0) return; }
+    if (dlg.open) { if (stage && stageSeen) stage.frame(dt); if (panel && panelSeen) panel.frame(dt); if (caseLayer) { const y = box.scrollTop; drift.step(dt, y - caseY, hover ? P.x : -999, P.y); caseY = y; if (y > vh * 0.2) drift.draw(caseLayer); } if (!root.classList.contains('locked') || dlg.getAnimations().length === 0) return; }
     if (photos.open) return;
     const sy = scrollY, v = (sy - scroll.y) / dt; scroll.v += (v - scroll.v) * ease(dt, 8); scroll.y = sy;
+    drift.step(dt, v * dt, hover ? P.x : -999, P.y); layers.forEach((o) => { if (seen.get(o.box)) drift.draw(o); });
     const k = ease(dt, 7); P.sx += (P.x - P.sx) * k; P.sy += (P.y - P.sy) * k;
     const speed = Math.hypot(P.x - P.lx, P.y - P.ly) / dt; P.lx = P.x; P.ly = P.y;
     const rush = clamp(speed / 2200 + Math.abs(scroll.v) / 5200); P.pace += (rush - P.pace) * ease(dt, rush > P.pace ? 5 : 1.1);
-    Sound.pace(P.pace);
-    if (seen.get(hero)) runHero(dt); if (seen.get(pile)) runPile(dt); if (seen.get(mq.parentNode)) runMarquee(dt); if (seen.get(flight)) runFlight(dt);
+    if (seen.get(hero)) runHero(dt); if (seen.get(pile)) runPile(dt); if (seen.get(mq.parentNode)) runMarquee(dt);
     if (seen.get(groove)) runGroove(dt); if (seen.get(photo)) runPhoto(dt); if (seen.get(tree)) blossom.frame(dt); if (seen.get(ink.c)) ink.frame(dt);
     if (tag.classList.contains('on')) { tilt += (clamp((P.x - P.sx) * 0.16, -16, 16) - tilt) * ease(dt, 10); tag.style.transform = `translate3d(${(P.x + 16).toFixed(1)}px,${(P.y + 16).toFixed(1)}px,0) rotate(${tilt.toFixed(2)}deg)`; }
   }
@@ -390,8 +356,8 @@ const TUNE = {
   addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) > 6) { nav.classList.toggle('away', y > lastY && y > vh * 0.8 && !nav.classList.contains('open')); lastY = y; } tag.classList.remove('on'); }, { passive: true });
 
   function size() {
-    vw = innerWidth; vh = innerHeight; mw = mq.scrollWidth / 2; blossom.resize(); ink.resize(); sizeHero(); sizePile();
-    if (stage) stage.resize(); if (panel) panel.resize(); planes.forEach((p) => { if (p.stage) p.stage.resize(); });
+    vw = innerWidth; vh = innerHeight; mw = mq.scrollWidth / 2; blossom.resize(); ink.resize(); drift.resize(); if (calm) layers.forEach((o) => drift.draw(o)); sizeHero(); sizePile();
+    if (stage) stage.resize(); if (panel) panel.resize();
     if (calm) { ink.frame(1, true); if (stage) for (let i = 0; i < 60; i++) stage.frame(0.03); }
   }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 120); });
