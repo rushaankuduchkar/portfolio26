@@ -164,29 +164,30 @@ window.WORLDS = [
       'I built TuneWeaver 2.0 to bridge spontaneous vocal humming and studio production. Capture an off-the-cuff melody in your browser, map its pitch contour and rhythm onto expressive acoustic or analog instruments, then export DAW-ready stems.'
     ],
     steps: [
-      ['Capture', 'Hum into your mic for up to 12 seconds, drop in an existing voice memo or audio sample in WAV, MP3, M4A, or OGG, or load the sample hum. Review your take or record again.'],
+      ['Capture', 'Hum into your mic for up to 20 seconds, drop in an existing voice memo or audio sample in WAV, MP3, M4A, or OGG, or load the sample hum. Review your take or record again.'],
       ['Weave', 'Detect pitch and map rhythm, then hear your idea re-voiced with an instrument such as the live demo’s saxophone.'],
       ['Export', 'Preview the melody, then download editable MIDI or uncompressed 16-bit, 44.1 kHz PCM WAV for your next session.']
     ],
     note: 'Web Audio API · Zero-backend browser synthesis · Stereo / mono compatible',
     images: [
-      { src: 'assets/tune-weaver/tuneweaver-live-thumbnail.png', alt: 'TuneWeaver studio with the app title, navigation, audio upload, instrument selection, and recording controls', caption: 'The live TuneWeaver studio screen, from the title and navigation through its three melody-making controls.' }
+      { src: 'assets/tune-weaver/tuneweaver-hum.jpg', alt: 'TuneWeaver start screen: the word HUM in giant letters behind strings, with upload on the H, the instrument on the U and record on the M', caption: 'The start screen. Upload, instrument and record sit side by side on the three letters of HUM.' },
+      { src: 'assets/tune-weaver/tuneweaver-woven.jpg', alt: 'A hummed tune shown as patterned cloth on the strings, with playback, instrument, tuning and save controls', caption: 'A finished tune, woven from a hum. Every note can be moved, stretched or snipped.' }
     ],
-    link: ['https://rushaankuduchkar.github.io/tuneweaver/', 'Launch TuneWeaver']
+    link: ['assets/tune-weaver/tool/index.html', 'Launch TuneWeaver']
   },
   {
     id: 'groovebox', title: 'Cassette Groovebox', kind: 'Playful instrument', cat: 'New Media',
-    thumb: 'assets/thumbs/groovebox.jpg', alt: 'Cassette Groovebox interface with colorful tracks',
+    thumb: 'assets/thumbs/groovebox.jpg', alt: 'Cassette Groovebox, a black cassette with a striped orange, blue, yellow and red label',
     color: '#76b7bd', paper: '#161616', ink: '#f1ebdf',
     line: 'I made a browser instrument for layering melodies, chords, and percussion.',
     intro: ['Press play.', 'Make a little noise.'], hint: 'Tap the pads, hold the spools, or press the red button',
     tags: ['New Media', 'p5.js', 'Audio Interaction'],
     body: [
-      'I built Cassette Groovebox as a playful browser instrument with p5.js and p5.sound. Its cassette deck brings together melodic notes, chords, percussion, and sound effects in one interactive sketch.',
+      'I built Cassette Groovebox as a playful browser instrument with p5.js and the Web Audio API. Its cassette deck brings together melodic notes, chords, percussion, and sound effects in one interactive sketch.',
       'Click the deck to enable audio, then explore the sound controls with your mouse and keyboard.'
     ],
     images: [],
-    link: ['https://rushaankuduchkar.github.io/groovebox/', 'Launch the Groovebox']
+    link: ['assets/groovebox/index.html', 'Launch the Groovebox']
   },
   {
     id: 'echoes', title: 'Echoes.', kind: 'Social reflection', cat: 'UI Design',

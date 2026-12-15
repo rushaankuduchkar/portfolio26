@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>TuneWeaver</title>
+  <meta name="description" content="Hum a tune and hear it back on an instrument. TuneWeaver listens to your voice, finds the notes, and weaves them into cloth you can play, edit and save.">
+  <meta name="theme-color" content="#c9332b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23c9332b'/%3E%3Cpath d='M4 11h24M4 21h24' stroke='%23120e0c' stroke-width='2'/%3E%3Cpath d='M3 16c5-11 8 11 13 0s8 11 13 0' fill='none' stroke='%23ffe9cf' stroke-width='4'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,100..900&display=swap">
+  <style>
+    :root { --ground: #c9332b; --text: #fff3e4; --word: #120e0c; --thread: #ffe9cf; --second: #120e0c; --accent: #ffb72e; --gut: clamp(16px, 2.6vw, 40px); --ease: cubic-bezier(.16, 1, .3, 1); }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+    body { background: var(--ground); color: var(--text); font: 500 17px/1.3 Anybody, system-ui, sans-serif; display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); height: 100vh; height: 100dvh; -webkit-user-select: none; user-select: none; }
+    p { margin: 0; } [hidden] { display: none !important; }
+    button, select, input { font: inherit; color: inherit; } button { background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+    #under, #loom { position: fixed; left: 0; top: 0; width: 100%; height: 100%; } #under { z-index: 0; }
+    #loom { z-index: 2; touch-action: none; cursor: crosshair; outline-offset: -6px; } #loom.grab { cursor: grab; } #loom.size { cursor: ew-resize; }
+    body[data-state=work] #loom { pointer-events: none; }
+
+    /* the giant word between the strings */
+    #word { position: fixed; z-index: 1; margin: 0; display: flex; justify-content: space-between; align-items: center; line-height: 1; font-weight: 900; color: var(--word); pointer-events: none; white-space: nowrap; transform-origin: 50% 50%; transition: opacity .6s; }
+    #word span { display: block; transition: font-variation-settings .5s var(--ease); } body[data-state=rec] #word span { transition-duration: .16s; }
+    body[data-state=rec] #word, body[data-state=work] #word { opacity: .2; } body[data-state=done] #word { opacity: 0; }
+
+    header, #dock { position: relative; z-index: 3; }
+    header { display: flex; align-items: center; gap: 20px; padding: 16px var(--gut) 10px; min-height: 68px; pointer-events: none; } header > * { pointer-events: auto; }
+    .brand { font-weight: 800; font-stretch: 125%; font-size: 20px; letter-spacing: -.02em; }
+    #status { margin-left: auto; text-align: right; font-size: 16px; } #status:empty { visibility: hidden; }
+    .line { min-height: 44px; padding: 0 18px; border-radius: 99px; box-shadow: inset 0 0 0 2px currentColor; white-space: nowrap; transition: background .25s, color .25s; }
+    .solid { min-height: 44px; padding: 0 24px; border-radius: 99px; background: var(--text); color: var(--ground); font-weight: 750; white-space: nowrap; }
+    .line:disabled { opacity: .35; cursor: default; }
+    @media (hover: hover) { .line:not(:disabled):hover { background: var(--text); color: var(--ground); } .solid:hover { background: var(--accent); color: #140f0c; } }
+    .line:active, .solid:active, #spool:active { scale: .96; }
+
+    #dock { grid-row: 3; padding: 14px var(--gut) max(18px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 34px; pointer-events: none; } #dock > * { pointer-events: auto; }
+    body:not([data-state=idle]) [data-in=idle], body:not([data-state=rec]) [data-in=rec], body:not([data-state=done]) [data-in=done] { display: none; }
+    .lead { display: flex; align-items: center; gap: 22px; } .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    #title { font-size: clamp(22px, 2.1vw, 32px); line-height: 1.08; font-weight: 650; letter-spacing: -.02em; max-width: 19ch; text-wrap: balance; } body[data-state=done] #title { display: none; } body[data-state=done] .row { margin: 0; }
+
+    /* the start screen: upload, instrument and record side by side, one under each letter, on every screen */
+    #trio { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+    .pad { position: absolute; left: 0; top: 0; width: var(--pad); height: var(--pad); border-radius: 50%; display: grid; place-items: center; pointer-events: auto; background: var(--ground); color: var(--text); transition: background .3s; }
+    .pad svg { width: 46%; fill: none; stroke: currentColor; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+    #pad-rec { background: var(--text); color: var(--ground); } #pad-inst { background-size: calc(var(--pad) * .42); box-shadow: 0 0 0 calc(var(--pad) * .045) var(--text); }
+    body[data-state=idle] #dock { display: grid; grid-template: "up inst rec" auto "sample band max" auto / var(--cols); gap: 12px .02fr; column-gap: 2%; justify-items: center; align-items: start; text-align: center; }
+    body[data-state=idle] .lead { display: none; } .a-up { grid-area: up; } .a-inst { grid-area: inst; } .a-rec { grid-area: rec; } .a-sample { grid-area: sample; } .a-max { grid-area: max; } .a-next { grid-area: next; display: none; } body[data-state=idle] #band { grid-area: band; }
+    .a-up, .a-inst, .a-rec { width: min(100%, 250px); min-height: 52px; font-size: 20px; font-weight: 750; padding: 0 10px; overflow: hidden; text-overflow: ellipsis; } .a-max, .a-sample { min-height: 44px; display: grid; place-items: center; } .text { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+    #tag { margin-left: auto; font-size: 16px; } body[data-state=idle] #status:not(:empty) { background: var(--text); color: var(--ground); font-weight: 650; border-radius: 22px; padding: 10px 18px; text-align: left; } #status:not(:empty) ~ #tag { display: none; } body[data-state=idle] #status:empty { display: none; }
+    #mic { max-width: 220px; }
+
+    /* the spool: record, stop, play and pause */
+    #spool { position: relative; width: 124px; height: 124px; flex: none; border-radius: 50%; transition: scale .4s var(--ease); } #reel { width: 100%; height: 100%; display: block; }
+    @media (hover: hover) { #spool:hover { scale: 1.05; } }
+    #spool-icon { position: absolute; inset: 0; margin: auto; width: 30px; height: 30px; background: var(--text); border-radius: 50%; }
+    #spool-icon.stop { border-radius: 5px; width: 26px; height: 26px; } #spool-icon.play { border-radius: 0; clip-path: polygon(18% 0, 100% 50%, 18% 100%); } #spool-icon.pause { border-radius: 0; clip-path: polygon(10% 0, 38% 0, 38% 100%, 62% 100%, 62% 0, 90% 0, 90% 100%, 10% 100%); clip-path: path('M3 0h9v30H3zM18 0h9v30h-9z'); }
+    #spool-icon.wait { animation: beat .7s infinite alternate; } @keyframes beat { to { scale: .4; } }
+
+    .row.ab { gap: 0; box-shadow: inset 0 0 0 2px currentColor; border-radius: 99px; width: max-content; } .ab button { min-height: 44px; padding: 0 18px; border-radius: 99px; } .ab [aria-pressed=true] { background: var(--text); color: var(--ground); font-weight: 750; }
+    .tune { position: relative; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+    .tension { display: flex; align-items: center; gap: 12px; } .tension input { width: clamp(120px, 12vw, 190px); }
+    input[type=range] { appearance: none; -webkit-appearance: none; height: 44px; background: none; margin: 0; cursor: grab; }
+    input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 4px; background: currentColor; } input[type=range]::-moz-range-track { height: 4px; border-radius: 4px; background: currentColor; }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 34px; margin-top: -15px; border-radius: 9px; background: var(--accent); border: 3px solid var(--ground); } input[type=range]::-moz-range-thumb { width: 14px; height: 30px; border-radius: 9px; background: var(--accent); border: 3px solid var(--ground); }
+    .pick { display: flex; align-items: center; gap: 10px; } select { appearance: none; -webkit-appearance: none; background: none; border: 0; box-shadow: inset 0 0 0 2px currentColor; border-radius: 99px; min-height: 44px; padding: 0 18px; cursor: pointer; max-width: 190px; } option, optgroup { color: #111; background: #fff; }
+    .oct { display: flex; align-items: center; box-shadow: inset 0 0 0 2px currentColor; border-radius: 99px; } .oct button { width: 44px; height: 44px; font-size: 22px; font-weight: 700; } #oct { min-width: 82px; text-align: center; }
+    .save { position: relative; } #menu { position: absolute; right: 0; bottom: calc(100% + 10px); background: var(--text); color: var(--ground); border-radius: 18px; padding: 8px; display: grid; width: 270px; animation: up .35s var(--ease); } @keyframes up { from { translate: 0 14px; opacity: 0; } }
+    #menu button { text-align: left; padding: 12px 14px; border-radius: 12px; font-weight: 750; font-size: 18px; } #menu small { display: block; font-size: 15px; font-weight: 500; } @media (hover: hover) { #menu button:hover { background: var(--ground); color: var(--text); } }
+
+    /* six bolts of cloth, one for each instrument */
+    #band { display: flex; gap: 10px; align-items: center; height: 78px; }
+    .cloth { position: relative; width: 62px; height: 62px; border-radius: 10px; background-size: 32px; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .14); } .cloth[aria-checked=true] { box-shadow: 0 0 0 3px var(--ground), 0 0 0 6px var(--text); }
+    .cloth span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+    #chip { position: fixed; left: 0; top: 0; z-index: 4; display: flex; align-items: center; gap: 14px; background: var(--text); color: var(--ground); border-radius: 99px; padding: 4px 4px 4px 18px; font-weight: 750; } #snip { min-height: 38px; padding: 0 16px; border-radius: 99px; background: var(--ground); color: var(--text); font-weight: 650; }
+    #drop { position: fixed; inset: 0; z-index: 9; display: grid; place-items: center; background: var(--ground); font-weight: 900; font-size: 8vw; letter-spacing: -.04em; }
+
+    @media (max-width: 1720px) { body[data-state=done] .lead { order: 1; } body[data-state=done] #band { order: 2; } body[data-state=done] .tune { order: 3; width: 100%; justify-content: space-between; } body[data-state=done] #spool { width: 96px; height: 96px; } }
+    @media (max-width: 900px) { .pick > span, .oct .w { display: none; } #oct { min-width: 30px; } .tune { gap: 10px; } }
+    @media (min-width: 761px) and (max-width: 1100px) and (min-height: 521px) { body[data-state=idle] #dock { grid-template: "up inst rec" auto "sample next max" auto "band band band" auto / var(--cols); row-gap: 6px; } .a-next { display: grid; place-items: center; min-height: 44px; } }
+    @media (max-width: 760px) {
+      body { font-size: 16px; } header { padding-block: 10px 6px; min-height: 56px; gap: 12px; } .brand { font-size: 18px; } #status { font-size: 15px; line-height: 1.15; margin: 0; text-align: left; grid-area: 2 / 1; } #tag { grid-area: 2 / 1; margin: 0; font-size: 15px; } body[data-state=idle] #status:not(:empty) { border-radius: 16px; padding: 8px 14px; } #status:empty { display: none; } header { display: grid; grid-template-columns: 1fr auto; column-gap: 12px; row-gap: 2px; } #again { grid-area: 1 / 2 / span 2; }
+      #dock { gap: 14px; padding-top: 8px; } .lead { width: 100%; gap: 16px; } #spool { width: 92px; height: 92px; } body[data-state=done] #spool { width: 72px; height: 72px; } #spool-icon { scale: .8; } #title { font-size: 21px; } .row { margin-top: 10px; } .row .line { font-size: 15px; padding: 0 12px; }
+      body[data-state=idle] #dock { grid-template: "up inst rec" auto "sample next max" auto "band band band" auto / var(--cols); row-gap: 8px; } .a-next { display: grid; place-items: center; min-height: 44px; } .a-up, .a-inst, .a-rec { font-size: 16px; min-height: 48px; padding: 0 4px; line-height: 1.05; white-space: normal; overflow-wrap: normal; } .a-inst { font-stretch: 70%; } .a-sample, .a-next, .a-max { font-size: 14px; line-height: 1.2; max-width: 12ch; } #mic { max-width: 150px; }
+      #band { width: 100%; height: 66px; justify-content: space-between; gap: 6px; } .cloth { flex: 1; width: auto; max-width: 76px; height: 46px; }
+      .tune { gap: 8px; } .cloth[aria-checked=true] { box-shadow: 0 0 0 2px var(--ground), 0 0 0 4px var(--text); } .tension { width: 100%; } .pick { flex: 1; } .tension input { flex: 1; width: auto; } .pick > span, .oct .w { display: none; } select { padding: 0 8px; text-align: center; width: 100%; font-size: 15px; } .oct button { width: 36px; } #oct { min-width: 22px; } .tune .line { padding: 0 10px; font-size: 15px; } .solid { padding: 0 16px; }
+    }
+    @media (max-width: 380px) { .tune { gap: 6px; } .oct button { width: 32px; } #oct { min-width: 18px; } select { font-size: 14px; padding: 0 4px; } .tune .line { padding: 0 8px; } .solid { padding: 0 12px; } }
+    @media (max-width: 345px) { .tune { gap: 4px; } .oct button { width: 28px; } select { padding: 0; letter-spacing: -.02em; font-stretch: 85%; } .lead { gap: 10px; } body[data-state=done] #spool { width: 60px; height: 60px; } .ab button { padding: 0 10px; font-size: 14px; font-stretch: 85%; } #tag { font-size: 13.5px; white-space: nowrap; font-stretch: 90%; } .a-sample { max-width: none; } .a-sample, .a-next, .a-max { font-size: 13.5px; } }
+    @media (max-height: 520px) and (min-width: 561px) {
+      header { min-height: 48px; padding-block: 4px 0; } #dock { padding-block: 4px 8px; gap: 6px 18px; flex-wrap: wrap; } #spool, body[data-state=done] #spool { width: 64px; height: 64px; } #spool-icon { scale: .6; } #title { font-size: 18px; max-width: none; } .row { margin-top: 6px; }
+      .a-up, .a-inst, .a-rec { min-height: 44px; font-size: 17px; } .a-sample, .a-max { min-height: 44px; font-size: 15px; } body[data-state=idle] #dock { row-gap: 4px; } body[data-state=idle] #band { justify-content: center; gap: 8px; } body[data-state=idle] .cloth { width: 34px; }
+      #band { width: auto; height: 56px; } .cloth { height: 40px; width: 44px; flex: none; } .lead { width: auto; } .tension { width: auto; } .tension input { width: 110px; flex: none; } .tune { gap: 10px; } .pick > span, .oct .w { display: none; } #oct { min-width: 30px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+  </style>
+</head>
+<body data-state="idle">
+  <canvas id="under" aria-hidden="true"></canvas>
+  <h1 id="word" aria-label="TuneWeaver. Hum a tune."></h1>
+  <canvas id="loom" tabindex="0" role="application" aria-label="The loom. Drag across the strings to move them."></canvas>
+
+  <div id="trio" data-in="idle">
+    <button type="button" class="pad" id="pad-up" aria-label="Upload a recording"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V9M15 17l9-9 9 9M8 29v8a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3v-8"/></svg></button>
+    <button type="button" class="pad" id="pad-inst" aria-label="Next instrument"></button>
+    <button type="button" class="pad" id="pad-rec" aria-label="Record a hum"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="17" y="5" width="14" height="23" rx="7"/><path d="M9 22v2a15 15 0 0 0 30 0v-2M24 39v5"/></svg></button>
+  </div>
+
+  <header>
+    <p class="brand">TuneWeaver</p>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="tag" data-in="idle"></p>
+    <button type="button" id="again" class="line" data-in="done">Hum again</button>
+  </header>
+
+  <div id="chip" hidden><span id="chip-name"></span><button type="button" id="snip">Snip</button></div>
+
+  <main id="dock">
+    <button type="button" class="line a-up" id="file-btn" data-in="idle">Upload</button>
+    <button type="button" class="line a-inst" id="inst" data-in="idle" aria-label="Next instrument"></button>
+    <button type="button" class="solid a-rec" id="rec" data-in="idle">Record</button>
+    <button type="button" class="text a-sample" id="sample" data-in="idle">or try a sample hum</button>
+    <p class="a-next" data-in="idle">Tap to change</p>
+    <p class="a-max" data-in="idle">Up to 20 seconds</p>
+
+    <div class="lead">
+      <button type="button" id="spool" aria-label="Start humming"><canvas id="reel" width="240" height="240" aria-hidden="true"></canvas><span id="spool-icon" aria-hidden="true"></span></button>
+      <div class="tell">
+        <p id="title"></p>
+        <div class="row" data-in="rec"><button type="button" class="solid" id="create">Create!</button><button type="button" class="line" id="cancel">Cancel</button><select id="mic" aria-label="Microphone" hidden></select></div>
+        <div class="row ab" data-in="done" role="group" aria-label="What to listen to"><button type="button" data-hear="band" aria-pressed="true"></button><button type="button" data-hear="hum" aria-pressed="false">My hum</button></div>
+      </div>
+    </div>
+
+    <div class="tune" data-in="done">
+      <label class="tension"><span>Loose</span><input type="range" id="tension" min="0" max="100" value="62" aria-label="Thread tension. Loose follows every bend of your voice, tight plays perfectly in tune."><span>Tight</span></label>
+      <label class="pick"><span>Key</span><select id="key"></select></label>
+      <div class="oct" role="group" aria-label="Octave"><button type="button" data-oct="-1" aria-label="One octave down">−</button><span id="oct">Octave 0</span><button type="button" data-oct="1" aria-label="One octave up">+</button></div>
+      <button type="button" class="line" id="undo" disabled>Undo</button>
+      <div class="save"><button type="button" class="solid" id="save" aria-expanded="false" aria-controls="menu">Save</button>
+        <div id="menu" hidden><button type="button" data-save="wav">Sound<small>WAV, ready to share</small></button><button type="button" data-save="mid">Notes<small>MIDI, to edit in a music app</small></button><button type="button" data-save="png">Cloth<small>PNG, your tune as a picture</small></button></div></div>
+    </div>
+
+    <div id="band" role="radiogroup" aria-label="Instrument"></div>
+  </main>
+  <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.webm" hidden>
+  <div id="drop" hidden>Drop it on the loom</div>
+
+  <script>
+/* ==================================================================
+   LISTENING. From a hum to notes.
+   1. pitch(): YIN pitch tracking, 100 readings a second
+   2. tuning: people hum between the piano keys, so find how far off
+      the whole hum sits and take it out before naming any note
+   3. notes(): the most likely run of notes (Viterbi), so vibrato and
+      slides do not shatter one note into many
+   4. key(): which scale the tune lives in (Krumhansl profiles)
+   ================================================================== */
+const Ear = (() => {
+  const RATE = 16000, HOP = 160, WIN = 800, LOW = 65, HIGH = 1900, FPS = RATE / HOP;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), median = (a) => { const s = Float64Array.from(a).sort(); return s.length ? s[s.length >> 1] : 0; };
+  const toMidi = (f) => 69 + 12 * Math.log2(f / 440), toFreq = (m) => 440 * 2 ** ((m - 69) / 12);
+
+  /* any sample rate down to 16 kHz, averaging as it goes so nothing folds over */
+  function shrink(x, rate) {
+    if (rate === RATE) return x; const k = rate / RATE, n = Math.floor(x.length / k), out = new Float32Array(n), half = Math.max(1, k);
+    for (let i = 0; i < n; i++) { const c = i * k; let s = 0, w = 0; for (let j = Math.max(0, Math.ceil(c - half)); j <= Math.min(x.length - 1, c + half); j++) { const g = 1 - Math.abs(j - c) / (half + 1e-6); s += x[j] * g; w += g; } out[i] = w ? s / w : 0; }
+    return out;
+  }
+
+  /* one reading: how fast does this slice repeat? returns [frequency, doubt 0..1] */
+  const D = new Float32Array(Math.ceil(RATE / LOW) + 2);
+  function read(x, at, win = WIN) {
+    const top = Math.min(D.length - 1, x.length - at - win), min = Math.floor(RATE / HIGH); if (top < min + 2) return [0, 1];
+    let sum = 0, pick = -1, best = 1, bestAt = -1; D[0] = 1;
+    for (let lag = 1; lag <= top; lag++) {
+      let d = 0; for (let i = at, e = at + win; i < e; i++) { const v = x[i] - x[i + lag]; d += v * v; }
+      sum += d; D[lag] = sum > 0 ? d * lag / sum : 1;
+      if (lag > min && D[lag - 1] < 0.14 && D[lag] >= D[lag - 1]) { pick = lag - 1; break; }
+      if (lag >= min && D[lag] < best) { best = D[lag]; bestAt = lag; }
+    }
+    if (pick < 0) pick = bestAt; if (pick < 1) return [0, 1];
+    const a = D[pick - 1], b = D[pick], c = pick + 1 <= top && D[pick + 1] ? D[pick + 1] : b, q = a - 2 * b + c, shift = q > 1e-9 ? clamp(0.5 * (a - c) / q, -0.5, 0.5) : 0;
+    return [RATE / (pick + shift), clamp(b, 0, 1)];
+  }
+
+  async function pitch(samples, rate, onstep) {
+    const x = shrink(samples, rate); let mean = 0; for (const v of x) mean += v; mean /= x.length || 1;
+    let lo = 0; for (let i = 0; i < x.length; i++) { const v = x[i] - mean; lo += (v - lo) * 0.018; x[i] = v - lo; }              // rumble out (about 45 Hz)
+    const n = Math.max(0, Math.floor((x.length - WIN) / HOP)), midi = new Float32Array(n), doubt = new Float32Array(n), loud = new Float32Array(n);
+    for (let f = 0; f < n; f++) { let e = 0; for (let i = f * HOP, z = i + WIN; i < z; i++) e += x[i] * x[i]; loud[f] = Math.sqrt(e / WIN); }
+    const sorted = Float32Array.from(loud).sort(), peak = sorted[Math.floor(n * 0.97)] || 0, floor = sorted[Math.floor(n * 0.08)] || 0, gate = Math.max(0.001, peak * 0.07, Math.min(floor * 2.2, peak * 0.3));
+    for (let f = 0; f < n; f++) {
+      if (loud[f] > gate) { const [hz, d] = read(x, f * HOP); doubt[f] = d; midi[f] = hz && d < 0.38 ? toMidi(hz) : 0; } else doubt[f] = 1;
+      if (onstep && f % 120 === 119) await onstep(f / n);
+    }
+    /* a reading an octave away from everything around it is a slip, not a leap */
+    for (let f = 0; f < n; f++) {
+      if (!midi[f]) continue; const near = []; for (let j = Math.max(0, f - 14); j <= Math.min(n - 1, f + 14); j++) if (midi[j] && j !== f) near.push(midi[j]);
+      if (near.length < 6) continue; const m = median(near), off = midi[f] - m; if (Math.abs(Math.abs(off) - 12) < 1.2) midi[f] -= 12 * Math.sign(off); else if (Math.abs(Math.abs(off) - 19) < 1.2) midi[f] -= 19 * Math.sign(off);
+    }
+    const smooth = midi.slice(); for (let f = 2; f < n - 2; f++) if (midi[f]) { const w = [midi[f - 2], midi[f - 1], midi[f], midi[f + 1], midi[f + 2]].filter(Boolean); if (w.length > 2) smooth[f] = median(w); }
+    return { midi: smooth, loud, doubt, peak, gate, frames: n };
+  }
+
+  function notes(p) {
+    const { midi, loud, frames: n } = p, voiced = []; for (let f = 0; f < n; f++) if (midi[f]) voiced.push(f); if (voiced.length < 8) return { notes: [], tuning: 0 };
+    let lo = 127, hi = 0; voiced.forEach((f) => { lo = Math.min(lo, midi[f]); hi = Math.max(hi, midi[f]); });
+
+    /* tuning: steady frames vote for where the semitones sit */
+    let sx = 0, sy = 0; for (let i = 3; i < voiced.length - 3; i++) { const f = voiced[i]; if (!midi[f - 3] || !midi[f + 3]) continue; const slope = Math.abs(midi[f + 3] - midi[f - 3]); const w = Math.exp(-slope * 6); sx += w * Math.cos(midi[f] * 2 * Math.PI); sy += w * Math.sin(midi[f] * 2 * Math.PI); }
+    const tuning = Math.hypot(sx, sy) / voiced.length > 0.08 ? Math.atan2(sy, sx) / (2 * Math.PI) : 0;
+
+    /* stretches of voice, bridging gaps too short to be a breath */
+    const runs = []; voiced.forEach((f) => { const r = runs[runs.length - 1]; if (r && f - r[1] <= 4) r[1] = f; else runs.push([f, f]); });
+    const out = [];
+    runs.filter(([a, b]) => b - a >= 5).forEach(([a, b]) => {
+      const base = Math.floor(lo - tuning) - 1, S = Math.ceil(hi - tuning) + 1 - base + 1, T = b - a + 1, cost = new Float64Array(S), from = Array.from({ length: T }, () => new Int16Array(S)), SWITCH = 13;
+      let last = midi[a] || lo;
+      for (let t = 0; t < T; t++) {
+        const v = midi[a + t] ? (last = midi[a + t]) - tuning : last - tuning; let m = 0; for (let s = 1; s < S; s++) if (cost[s] < cost[m]) m = s; const jump = cost[m] + (t ? SWITCH : 0);
+        for (let s = 0; s < S; s++) { const d = v - (base + s), e = Math.min(6, d * d * 3.2); if (cost[s] <= jump) from[t][s] = s; else { from[t][s] = m; cost[s] = jump; } cost[s] += e; }
+      }
+      let s = 0; for (let i = 1; i < S; i++) if (cost[i] < cost[s]) s = i; const path = new Int16Array(T); for (let t = T - 1; t >= 0; t--) { path[t] = s; s = from[t][s]; }
+      let i = 0; while (i < T) { let j = i; while (j + 1 < T && path[j + 1] === path[i]) j++; out.push({ a: a + i, b: a + j, midi: base + path[i] }); i = j + 1; }
+    });
+
+    /* the same pitch sung twice ("da da") shows as a dip in loudness */
+    const split = []; out.forEach((o) => {
+      let a = o.a; for (let f = o.a + 7; f < o.b - 7; f++) {
+        let before = 0, after = 0; for (let j = 1; j <= 16; j++) { if (f - j >= a) before = Math.max(before, loud[f - j]); if (f + j <= o.b) after = Math.max(after, loud[f + j]); }
+        if (loud[f] < loud[f - 1] && loud[f] <= loud[f + 1] && loud[f] < before * 0.56 && loud[f] < after * 0.56 && f - a > 7) { split.push({ ...o, a, b: f - 1 }); a = f; f += 7; }
+      } split.push({ ...o, a });
+    });
+
+    /* crumbs between two notes belong to a slide */
+    const keep = split.filter((o, i) => { const len = o.b - o.a + 1; if (len >= 9) return true; const prev = split[i - 1], next = split[i + 1]; if (prev && o.a - prev.b <= 2) { prev.b = o.b; return false; } if (next && next.a - o.b <= 2) { next.a = o.a; return false; } return len >= 7; });
+    const peak = p.peak || 1; return { tuning, notes: keep.map((o) => {
+      const dev = [], env = []; let top = 0; for (let f = o.a; f <= o.b; f++) { dev.push(midi[f] ? clamp(midi[f] - tuning - o.midi, -1.6, 1.6) : dev.length ? dev[dev.length - 1] : 0); const l = clamp(loud[f] / peak, 0, 1.15); env.push(l); top = Math.max(top, l); }
+      const pad = WIN / 2 / HOP; return { midi: o.midi, t: (o.a + pad) / FPS, d: (o.b - o.a + 1) / FPS, v: clamp(0.35 + 0.65 * Math.sqrt(top), 0.3, 1), dev: Float32Array.from(dev), env: Float32Array.from(env, (e) => Math.sqrt(e / (top || 1))) };
+    }) };
+  }
+
+  const MAJOR = [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88], MINOR = [6.33, 2.68, 3.52, 5.38, 2.6, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17];
+  const SCALE = { major: [0, 2, 4, 5, 7, 9, 11], minor: [0, 2, 3, 5, 7, 8, 10] };
+  function key(list) {
+    const h = new Array(12).fill(0); list.forEach((n, i) => { h[((n.midi % 12) + 12) % 12] += n.d * (i === list.length - 1 ? 1.6 : i === 0 ? 1.2 : 1); });
+    const fit = (p, r) => { const mh = h.reduce((a, b) => a + b) / 12, mp = p.reduce((a, b) => a + b) / 12; let n = 0, x = 0, y = 0; for (let i = 0; i < 12; i++) { const a = h[(i + r) % 12] - mh, b = p[i] - mp; n += a * b; x += a * a; y += b * b; } return n / Math.sqrt(x * y || 1); };
+    let best = { root: 0, mode: 'major', fit: -2 }; for (let r = 0; r < 12; r++) for (const mode of ['major', 'minor']) { const f = fit(mode === 'major' ? MAJOR : MINOR, r); if (f > best.fit) best = { root: r, mode, fit: f }; } return best;
+  }
+  function snap(midi, k) { if (!k) return midi; const ok = SCALE[k.mode].map((s) => (s + k.root) % 12); for (const d of [0, -1, 1, -2, 2]) if (ok.includes((((midi + d) % 12) + 12) % 12)) return midi + d; return midi; }
+
+  return { RATE, FPS, shrink, read, pitch, notes, key, snap, toMidi, toFreq, clamp };
+})();
+
+/* ==================================================================
+   PLAYING. Six instruments, made from scratch in Web Audio.
+   Blown and bowed ones play a whole phrase in one breath, bending
+   between notes; struck and plucked ones start every note afresh.
+   `loose` (0..1) is how much of the voice's own bends and swells to keep.
+   ================================================================== */
+const Band = (() => {
+  const { toFreq, clamp, FPS } = Ear, CR = 200, waves = new WeakMap(), noises = new WeakMap(), rooms = new WeakMap(), plucks = new Map();
+  const keep = (map, ctx, id, make) => { let m = map.get(ctx); if (!m) map.set(ctx, m = {}); return m[id] || (m[id] = make()); };
+  const wave = (ctx, id, amps) => keep(waves, ctx, id, () => { const re = new Float32Array(amps.length + 1), im = new Float32Array(amps.length + 1); amps.forEach((a, i) => { im[i + 1] = a; }); return ctx.createPeriodicWave(re, im); });
+  const noise = (ctx) => keep(noises, ctx, 'n', () => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; });
+  const room = (ctx) => keep(rooms, ctx, 'r', () => { const n = Math.floor(ctx.sampleRate * 1.7), b = ctx.createBuffer(2, n, ctx.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); let lp = 0; for (let i = 0; i < n; i++) { const t = i / n; lp += ((Math.random() * 2 - 1) - lp) * (0.75 - t * 0.6); d[i] = lp * (1 - t) ** 3.2 * (i < 400 ? i / 400 : 1); } } return b; });
+  const filt = (ctx, type, f, q = 0.7, g = 0) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = g; return n; };
+  const chain = (...n) => { n.reduce((a, b) => (a.connect(b), b)); return n[n.length - 1]; };
+
+  const LIST = [
+    { id: 'sax', name: 'Saxophone', says: 'a saxophone', gm: 65, centre: 62, wet: 0.2, blow: true, glide: 0.022, attack: 0.03, release: 0.07, vib: [5.1, 0.2], level: 0.34,
+      amps: [1, 0.82, 0.74, 0.5, 0.46, 0.3, 0.26, 0.16, 0.13, 0.1, 0.08, 0.06, 0.05, 0.03], body: [['peaking', 620, 1.1, 5], ['peaking', 1450, 1.4, 6], ['peaking', 2700, 2, 3]], cut: [700, 4300], air: [1900, 0.8, 0.035] },
+    { id: 'cello', name: 'Cello', says: 'a cello', gm: 42, centre: 50, wet: 0.26, blow: true, glide: 0.02, attack: 0.07, release: 0.13, vib: [5.6, 0.24], level: 0.36,
+      amps: [0.9, 1, 0.7, 0.62, 0.5, 0.42, 0.3, 0.3, 0.2, 0.17, 0.14, 0.12, 0.1, 0.08, 0.06, 0.05], body: [['peaking', 240, 1.6, 5], ['peaking', 480, 2, 4], ['peaking', 1100, 2, -4], ['peaking', 2300, 1.5, 4]], cut: [500, 3300], air: [3200, 0.6, 0.016] },
+    { id: 'flute', name: 'Flute', says: 'a flute', gm: 73, centre: 77, wet: 0.3, blow: true, glide: 0.018, attack: 0.045, release: 0.09, vib: [5.2, 0.15], level: 0.36,
+      amps: [1, 0.36, 0.17, 0.05, 0.03, 0.01], body: [['peaking', 1200, 1, 2]], cut: [1600, 5200], air: [2400, 0.5, 0.075] },
+    { id: 'guitar', name: 'Guitar', says: 'a guitar', gm: 24, centre: 57, wet: 0.14, level: 0.62 },
+    { id: 'keys', name: 'Electric piano', says: 'an electric piano', gm: 4, centre: 62, wet: 0.18, level: 0.34 },
+    { id: 'synth', name: 'Synth', says: 'a synth', gm: 81, centre: 57, wet: 0.16, blow: true, glide: 0.045, attack: 0.008, release: 0.12, vib: [4.6, 0.1], level: 0.2, saws: true }
+  ];
+
+  function out(ctx, dest, inst) { const dry = ctx.createGain(), wet = ctx.createGain(), hall = ctx.createConvolver(); hall.buffer = room(ctx); wet.gain.value = inst.wet; dry.connect(dest); dry.connect(hall); hall.connect(wet); wet.connect(dest); return dry; }
+
+  /* one breath: notes that touch share a single moving voice */
+  function breath(ctx, bus, inst, ns, at, loose) {
+    const t0 = ns[0].t, t1 = ns[ns.length - 1].t + ns[ns.length - 1].d, tail = inst.release * 5, n = Math.ceil((t1 - t0 + tail) * CR), F = new Float32Array(n), G = new Float32Array(n), C = new Float32Array(n);
+    let k = 0, m = ns[0].midi + ns[0].dev[0] * loose - (inst.saws ? 0 : 0.35), g = 0, f = 0;
+    for (let i = 0; i < n; i++) {
+      const t = t0 + i / CR; while (k < ns.length - 1 && t >= ns[k + 1].t) k++; const o = ns[k], into = t - o.t, u = clamp(into / o.d, 0, 1), j = Math.min(o.dev.length - 1, Math.floor(u * o.dev.length)), on = into >= 0 && into < o.d;
+      const want = o.midi + o.dev[j] * loose + (inst.vib ? Math.sin(t * 6.2832 * inst.vib[0]) * inst.vib[1] * clamp((into - 0.24) * 3, 0, 1) * (1 - loose) : 0), again = k && ns[k - 1].midi === o.midi && into < 0.03;
+      m += (want - m) * (1 - Math.exp(-1 / (inst.glide * CR))); const swell = on && !again ? o.v * (1 - loose * 0.75 + loose * 0.75 * o.env[j]) : again ? 0.12 : 0;
+      g += (swell - g) * (1 - Math.exp(-1 / ((swell > g ? inst.attack : again ? 0.008 : inst.release) * CR))); f += ((on ? Math.exp(-into * 3.2) : 0) - f) * 0.5; F[i] = toFreq(m); G[i] = g * (i > n - 8 ? (n - i) / 8 : 1);
+      C[i] = clamp(inst.saws ? 420 + 3600 * f * o.v + 900 * g : inst.cut[0] + inst.cut[1] * g * (0.6 + g * 0.4) + F[i] * 0.8, 80, 12000);
+    }
+    G[n - 1] = 0; const len = n / CR, vca = ctx.createGain(), lp = filt(ctx, 'lowpass', C[0], inst.saws ? 5 : 0.6), end = at + len + 0.02; vca.gain.value = 0; vca.gain.setValueCurveAtTime(G, at, len); lp.frequency.setValueCurveAtTime(C, at, len);
+    const osc = (type, ratio, cents, gain) => { const o = ctx.createOscillator(), a = ctx.createGain(); if (type) o.type = type; else o.setPeriodicWave(wave(ctx, inst.id, inst.amps)); o.detune.value = cents; a.gain.value = gain; o.frequency.setValueCurveAtTime(ratio === 1 ? F : F.map((v) => v * ratio), at, len); o.connect(a); a.connect(lp); o.start(at); o.stop(end); return o; }, made = [];
+    if (inst.saws) made.push(osc('sawtooth', 1, -7, 0.6), osc('sawtooth', 1, 7, 0.6), osc('square', 0.5, 0, 0.16)); else made.push(osc(null, 1, -2, 0.72), osc(null, 1, 3, 0.28));
+    if (inst.air) { const s = ctx.createBufferSource(), a = ctx.createGain(), bp = filt(ctx, 'bandpass', inst.air[0], inst.air[1]); s.buffer = noise(ctx); s.loop = true; a.gain.value = inst.air[2] * 2.4; chain(s, bp, a, vca); s.start(at); s.stop(end); made.push(s); }
+    const lvl = ctx.createGain(); lvl.gain.value = inst.level; chain(lp, ...(inst.body || []).map((b) => filt(ctx, ...b)), vca, lvl, bus); return made;
+  }
+
+  /* a plucked string: a burst of noise going round a loop, losing its edge each time (Karplus-Strong) */
+  function string(ctx, midi) {
+    const id = ctx.sampleRate + ':' + midi; let d = plucks.get(id); const sr = ctx.sampleRate;
+    if (!d) {
+      const period = sr / toFreq(midi) - 0.5, N = Math.floor(period), frac = period - N, n = Math.floor(sr * 2.6), line = new Float32Array(N + 1), raw = new Float32Array(N); d = new Float32Array(n); let s = midi * 7919 + 1, lp = 0;
+      for (let i = 0; i < N; i++) { s = (s * 16807) % 2147483647; lp += ((s / 1073741823 - 1) - lp) * 0.55; raw[i] = lp; } const hand = Math.floor(N * 0.18) || 1; for (let i = 0; i < N; i++) d[i] = raw[i] - 0.85 * raw[(i - hand + N) % N];
+      const loss = Math.pow(0.001, 1 / (toFreq(midi) * (3.6 - clamp((midi - 40) / 22, 0, 2.2)))); for (let i = N; i < n; i++) { const a = d[i - N], b = i - N - 1 >= 0 ? d[i - N - 1] : 0, c = i - N - 2 >= 0 ? d[i - N - 2] : 0, p = a * (1 - frac) + b * frac, q = b * (1 - frac) + c * frac; d[i] = (p * 0.5 + q * 0.5) * loss; }
+      let top = 0; for (const v of d) top = Math.max(top, Math.abs(v)); for (let i = 0; i < n; i++) d[i] /= top; plucks.set(id, d);
+    }
+    const b = ctx.createBuffer(1, d.length, sr); b.copyToChannel(d, 0); return b;
+  }
+  const bend = (o, loose, ratio = 1) => { const n = Math.max(2, o.dev.length), c = new Float32Array(n); let m = 0; for (let i = 0; i < n; i++) { const w = clamp(o.dev[Math.min(i, o.dev.length - 1)] || 0, -1, 1) * loose * Math.min(1, i / 5); m += (w - m) * 0.3; c[i] = ratio * 2 ** (m / 12); } return c; };
+
+  function strike(ctx, bus, inst, o, at, loose) {
+    const env = ctx.createGain(), end = at + o.d; env.gain.setValueAtTime(o.v * inst.level, at); env.gain.setTargetAtTime(0, end, inst.id === 'guitar' ? 0.07 : 0.1); env.connect(bus);
+    if (inst.id === 'guitar') { const s = ctx.createBufferSource(); s.buffer = string(ctx, o.midi); s.playbackRate.setValueCurveAtTime(bend(o, loose), at, o.d); chain(s, filt(ctx, 'peaking', 110, 1.2, 5), filt(ctx, 'peaking', 220, 1.4, 4), filt(ctx, 'lowpass', 1800 + o.v * 4200, 0.4), env); s.start(at); s.stop(end + 0.6); return [s]; }
+    /* electric piano: a hammer, a tine and a bell, by frequency modulation */
+    const f = toFreq(o.midi), made = [], amp = ctx.createGain(); amp.gain.setValueAtTime(0, at); amp.gain.linearRampToValueAtTime(1, at + 0.004); amp.gain.setTargetAtTime(0.34, at + 0.004, 0.5); amp.gain.setTargetAtTime(0, at + 1.2, 1.4);
+    const op = (ratio, depth, fall, to) => { const m = ctx.createOscillator(), g = ctx.createGain(); m.frequency.value = f * ratio; g.gain.setValueAtTime(f * ratio * depth, at); g.gain.setTargetAtTime(f * ratio * depth * 0.12, at, fall); m.connect(g); g.connect(to); m.start(at); m.stop(end + 0.8); made.push(m); };
+    const c = ctx.createOscillator(); c.frequency.setValueCurveAtTime(bend(o, loose, f), at, o.d); op(1, 0.9 * o.v, 0.35, c.frequency); op(14, 0.055 * o.v, 0.06, c.frequency); chain(c, amp, filt(ctx, 'lowpass', 5200, 0.5), env); c.start(at); c.stop(end + 0.8); made.push(c); return made;
+  }
+
+  function play(ctx, dest, inst, ns, at, loose) {
+    if (!ns.length) return []; const bus = out(ctx, dest, inst), sorted = [...ns].sort((a, b) => a.t - b.t), made = [];
+    if (!inst.blow) { sorted.forEach((o, i) => { const next = sorted[i + 1], d = Math.max(0.06, next ? Math.min(o.d + 0.12, Math.max(0.06, next.t - o.t)) : o.d); made.push(...strike(ctx, bus, inst, { ...o, d }, at + o.t, loose)); }); return made; }
+    let phrase = []; const go = () => { if (phrase.length) made.push(...breath(ctx, bus, inst, phrase, at + phrase[0].t, loose)); phrase = []; };
+    sorted.forEach((o) => { const p = phrase[phrase.length - 1]; if (p && o.t - (p.t + p.d) > 0.07) go(); phrase.push({ ...o, d: Math.max(0.05, o.d) }); }); go(); return made;
+  }
+  /* the whole tune as finished stereo audio: what you hear is exactly what you save */
+  async function render(inst, ns, dur, loose) {
+    const sr = 44100, C = window.OfflineAudioContext || window.webkitOfflineAudioContext, ctx = new C(2, Math.ceil((dur + 1.6) * sr), sr), sum = ctx.createGain(); sum.connect(ctx.destination); play(ctx, sum, inst, ns, 0.02, loose);
+    const b = await ctx.startRendering(); let top = 0; for (let c = 0; c < 2; c++) for (const v of b.getChannelData(c)) top = Math.max(top, Math.abs(v)); if (top > 0.001) for (let c = 0; c < 2; c++) { const d = b.getChannelData(c), k = 0.86 / top; for (let i = 0; i < d.length; i++) d[i] *= k; } return b;
+  }
+
+  function wav(b) {
+    const n = b.length, v = new DataView(new ArrayBuffer(44 + n * 4)), s = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0))), L = b.getChannelData(0), R = b.getChannelData(b.numberOfChannels - 1);
+    s(0, 'RIFF'); v.setUint32(4, 36 + n * 4, true); s(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true); v.setUint32(24, b.sampleRate, true); v.setUint32(28, b.sampleRate * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); s(36, 'data'); v.setUint32(40, n * 4, true);
+    for (let i = 0; i < n; i++) { v.setInt16(44 + i * 4, clamp(L[i], -1, 1) * 32767, true); v.setInt16(46 + i * 4, clamp(R[i], -1, 1) * 32767, true); } return new Blob([v], { type: 'audio/wav' });
+  }
+  function midi(ns, inst) {
+    const TPS = 960, ev = [], len = (v) => { const b = [v & 127]; while ((v >>= 7)) b.unshift((v & 127) | 128); return b; };
+    ns.forEach((o) => { const a = Math.round(o.t * TPS), z = Math.max(a + 10, Math.round((o.t + o.d) * TPS)); ev.push([a, 1, [0x90, o.midi, Math.round(clamp(o.v, 0.1, 1) * 120)]], [z, 0, [0x80, o.midi, 0]]); }); ev.sort((a, b) => a[0] - b[0] || a[1] - b[1]);   // a note lets go before the next one starts
+    const name = [...'TuneWeaver'].map((c) => c.charCodeAt(0)), t = [0, 0xff, 3, name.length, ...name, 0, 0xff, 0x51, 3, 7, 0xa1, 0x20, 0, 0xc0, inst.gm]; let last = 0; ev.forEach(([k, , b]) => { t.push(...len(k - last), ...b); last = k; }); t.push(0, 0xff, 0x2f, 0);
+    const n = t.length; return new Blob([new Uint8Array([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224, 77, 84, 114, 107, n >>> 24, (n >> 16) & 255, (n >> 8) & 255, n & 255, ...t])], { type: 'audio/midi' });
+  }
+  return { LIST, play, render, wav, midi };
+})();
+
+/* A hum made from scratch: a glottal buzz through a closed mouth, with the slides, wobble and breath real people have. */
+function makeHum(tune, rate, o = {}) {
+  const { cents = 0, slide = 0.07, vibrato = 0.22, jitter = 0.05, breath = 0.012, room = 0.0008, lead = 0.35, seed = 7 } = o; let s = seed; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647 * 2 - 1;
+  const end = Math.max(...tune.map(([, t, d]) => t + d)) + lead + 0.6, x = new Float32Array(Math.ceil(end * rate)); let ph = 0, m = tune[0][0], env = 0, wob = 0, f1 = 0, f2 = 0, b = 0;
+  for (let i = 0; i < x.length; i++) {
+    const t = i / rate - lead, n = tune.find(([, a, d]) => t >= a && t < a + d); wob += (rnd() * jitter * 9 - wob) * 0.0009;
+    if (n) { const into = t - n[1], left = n[1] + n[2] - t; m += (n[0] - m) * (1 - Math.exp(-1 / (slide / 2.5 * rate))); if (env < 0.02) m = n[0] - 0.7; env += ((n[3] || 0.8) * Math.min(1, left / 0.06 + 0.15) - env) * (1 - Math.exp(-1 / (0.022 * rate))); ph += 440 * 2 ** ((m + cents / 100 + wob + vibrato * Math.sin(6.283 * 5.3 * t) * Math.min(1, Math.max(0, into - 0.25) * 3) - 69) / 12) / rate; }
+    else env += (0 - env) * (1 - Math.exp(-1 / (0.03 * rate)));
+    const w = 6.283185 * ph; let v = 0; for (let h = 1; h < 9; h++) v += Math.sin(w * h + h) / (h ** 1.5); b += (rnd() - b) * 0.2;
+    f1 += (v - f1) * 0.11; f2 += (f1 - f2) * 0.3; x[i] = (f2 * 0.42 + b * breath * 4) * env + rnd() * room;
+  }
+  return x;
+}
+
+/* ==================================================================
+   THE LOOM. One string for every semitone, stretched across the
+   screen. Your voice is the thread; notes are woven onto the string
+   they belong to, in the cloth of the instrument that plays them.
+   ================================================================== */
+(() => {
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], { clamp, snap } = Ear;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, TAU = Math.PI * 2, LIMIT = 20;
+  const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], pc = (m) => ((m % 12) + 12) % 12;
+  const nameOf = (m, oct = true) => NAMES[pc(m)] + (oct ? Math.floor(m / 12) - 1 : ''), natural = (m) => !NAMES[pc(m)].includes('#');
+  const mix = (a, b, k) => a + (b - a) * k, ease = (dt, r) => 1 - Math.exp(-dt * r), smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+
+  /* each instrument dyes the whole loom and has its own weave */
+  const DYE = {
+    sax:    { ground: '#c9332b', text: '#fff3e4', word: '#120e0c', thread: '#ffe9cf', second: '#120e0c', accent: '#ffb72e', weave: (i, j) => (i + j) % 4 < 2 },
+    cello:  { ground: '#3a1226', text: '#ffe6d6', word: '#e2683c', thread: '#ffb28a', second: '#a23a2c', accent: '#ffd36b', weave: (i, j) => (i * 3 + j) % 4 !== 0 },
+    flute:  { ground: '#bfe0d6', text: '#08332e', word: '#0e4a43', thread: '#0e4a43', second: '#e9f7f1', accent: '#f26b3a', weave: (i, j) => (i + j) % 2 === 0 },
+    guitar: { ground: '#e9a63a', text: '#2b1408', word: '#3a1d0c', thread: '#3a1d0c', second: '#fff1d6', accent: '#c9332b', weave: (i, j) => (i + (Math.floor(i / 4) % 2 ? j : 7 - j)) % 4 < 2 },
+    keys:   { ground: '#f3b3c6', text: '#3a0d1b', word: '#c9332b', thread: '#b3223a', second: '#fff4f6', accent: '#3a0d1b', weave: (i, j) => ((i >> 1) + (j >> 1)) % 2 === 0 },
+    synth:  { ground: '#15111f', text: '#f1ecff', word: '#6c45ff', thread: '#c6ff3d', second: '#6c45ff', accent: '#ff7ad9', weave: (i, j) => ((i ^ j) & 4) === 0 }
+  };
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), css = (c, a = 1) => `rgba(${c.map(Math.round).join()},${a})`, blend = (a, b, k) => a.map((v, i) => mix(v, b[i], k));
+  const CHANNELS = ['ground', 'text', 'word', 'thread', 'second', 'accent'], dye = {};
+
+  const S = {                                              // everything the tool knows
+    state: 'idle', inst: Band.LIST[0], live: [], raw: [], pitchNow: 0, loudNow: 0, t: 0, notes: [], dur: 4, hum: null, humAt: 0, found: null,
+    key: null, oct: 0, auto: 0, loose: 0.38, sel: -1, undo: [], weave: 1, play: null, at: 0, hear: 'band', buf: null, lo: 47, hi: 73, take: null
+  };
+  const strings = new Map();
+  const pluck = (m, a, u = 0.5) => { let s = strings.get(m); if (!s) strings.set(m, s = { a: 0, p: Math.random() * TAU, u }); s.a = Math.max(s.a, calm ? a * 0.2 : a); s.u = u; };
+
+  /* ---------- canvases and where things sit ---------- */
+  const under = $('#under'), loom = $('#loom'), uq = under.getContext('2d'), q = loom.getContext('2d'), V = { x0: 0, x1: 1, y0: 0, y1: 1 };   // V is the view on screen; the saved picture uses its own
+  let W = 1, H = 1, DPR = 1;
+  function size() {
+    W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+    for (const c of [under, loom]) { const w = Math.round(W * DPR), h = Math.round(H * DPR); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } }
+    place(); fitWord();
+  }
+  function place() {
+    const g = parseFloat(getComputedStyle($('header')).paddingLeft); V.x0 = g + (S.state === 'done' ? 18 : 0); V.x1 = W - g;
+    V.y0 = $('header').getBoundingClientRect().bottom + 4; V.y1 = Math.max(V.y0 + 90, $('#dock').getBoundingClientRect().top - 12);
+  }
+  const shift = () => 12 * (S.auto + S.oct), sounding = (n) => snap(n.midi, S.key) + shift();
+  const span = () => S.state === 'rec' || S.state === 'work' ? Math.max(6, S.t * 1.06) : S.dur;
+  const gap = (v = V) => (v.y1 - v.y0) / ((v.hi ?? S.hi) - (v.lo ?? S.lo)), yOf = (m, v = V) => v.y1 - (m - (v.lo ?? S.lo)) * gap(v);
+  const xOf = (t, v = V) => v.x0 + t / (v.dur ?? span()) * (v.x1 - v.x0), tOf = (x) => (x - V.x0) / (V.x1 - V.x0) * span(), across = (x) => clamp((x - V.x0) / (V.x1 - V.x0), 0, 1);
+  const sway = (m, x, v = V) => {                          // how far a plucked string is bent at x
+    const s = v === V && strings.get(m); if (!s || s.a < 0.05) return 0; const u = clamp(x / W, 0, 1);
+    return s.a * Math.sin(Math.PI * u) * (Math.cos(s.p) * (1 - Math.abs(u - s.u) * 0.7) + 0.35 * Math.sin(TAU * u) * Math.cos(s.p * 2));
+  };
+
+  /* ---------- cloth ---------- */
+  const tiles = {};
+  function tile(id) {
+    if (tiles[id]) return tiles[id]; const d = DYE[id], k = 8, c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const top = d.weave(i, j); x.fillStyle = top ? d.thread : d.second; x.fillRect(i * k, j * k, k, k); x.fillStyle = 'rgba(0,0,0,.16)'; if (top) x.fillRect(i * k, j * k + k - 1.5, k, 1.5); else x.fillRect(i * k + k - 1.5, j * k, 1.5, k); }
+    return tiles[id] = c;
+  }
+  const bendAt = (n, u) => n.dev[clamp(Math.floor(u * n.dev.length), 0, n.dev.length - 1)];
+
+  /* one woven note, following as much of the voice as the tension allows */
+  function ribbon(c, n, v, { loose, big = 1, alpha = 1, sel = false }) {
+    const m = sounding(n), xa = xOf(n.t, v), xb = Math.max(xa + 6, xOf(n.t + n.d, v)), thick = clamp(gap(v) * 0.9, 9, 34) * big, steps = Math.max(3, Math.ceil((xb - xa) / 7)), up = [], down = [];
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps, x = mix(xa, xb, u), y = yOf(m + bendAt(n, u) * loose, v) + sway(m, x, v), h = thick * (0.62 + 0.38 * n.env[clamp(Math.floor(u * n.env.length), 0, n.env.length - 1)]) / 2;
+      up.push([x, y - h]); down.push([x, y + h]);
+    }
+    c.save(); c.globalAlpha *= alpha; c.lineJoin = 'round'; c.strokeStyle = css(dye.thread); c.lineWidth = 1.6; c.beginPath();
+    for (let i = 0; i < 5; i++) {                          // loose ends
+      const f = (i + 0.5) / 5, l = (5 + (i * 7) % 5) * (W < 760 ? 0.55 : 1), w = i % 2 ? 1.5 : -1.5, ya = mix(up[0][1], down[0][1], f), yz = mix(up[steps][1], down[steps][1], f);
+      c.moveTo(xa, ya); c.lineTo(xa - l, ya + w); c.moveTo(xb, yz); c.lineTo(xb + l, yz - w);
+    }
+    c.stroke(); c.beginPath(); up.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y)); for (let i = steps; i >= 0; i--) c.lineTo(...down[i]); c.closePath();
+    const p = c.createPattern(tile(S.inst.id), 'repeat'); p.setTransform(new DOMMatrix().translate(xa, up[0][1]).scale(0.5 * big)); c.fillStyle = p; c.fill();
+    c.lineWidth = sel ? 4 : 2; c.strokeStyle = css(sel ? dye.accent : dye.thread); c.stroke(); c.restore();
+  }
+
+  /* the thread carries on, slack, from one note to the next */
+  function ties(c, v, { loose, alpha = 1 }) {
+    c.save(); c.globalAlpha *= alpha; c.strokeStyle = css(dye.thread); c.lineWidth = 2; c.lineCap = 'round';
+    S.notes.slice(1).forEach((b, i) => {
+      const a = S.notes[i], ma = sounding(a), mb = sounding(b), xa = xOf(a.t + a.d, v), xb = xOf(b.t, v), dx = xb - xa; if (dx < -3) return; const sag = dx * 0.16 * (0.3 + loose);
+      const ya = yOf(ma + bendAt(a, 1) * loose, v) + sway(ma, xa, v), yb = yOf(mb + bendAt(b, 0) * loose, v) + sway(mb, xb, v);
+      c.beginPath(); c.moveTo(xa, ya); if (dx > 24) c.bezierCurveTo(xa + dx * 0.3, ya + sag, xb - dx * 0.3, yb + sag, xb, yb); else c.lineTo(xb, yb); c.stroke();
+    });
+    c.restore();
+  }
+
+  /* the raw voice: a twisted thread, thicker where you were louder */
+  function rope(pts, off = 0) {
+    q.save(); q.lineCap = q.lineJoin = 'round'; let run = [], last = null;
+    const tail = () => {
+      q.strokeStyle = css(dye.thread); for (let i = 1; i < run.length; i++) { const [x1, y1, l1] = run[i - 1], [x2, y2, l2] = run[i]; q.lineWidth = 3 + (l1 + l2) * 6; q.beginPath(); q.moveTo(x1, y1); q.lineTo(x2, y2); q.stroke(); }
+      q.strokeStyle = css(dye.second); q.lineWidth = 1.8; q.beginPath(); let lastX = -99; for (const [x, y, l] of run) if (x - lastX > 7) { lastX = x; const w = 1 + l * 4.5; q.moveTo(x - 2, y + w); q.lineTo(x + 2, y - w); } q.stroke(); run = [];
+    };
+    pts.forEach((p) => { if (!p.m || (last && p.t - last.t > 0.09)) tail(); if (p.m) { run.push([xOf(p.t), yOf(p.m + off), p.l]); last = p; } }); tail(); q.restore();
+  }
+
+  function wire(c, m, v = V, xa = 0, xb = W, over = false) {
+    const y = yOf(m, v), s = v === V && strings.get(m), n = natural(m), busy = s && s.a > 0.12, glow = busy ? Math.min(0.5, s.a * 0.05) : 0;
+    c.strokeStyle = css(blend(dye.ground, dye.text, (over ? 0.58 : n ? 0.5 : 0.24) + glow)); c.lineWidth = over ? 2.4 : n ? 1.7 : 1; c.beginPath();
+    if (!busy) { c.moveTo(xa, y); c.lineTo(xb, y); } else { const k = Math.max(4, Math.ceil((xb - xa) / 14)); for (let i = 0; i <= k; i++) { const x = mix(xa, xb, i / k), yy = y + sway(m, x); i ? c.lineTo(x, yy) : c.moveTo(x, yy); } }
+    c.stroke();
+  }
+
+  /* ---------- the giant word, woven through the strings ---------- */
+  const word = $('#word'), widths = {}; let letters = [], shown = '', wide = -1;
+  function glyph(ch) {                                     // how wide a letter is at three settings of the font's width axis
+    if (widths[ch]) return widths[ch]; const p = document.createElement('span'); p.style.cssText = 'position:absolute;visibility:hidden;font:900 200px Anybody,system-ui;line-height:1'; p.textContent = ch; document.body.append(p);
+    widths[ch] = [50, 100, 150].map((w) => { p.style.fontVariationSettings = `"wdth" ${w},"wght" 900`; return p.getBoundingClientRect().width / 200; }); p.remove(); return widths[ch];
+  }
+  function setWord(t) {
+    if (t === shown) return; shown = t; if (letters.length !== t.length) { word.textContent = ''; letters = [...t].map(() => { const s = document.createElement('span'); s.setAttribute('aria-hidden', 'true'); word.append(s); return s; }); }
+    [...t].forEach((c, i) => { letters[i].textContent = c; }); fitWord();
+  }
+  let roomy = false, pull = 1.5, rest = [];                                            // the middle of each letter when nothing is stretched
+  function fitWord() {                                     // stretch each letter until the word fills the loom
+    if (!letters.length) return; const w = V.x1 - V.x0, h = V.y1 - V.y0, gs = [...shown].map(glyph), least = gs.reduce((a, g) => a + g[0], 0), air = 0.02 * w * (gs.length - 1);
+    const fs = Math.min(h * 1.34, (w - air) / least), tall = clamp(h * 0.94 / (fs * 0.69), 1, 2.6), share = gs.map((g, i) => g[1] * (i === wide ? pull : wide >= 0 ? 1 - (pull - 1) * 0.36 : 1)), total = share.reduce((a, b) => a + b);
+    letters.forEach((s, i) => { const want = (w - air) / fs * share[i] / total, g = gs[i], wd = want < g[1] ? 50 + 50 * clamp((want - g[0]) / (g[1] - g[0] || 1), 0, 1) : 100 + 50 * clamp((want - g[1]) / (g[2] - g[1] || 1), 0, 1); s.style.fontVariationSettings = `"wdth" ${wd.toFixed(1)},"wght" 900`; });
+    if (S.state === 'idle') { const a = gs.map((g) => g[1]), all = a.reduce((x, y) => x + y); for (pull = 1.5; pull > 1; pull -= 0.05) if (a.every((_, k) => { const s = a.map((v, i) => v * (i === k ? pull : 1 - (pull - 1) * 0.36)), t = s.reduce((x, y) => x + y); return s.reduce((x, v, i) => x + clamp((w - air) * v / t, gs[i][0] * fs, gs[i][2] * fs), 0) <= w; })) break; roomy = pull > 1.04;       /* a letter stretches only as far as the others can make way */ const wd = a.map((v, i) => clamp((w - air) * v / all, gs[i][0] * fs, gs[i][2] * fs)), room = Math.max(0, (w - wd.reduce((x, y) => x + y)) / (a.length - 1)); let x = V.x0; rest = wd.map((v) => { const c = x + v / 2; x += v + room; return c; }); document.documentElement.style.setProperty('--cols', a.map((v) => `minmax(0,${v.toFixed(3)}fr)`).join(' ')); document.documentElement.style.setProperty('--pad', Math.round(Math.min(w / 3 * 0.6, h * 0.4, 190)) + 'px'); }
+    Object.assign(word.style, { left: V.x0 + 'px', width: w + 'px', top: V.y0 + 'px', height: h + 'px', fontSize: fs + 'px', transform: `translateY(${(fs * tall * 0.063).toFixed(1)}px) scaleY(${tall.toFixed(3)})` });
+  }
+
+  /* upload sits on the H, the instrument on the U, record on the M. They keep to where each letter rests, even while it stretches */
+  const pads = $$('.pad');
+  function seat() { rest.forEach((x, i) => { const p = pads[i], d = p && p.offsetWidth; if (p) p.style.transform = `translate(${(x - d / 2).toFixed(1)}px,${((V.y0 + V.y1) / 2 - d / 2).toFixed(1)}px)`; }); }
+
+  /* ---------- drawing, every frame ---------- */
+  let then = performance.now(), reelTurn = 0, idleAt = 0, dyeing = 1;
+  function frame(now) {
+    requestAnimationFrame(frame); const dt = Math.min(0.05, (now - then) / 1000); then = now; if (dyeing < 1) { dyeing = Math.min(1, dyeing + dt * 2.2); paintDye(); }
+    strings.forEach((s) => { s.p += dt * 46; s.a *= Math.exp(-dt * 3.4); }); hear(); follow(dt); if (S.weave < 1) S.weave = Math.min(1, S.weave + dt / 1.5);
+    if (S.state === 'idle' && now > idleAt && !calm) { idleAt = now + 900 + Math.random() * 1500; pluck(Math.round(mix(S.lo + 1, S.hi - 1, Math.random())), 5 + Math.random() * 5, Math.random()); }
+    for (const c of [uq, q]) { c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H); }
+    for (let m = Math.ceil(S.lo); m <= S.hi; m++) wire(uq, m, V, 0, W, S.state !== 'done');
+    if (S.state === 'idle') seat(); if (S.state !== 'done') letters.forEach((l, k) => {     // each string goes over one stem and under the next
+      const r = l.getBoundingClientRect(), mid = (r.left + r.right) / 2; q.save(); q.globalAlpha = S.state === 'idle' ? 1 : 0.35; for (let m = Math.ceil(S.lo); m <= S.hi; m++) if ((m + k) % 2 === 0) wire(q, m, V, Math.max(0, r.left), mid, true); else wire(q, m, V, mid, Math.min(W, r.right), true); q.restore();
+    });
+    if (S.state === 'rec' || S.state === 'work') rope(S.live);
+    if (S.state === 'rec' && S.pitchNow) { q.fillStyle = css(dye.accent); q.beginPath(); q.arc(xOf(S.t), yOf(S.pitchNow), 8 + S.loudNow * 16, 0, TAU); q.fill(); }
+    if (S.state === 'done') drawCloth(); drawReel(dt);
+  }
+
+  function drawCloth() {
+    const front = V.x0 + (V.x1 - V.x0 + 40) * smooth(S.weave), hum = S.hear === 'hum', now = S.at, on = !!S.play, weaving = S.weave < 1; labels();
+    if (weaving || hum) { q.save(); if (weaving && !hum) { q.beginPath(); q.rect(front, 0, W, H); q.clip(); } rope(S.raw, shift()); q.restore(); }
+    q.save(); if (weaving) { q.beginPath(); q.rect(0, 0, front, H); q.clip(); } const fade = hum ? 0.2 : 1; ties(q, V, { loose: S.loose, alpha: fade });
+    S.notes.forEach((n, i) => {
+      const lit = on && now >= n.t && now < n.t + n.d; ribbon(q, n, V, { loose: S.loose, sel: i === S.sel, big: lit && !hum ? 1.16 : 1, alpha: fade * (on && now < n.t ? 0.5 : 1) });
+      if (lit) pluck(sounding(n), (n.rung ? 5 : 9) * n.v + 2); n.rung = lit;
+    });
+    q.restore(); if (weaving) shuttle(front, mix(V.y0, V.y1, 0.5 + 0.38 * Math.sin(S.weave * 22)), Math.cos(S.weave * 22) * 0.8); else if (on || S.at > 0) shuttle(xOf(now), ...threadAt(now));
+  }
+  function threadAt(t) {                                   // where the thread is, and how steeply it climbs, at time t
+    const ns = S.notes, Y = (o) => yOf(sounding(o)); let i = ns.findIndex((n) => t < n.t + n.d); if (i < 0) i = ns.length - 1; const n = ns[i], p = ns[i - 1]; if (!n) return [(V.y0 + V.y1) / 2, 0]; if (t >= n.t || !p) return [Y(n), 0];
+    const k = smooth((t - p.t - p.d) / Math.max(0.02, n.t - p.t - p.d)); return [mix(Y(p), Y(n), k), Math.atan2(Y(n) - Y(p), Math.max(30, xOf(n.t) - xOf(p.t + p.d))) * Math.sin(k * Math.PI)];
+  }
+  function shuttle(x, y, a) {                              // the weaver's shuttle is the playhead
+    q.save(); q.strokeStyle = css(dye.accent, 0.8); q.lineWidth = 2; q.beginPath(); q.moveTo(x, V.y0); q.lineTo(x, V.y1); q.stroke(); q.translate(x, y); q.rotate(a);
+    q.fillStyle = css(dye.accent); q.beginPath(); q.moveTo(-38, 0); q.quadraticCurveTo(0, -23, 38, 0); q.quadraticCurveTo(0, 23, -38, 0); q.fill(); q.fillStyle = css(dye.ground); q.beginPath(); q.roundRect(-15, -5, 30, 10, 5); q.fill();
+    q.fillStyle = css(dye.text); for (let i = 0; i < 5; i++) q.fillRect(-11 + i * 4.8, -4, 2.8, 8); q.restore();
+  }
+  function labels() {
+    const g = gap(); q.save(); q.font = '600 13px Anybody, system-ui'; q.textBaseline = 'middle';
+    for (let m = Math.ceil(S.lo); m <= S.hi; m++) if (natural(m) && (g > 11 || pc(m) === 0 || pc(m) === 7)) { const y = yOf(m), t = nameOf(m, pc(m) === 0); q.fillStyle = css(dye.ground); q.fillRect(0, y - 8, q.measureText(t).width + 9, 16); q.fillStyle = css(dye.text, 0.85); q.fillText(t, 5, y); } q.restore();
+  }
+
+  /* the big button is a spool: it unwinds as you hum */
+  const rq = $('#reel').getContext('2d');
+  function drawReel(dt) {
+    const left = S.state === 'rec' ? 1 - S.t / LIMIT : S.state === 'done' ? 0.45 + 0.55 * (1 - S.at / (S.dur || 1)) : 1; reelTurn += dt * (S.state === 'rec' ? 3 + S.loudNow * 9 : S.play ? 4 : S.state === 'work' ? 9 : 0.25) * (calm ? 0.1 : 1);
+    rq.setTransform(1, 0, 0, 1, 120, 120); rq.clearRect(-120, -120, 240, 240); rq.fillStyle = css(dye.second); rq.beginPath(); rq.arc(0, 0, 116, 0, TAU); rq.fill(); rq.strokeStyle = css(dye.thread); rq.lineWidth = 5; const n = Math.round(mix(1, 8, clamp(left, 0, 1)));
+    for (let i = 0; i < n; i++) { const a = reelTurn * (1 + i * 0.03) + i; rq.beginPath(); rq.arc(0, 0, 53 + i * 7.4, a + 0.12, a + TAU - 0.12); rq.stroke(); } rq.fillStyle = css(dye.ground); rq.beginPath(); rq.arc(0, 0, 45, 0, TAU); rq.fill();
+  }
+  function follow(dt) {                                    // keep the strings in view centred on the music
+    let a = [], lo = 47, hi = 73; if (S.state === 'rec' || S.state === 'work') { a = S.live.filter((p) => p.m).map((p) => p.m); lo = 48; hi = 64; } else if (S.state === 'done') a = S.notes.map(sounding); if (a.length > (S.state === 'done' ? 0 : 4)) { lo = Math.min(...a); hi = Math.max(...a); }
+    if (S.state !== 'idle') { lo -= 2.4; hi += 2.4; const need = W < 760 ? 13 : 16; if (hi - lo < need) { const m = (hi + lo) / 2; lo = m - need / 2; hi = m + need / 2; } }
+    const k = S.drag ? 0 : ease(dt, 5); S.lo = mix(S.lo, lo, k); S.hi = mix(S.hi, hi, k);
+  }
+
+  /* ---------- colour ---------- */
+  let dyeFrom = {}, dyeTo = DYE.sax; const root = document.documentElement.style;
+  function paintDye() { const k = smooth(dyeing); CHANNELS.forEach((n) => { dye[n] = blend(dyeFrom[n], rgb(dyeTo[n]), k); root.setProperty('--' + n, css(dye[n])); }); if (dyeing === 1) $('meta[name=theme-color]').content = dyeTo.ground; }
+  function setDye(id) { dyeFrom = Object.fromEntries(CHANNELS.map((n) => [n, dye[n] || rgb(DYE[id][n])])); dyeTo = DYE[id]; dyeing = calm ? 1 : 0; paintDye(); }
+
+  /* ---------- sound out ---------- */
+  let ctx = null, master = null, lastPlink = 0, job = 0, jobTimer = 0;
+  function audio() {
+    if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createDynamicsCompressor(); master.threshold.value = -10; master.ratio.value = 6; master.connect(ctx.destination); }
+    if (ctx.state !== 'running') ctx.resume(); return ctx;
+  }
+  function plink(m, v = 0.6, d = 0.42) {                   // one note, right now, on the chosen instrument
+    const c = audio(); if (c.currentTime - lastPlink < 0.03) return; lastPlink = c.currentTime;
+    Band.play(c, master, S.inst, [{ midi: m, t: 0, d, v, dev: new Float32Array(4), env: new Float32Array(4).fill(1) }], c.currentTime + 0.01, 0);
+  }
+  const played = () => S.notes.map((n) => ({ ...n, midi: sounding(n) }));
+  function rework(now) {                                   // play the whole tune again into a buffer; if it is already sounding, swap it in without stopping
+    clearTimeout(jobTimer); const id = ++job;
+    return new Promise((ok) => { jobTimer = setTimeout(async () => { const b = await Band.render(S.inst, played(), S.dur, S.loose); if (id !== job) return ok(false); S.buf = b; if (S.play) start(S.at); ok(true); }, now ? 0 : 110); });
+  }
+  function start(from = 0) {                               // the instrument and the original hum run side by side, one of them silent
+    const c = audio(); halt(); if (!S.buf) return; if (from >= S.dur - 0.05) from = 0;
+    const t = c.currentTime + 0.03, band = c.createBufferSource(), g1 = c.createGain(), g2 = c.createGain(); band.buffer = S.buf; band.connect(g1); g1.connect(master); g2.connect(master); g1.gain.value = S.hear === 'band' ? 1 : 0; g2.gain.value = S.hear === 'hum' ? 1 : 0;
+    band.start(t, from); let hum = null; if (S.hum) { hum = c.createBufferSource(); hum.buffer = S.hum; hum.connect(g2); hum.start(t, from + S.humAt, S.dur - from); } S.play = { t0: t - from, band, hum, g1, g2 }; S.at = from; icon();
+  }
+  function halt() { if (!S.play) return; const { band, hum, g1, g2 } = S.play, t = ctx.currentTime; [g1, g2].forEach((g) => g.gain.setTargetAtTime(0, t, 0.015)); [band, hum].forEach((s) => s && s.stop(t + 0.1)); S.play = null; icon(); }
+  function hear() { if (!S.play) return; const t = ctx.currentTime - S.play.t0; S.at = clamp(t, 0, S.dur); if (t >= S.dur + 0.5) { S.play = null; S.at = 0; icon(); } }
+
+  /* ---------- moving between idle, recording, working and done ---------- */
+  const say = (t) => { $('#status').textContent = t; }, title = (t) => { $('#title').textContent = t; };
+  function go(state) {
+    S.state = state; document.body.dataset.state = state; select(-1);
+    if (state === 'idle') { setWord('HUM'); } if (state === 'rec') title('Listening. It stops when you do.'); if (state === 'work') { title('Finding your notes'); say(''); }
+    loom.setAttribute('aria-label', state === 'done' ? 'Your tune. Left and right choose a note, up and down change its pitch, Delete removes it.' : 'The loom. Drag across the strings to play them.'); icon(); place(); fitWord();
+  }
+  function icon() {
+    const b = $('#spool'); $('#spool-icon').className = { rec: 'stop', work: 'wait', done: S.play ? 'pause' : 'play' }[S.state] || '';
+    b.setAttribute('aria-label', { rec: 'Stop and weave', work: 'Working', done: S.play ? 'Pause' : 'Play' }[S.state] || 'Start humming'); b.disabled = S.state === 'work';
+  }
+
+  /* ---------- the microphone ---------- */
+  async function record() {
+    halt(); say(''); const c = audio(); if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return say('The microphone can’t be used here. Open this page in Chrome, Edge or Safari, or upload a recording.');
+    let stream; try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: true, ...(S.mic ? { deviceId: { exact: S.mic } } : {}) } }); }     // noise cancelling would treat a hum as noise and erase it
+    catch (e) {
+      S.mic = ''; go('idle'); return say(e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? 'No microphone found. Plug one in, or upload a recording.' : e.name === 'NotReadableError' ? 'Another app is using the microphone. Close it and try again.' :
+        window.top !== window ? 'This preview blocks the microphone. Open the page in its own browser tab.' : 'The microphone is blocked. Click the icon beside the web address, allow it, then try again.');
+    }
+    listMics(stream);
+    const src = c.createMediaStreamSource(stream), chunks = [], mute = c.createGain(), take = (d) => { if (S.take) chunks.push(d); }; mute.gain.value = 0; let node;
+    try { const url = URL.createObjectURL(new Blob(['registerProcessor("tap",class extends AudioWorkletProcessor{process(i){if(i[0][0])this.port.postMessage(i[0][0].slice());return true}})'], { type: 'text/javascript' })); await c.audioWorklet.addModule(url); node = new AudioWorkletNode(c, 'tap'); node.port.onmessage = (e) => take(e.data); }
+    catch (e) { node = c.createScriptProcessor(2048, 1, 1); node.onaudioprocess = (ev) => take(ev.inputBuffer.getChannelData(0).slice()); }
+    const ear = c.createAnalyser(); ear.fftSize = 8192; src.connect(node); src.connect(ear); node.connect(mute); mute.connect(c.destination); S.live = []; S.t = 0; S.pitchNow = S.loudNow = 0;
+    S.take = { stream, src, node, ear, chunks, buf: new Float32Array(8192), t0: c.currentTime, voiced: 0, quiet: 0, peak: 0.004, top: 0, last: 0, prev: 0, same: 0, times: 0 }; go('rec'); listen();
+  }
+  async function listMics(stream) {                        // with more than one microphone, let people choose
+    try {
+      const all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'audioinput' && !['default', 'communications', ''].includes(d.deviceId)), now = stream.getAudioTracks()[0].getSettings().deviceId, m = $('#mic'); m.hidden = all.length < 2; m.textContent = '';
+      all.forEach((d, i) => m.add(new Option(d.label || `Microphone ${i + 1}`, d.deviceId, false, d.deviceId === now)));
+    } catch (e) { /* the list is only a convenience */ }
+  }
+  function listen() {                                      // a quick reading for the eyes, 50 times a second; the careful one comes after
+    const k = S.take; if (!k) return; requestAnimationFrame(listen); const t = ctx.currentTime - k.t0, dt = t - k.last; if (dt < 0.018) return; k.last = t; S.t = t; k.ear.getFloatTimeDomainData(k.buf);
+    const x = Ear.shrink(k.buf.subarray(k.buf.length - Math.ceil(0.075 * ctx.sampleRate)), ctx.sampleRate); let e = 0; for (const v of x) { e += v * v; if (v > k.top) k.top = v; } const loud = Math.sqrt(e / x.length); k.peak = Math.max(k.peak * Math.exp(-dt * 0.1), loud);
+    const [hz, doubt] = loud > Math.max(0.0012, k.peak * 0.09) ? Ear.read(x, 0, 560) : [0, 1], ok = hz > 0 && doubt < 0.3, level = clamp(loud / k.peak, 0, 1); let m = ok ? Ear.toMidi(hz) : 0;
+    if (m && k.prev && Math.abs(Math.abs(m - k.prev) - 12) < 1) m -= 12 * Math.sign(m - k.prev); S.loudNow = mix(S.loudNow, level, 0.4); S.live.push({ t, m, l: ok ? level : 0 }); S.pitchNow = m;
+    if (ok) {                                              // the string nearest your voice rings, and its octaves with it
+      k.prev = m; k.voiced += dt; k.quiet = 0; const n = Math.round(m); pluck(n, 5 + S.loudNow * 11); pluck(n + 12, S.loudNow * 4); pluck(n - 12, S.loudNow * 4); if (n !== k.same) { k.same = n; k.times = 0; } if (++k.times === 4) setWord(nameOf(n));
+    } else { k.quiet += dt; if (k.quiet > 0.4) k.prev = 0; }
+    if ((k.voiced > 0.8 && k.quiet > 2.2) || t > LIMIT) finish(); else say(k.voiced > 0.1 ? `${Math.floor(t)} of ${LIMIT} seconds` : t > 2.5 && k.top < 0.0002 ? 'The microphone is silent. Check that it isn’t muted, or choose another one.' : t > 3.5 ? 'I can’t hear you yet. Hum louder, or closer to the mic.' : 'Go on, hum something.');
+  }
+  function unplug() {
+    const k = S.take; S.take = null; if (!k) return null; k.stream.getTracks().forEach((t) => t.stop()); k.src.disconnect(); k.node.disconnect();
+    const out = new Float32Array(k.chunks.reduce((a, c) => a + c.length, 0)); let i = 0; k.chunks.forEach((c) => { out.set(c, i); i += c.length; }); return out;
+  }
+  async function finish() { const x = unplug(); if (!x || x.length < ctx.sampleRate * 0.4) { go('idle'); return say('That was too short to catch. Try again.'); } await weave(x, ctx.sampleRate); }
+
+  async function openFile(f) {
+    if (!f) return; halt(); const c = audio(); S.live = []; S.t = 0; go('work'); let b; try { b = await c.decodeAudioData(await f.arrayBuffer()); } catch (e) { go('idle'); return say(`I couldn’t open ${f.name}. Try a WAV, MP3 or M4A file.`); }
+    const n = Math.min(b.length, b.sampleRate * LIMIT), x = new Float32Array(n); for (let k = 0; k < b.numberOfChannels; k++) { const d = b.getChannelData(k); for (let i = 0; i < n; i++) x[i] += d[i] / b.numberOfChannels; }
+    await weave(x, b.sampleRate, b.duration > LIMIT ? `Used the first ${LIMIT} seconds.` : '');
+  }
+  async function sample() {
+    halt(); audio(); S.live = []; S.t = 0; go('work');
+    await weave(makeHum([[55, 0, 0.5], [57, 0.5, 0.25], [60, 0.8, 0.75], [64, 1.6, 0.5], [62, 2.1, 0.3], [60, 2.4, 0.5], [57, 3, 0.8], [57, 4, 0.36], [60, 4.4, 0.36], [62, 4.8, 0.7], [60, 5.5, 0.3], [57, 5.8, 0.4], [55, 6.25, 1.3]], 44100, { cents: 24, vibrato: 0.26, slide: 0.08 }), 44100, 'This is a sample hum.');
+  }
+
+  /* ---------- from sound to cloth ---------- */
+  async function weave(x, rate, note = '') {
+    go('work'); const p = await Ear.pitch(x, rate, () => new Promise((r) => setTimeout(r))), got = Ear.notes(p);
+    if (!got.notes.length) { go('idle'); return say('I couldn’t find a tune in that. Hum on “mmm” or “da”, one note at a time.'); }
+    const t0 = Math.max(0, got.notes[0].t - 0.12), end = got.notes[got.notes.length - 1], c = audio(); let top = 0.001, peak = 0.01; for (const l of p.loud) top = Math.max(top, l); for (const v of x) peak = Math.max(peak, Math.abs(v));
+    S.notes = got.notes.map((n) => ({ ...n, t: n.t - t0 })); S.dur = end.t + end.d - t0 + 0.3; S.humAt = t0; S.raw = []; for (let f = 0; f < p.frames; f++) { const t = f / Ear.FPS + 0.025 - t0; if (t >= 0 && t <= S.dur) S.raw.push({ t, m: p.midi[f] ? p.midi[f] - got.tuning : 0, l: p.loud[f] / top }); }
+    S.hum = c.createBuffer(1, x.length, rate); S.hum.copyToChannel(x.map((v) => v * 0.8 / peak), 0);
+    S.found = Ear.key(S.notes); S.key = null; S.oct = 0; S.undo = []; S.at = 0; S.hear = 'band'; S.buf = null; register(); keyMenu(); sync(); S.weave = calm ? 1 : 0; go('done');
+    const cents = Math.round(got.tuning * 100); say(note || (Math.abs(cents) > 12 ? `You hummed ${Math.abs(cents)} cents ${cents > 0 ? 'sharp' : 'flat'}. Retuned.` : `${S.notes.length} notes found.`));
+    await Promise.all([rework(true), new Promise((r) => setTimeout(r, calm ? 0 : 1250))]); if (S.state === 'done' && !S.play) start(0);
+  }
+  function register() { const a = S.notes.map((n) => n.midi).sort((a, b) => a - b); S.auto = a.length ? Math.round((S.inst.centre - a[a.length >> 1]) / 12) : 0; }   // each instrument plays in the octave where it sounds its best
+
+  /* ---------- controls ---------- */
+  const band = $('#band');
+  Band.LIST.forEach((inst, i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'cloth'; b.setAttribute('role', 'radio'); b.title = inst.name; b.innerHTML = `<span>${inst.name}</span>`; b.style.backgroundImage = `url(${tile(inst.id).toDataURL()})`; b.addEventListener('click', () => choose(i)); band.append(b); });
+  band.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = (Band.LIST.indexOf(S.inst) + d + 6) % 6; choose(n); band.children[n].focus(); });
+  function choose(i, quiet) {
+    S.inst = Band.LIST[i]; [...band.children].forEach((b, k) => { b.setAttribute('aria-checked', String(k === i)); b.tabIndex = k === i ? 0 : -1; }); setDye(S.inst.id); $('#tag').textContent = `Hum a tune. Hear it on ${S.inst.says}.`; $('#inst').textContent = S.inst.name; $('#pad-inst').style.backgroundImage = band.children[i].style.backgroundImage; register(); sync(); if (quiet) return;
+    if (S.state === 'done') rework(true); else if (S.state === 'idle') { const c = S.inst.centre; [0, 4, 7].forEach((d, k) => setTimeout(() => { if (S.state !== 'idle') return; plink(c + d, 0.7, 0.5); pluck(clamp(c + d, 48, 72), 12, Math.random()); }, k * 110)); }
+  }
+  function keyMenu() {
+    const f = S.found, o = (r, m) => `<option value="${r},${m}">${NAMES[r]} ${m}</option>`, all = (m) => NAMES.map((_, r) => o(r, m)).join('');
+    $('#key').innerHTML = `<option value="">As hummed</option><optgroup label="Sounds like">${o(f.root, f.mode)}</optgroup><optgroup label="Major">${all('major')}</optgroup><optgroup label="Minor">${all('minor')}</optgroup>`; $('#key').value = '';
+  }
+  function sync() { $('[data-hear=band]').textContent = S.inst.name; $$('[data-hear]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.hear === S.hear))); $('#oct').innerHTML = `<span class="w">Octave </span>${S.oct > 0 ? '+' : ''}${S.oct}`; $('#undo').disabled = !S.undo.length; }
+  $('#spool').addEventListener('click', () => { if (S.state === 'idle') record(); else if (S.state === 'rec') finish(); else if (S.state === 'done') S.play ? halt() : start(S.at); });
+  $('#cancel').addEventListener('click', () => { unplug(); say(''); go('idle'); }); $('#again').addEventListener('click', () => { halt(); ++job; say(''); S.notes = []; S.at = S.auto = S.oct = 0; S.hear = 'band'; go('idle'); });
+  $('#sample').addEventListener('click', sample); $('#create').addEventListener('click', finish);
+  for (const id of ['#file-btn', '#pad-up']) $(id).addEventListener('click', () => $('#file').click()); for (const id of ['#rec', '#pad-rec']) $(id).addEventListener('click', record); for (const id of ['#inst', '#pad-inst']) $(id).addEventListener('click', () => choose((Band.LIST.indexOf(S.inst) + 1) % Band.LIST.length));
+  pads.forEach((p, i) => { p.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { wide = i; fitWord(); } }); p.addEventListener('pointerleave', () => { if (wide === i) { wide = -1; fitWord(); } }); });
+  $('#mic').addEventListener('change', (e) => { S.mic = e.target.value; unplug(); record(); }); $('#file').addEventListener('change', (e) => { openFile(e.target.files[0]); e.target.value = ''; });
+  $$('[data-hear]').forEach((b) => b.addEventListener('click', () => { S.hear = b.dataset.hear; select(-1); sync(); if (S.play) { const t = ctx.currentTime; S.play.g1.gain.setTargetAtTime(S.hear === 'band' ? 1 : 0, t, 0.03); S.play.g2.gain.setTargetAtTime(S.hear === 'hum' ? 1 : 0, t, 0.03); } else start(S.at); }));
+  $('#tension').addEventListener('input', (e) => { S.loose = 1 - e.target.value / 100; if (S.state === 'done') rework(); });
+  $('#key').addEventListener('change', (e) => { const [r, m] = e.target.value.split(','); S.key = m ? { root: +r, mode: m } : null; S.notes.forEach((n) => pluck(sounding(n), 8)); select(-1); rework(true); });
+  $$('[data-oct]').forEach((b) => b.addEventListener('click', () => { const was = S.oct; S.oct = clamp(S.oct + +b.dataset.oct, -2, 2); const a = S.notes.map(sounding); if (Math.min(...a) < 24 || Math.max(...a) > 103) S.oct = was; select(-1); sync(); if (S.oct !== was) rework(true); }));
+
+  const menu = $('#menu'), openMenu = (o) => { menu.hidden = !o; $('#save').setAttribute('aria-expanded', String(o)); }; $('#save').addEventListener('click', () => openMenu(menu.hidden)); document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.save')) openMenu(false); });
+  $$('[data-save]').forEach((b) => b.addEventListener('click', async () => {
+    openMenu(false); const kind = b.dataset.save, file = `tuneweaver-${S.inst.id}.${kind}`, blob = kind === 'mid' ? Band.midi(played(), S.inst) : kind === 'png' ? await picture() : Band.wav(await Band.render(S.inst, played(), S.dur, S.loose));
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); say(`Saved ${file}`);
+  }));
+  function picture() {                                     // the cloth on its own, big enough to print
+    const w = 2000, h = 1250, c = document.createElement('canvas'), x = c.getContext('2d'), a = S.notes.map(sounding); c.width = w; c.height = h; const v = { x0: 110, x1: w - 110, y0: 110, y1: h - 190, lo: Math.min(...a) - 2, hi: Math.max(...a) + 2, dur: S.dur };
+    x.fillStyle = css(dye.ground); x.fillRect(0, 0, w, h); for (let m = v.lo; m <= v.hi; m++) wire(x, m, v, 0, w); ties(x, v, { loose: S.loose }); S.notes.forEach((n) => ribbon(x, n, v, { loose: S.loose, big: 1.9 }));
+    x.fillStyle = css(dye.text); x.font = '800 46px Anybody, system-ui'; x.fillText('TuneWeaver', 110, h - 80); x.textAlign = 'right'; x.font = '500 34px Anybody, system-ui'; x.fillText(`A hum, woven for ${S.inst.name.toLowerCase()}`, w - 110, h - 80); return new Promise((ok) => c.toBlob(ok, 'image/png'));
+  }
+
+  /* ---------- hands on the loom: strum, move notes, stretch them, add and snip ---------- */
+  const copy = () => S.notes.map((n) => ({ ...n })), remember = (was = copy()) => { S.undo.push(was); if (S.undo.length > 60) S.undo.shift(); sync(); }, midiAt = (y) => Math.round(S.lo + (V.y1 - y) / gap());
+  function undo() { if (!S.undo.length || S.state !== 'done') return; S.notes = S.undo.pop(); select(-1); sync(); rework(true); } $('#undo').addEventListener('click', undo);
+  function hit(x, y, slack = 0) {
+    if (S.state !== 'done' || S.hear === 'hum') return null; const g = Math.max(gap() * 0.6, 12) + slack; let best = null;
+    S.notes.forEach((n, i) => { const a = xOf(n.t), b = Math.max(a + 6, xOf(n.t + n.d)); if (x < a - 8 || x > b + 8) return; const dy = Math.abs(y - yOf(sounding(n) + bendAt(n, (x - a) / (b - a)) * S.loose)); if (dy < g && (!best || dy < best.dy)) best = { i, dy, edge: b - a > 30 && x > b - 12 ? 'end' : b - a > 44 && x < a + 8 ? 'start' : '' }; }); return best;
+  }
+  function select(i) { S.sel = i; $('#chip').hidden = !S.notes[i]; moveChip(); }
+  function moveChip() { const n = S.notes[S.sel], c = $('#chip'); if (!n) return; $('#chip-name').textContent = nameOf(sounding(n)); const w = c.offsetWidth, y = yOf(sounding(n)), x = clamp((xOf(n.t) + xOf(n.t + n.d)) / 2 - w / 2, 8, W - w - 8); c.style.transform = `translate(${x}px,${y - 76 > V.y0 - 20 ? y - 76 : y + 34}px)`; }
+  const order = () => { const n = S.notes[S.sel]; S.notes.sort((a, b) => a.t - b.t); S.sel = S.notes.indexOf(n); S.dur = Math.max(S.dur, ...S.notes.map((o) => o.t + o.d + 0.3)); };
+  let ptr = null, brush = null;
+  loom.addEventListener('pointerdown', (e) => {
+    if (e.button || ptr) return; audio(); try { loom.setPointerCapture(e.pointerId); } catch (x) { /* fine without */ } const x = e.clientX, y = e.clientY, h = hit(x, y, e.pointerType === 'touch' ? 8 : 0); ptr = { id: e.pointerId, x, y, moved: false, h }; brush = y;
+    if (h) { const n = S.notes[h.i]; select(h.i); S.drag = true; ptr.was = copy(); ptr.n = { ...n }; if (!S.play) plink(sounding(n), n.v); pluck(sounding(n), 12); }
+    else { select(-1); if (S.state !== 'rec' && y > V.y0 - 10 && y < V.y1 + 10) { const m = midiAt(y); pluck(m, 15, across(x)); } }
+  });
+  loom.addEventListener('pointermove', (e) => {
+    const x = e.clientX, y = e.clientY, mine = ptr && e.pointerId === ptr.id; if (ptr && !mine) return;
+    if (S.state === 'idle' && e.pointerType === 'mouse') { const i = y > V.y0 && y < V.y1 ? letters.findIndex((l) => { const r = l.getBoundingClientRect(); return x >= r.left && x <= r.right; }) : -1; if (i !== wide && roomy) { wide = i; fitWord(); } }       // the letter under the cursor stretches
+    if (mine && ptr.h) {
+      const dx = x - ptr.x, dy = y - ptr.y, n = S.notes[S.sel], o = ptr.n; if (!n || (!ptr.moved && Math.hypot(dx, dy) < 5)) return; if (!ptr.moved) { ptr.moved = true; remember(ptr.was); } const dt = dx / (V.x1 - V.x0) * span();
+      if (ptr.h.edge === 'end') n.d = clamp(o.d + dt, 0.08, 8); else if (ptr.h.edge === 'start') { n.t = clamp(o.t + dt, 0, o.t + o.d - 0.08); n.d = o.d + o.t - n.t; }
+      else { const before = sounding(n); n.midi = clamp(o.midi - Math.round(dy / gap()), 24 - shift(), 103 - shift()); n.t = Math.abs(dx) > 10 ? Math.max(0, o.t + dt) : o.t; if (sounding(n) !== before) { if (!S.play) plink(sounding(n), n.v, 0.3); pluck(sounding(n), 13); } } order(); moveChip(); return;
+    }
+    const from = brush ?? y; if (Math.abs(y - from) < 260) for (let m = Math.ceil(S.lo); m <= S.hi; m++) if ((yOf(m) - from) * (yOf(m) - y) < 0) { pluck(m, mine ? 15 : 7, across(x)); } brush = y;        // brush the strings to set them swinging, silently
+    const h = e.pointerType === 'mouse' && !ptr ? hit(x, y) : null; loom.classList.toggle('grab', !!h && !h.edge); loom.classList.toggle('size', !!h && !!h.edge);
+  });
+  const lift = (e) => {
+    if (!ptr || e.pointerId !== ptr.id) return; const p = ptr; ptr = null; S.drag = false; brush = null;
+    if (p.moved) { rework(true); setTimeout(moveChip, 400); setTimeout(moveChip, 900); } else if (!p.h && S.state === 'done' && Math.hypot(e.clientX - p.x, e.clientY - p.y) < 5 && p.y > V.y0 && p.y < V.y1) { S.at = clamp(tOf(p.x), 0, S.dur - 0.06); if (S.play) start(S.at); }          // touch the open loom to move the shuttle
+  };
+  loom.addEventListener('pointerup', lift); loom.addEventListener('pointercancel', lift); loom.addEventListener('pointerleave', () => { brush = null; if (wide >= 0) { wide = -1; fitWord(); } });
+  loom.addEventListener('dblclick', (e) => { if (S.state !== 'done' || S.hear === 'hum' || hit(e.clientX, e.clientY)) return; remember(); S.notes.push({ midi: midiAt(e.clientY) - shift(), t: Math.max(0, tOf(e.clientX) - 0.15), d: 0.35, v: 0.75, dev: new Float32Array(8), env: new Float32Array(8).fill(1) }); S.sel = S.notes.length - 1; order(); select(S.sel); rework(true); });
+  function snip() { if (S.sel < 0) return; if (S.notes.length < 2) return say('A tune needs at least one note.'); remember(); S.notes.splice(S.sel, 1); select(-1); rework(true); loom.focus({ preventScroll: true }); } $('#snip').addEventListener('click', snip);
+  loom.addEventListener('keydown', (e) => {
+    if (S.state !== 'done') return; const n = S.notes[S.sel], side = { ArrowRight: 1, ArrowLeft: -1 }[e.key], rise = { ArrowUp: 1, ArrowDown: -1 }[e.key]; if (!side && !rise && !['Delete', 'Backspace'].includes(e.key)) return; e.preventDefault(); if (!side && !n) return;
+    if (e.key === 'Delete' || e.key === 'Backspace') return snip(); if (side) select(clamp(S.sel + side, 0, S.notes.length - 1)); else { remember(); n.midi = clamp(n.midi + rise, 24 - shift(), 103 - shift()); moveChip(); rework(); } const o = S.notes[S.sel]; if (!S.play) plink(sounding(o), o.v); pluck(sounding(o), 12); say(nameOf(sounding(o)));
+  });
+  addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); } else if (e.key === 'Escape') { openMenu(false); select(-1); if (S.state === 'rec') $('#cancel').click(); } else if (e.code === 'Space' && !e.target.closest('button, select, input')) { e.preventDefault(); if (!e.repeat) $('#spool').click(); }
+  });
+
+  const files = (e) => e.dataTransfer && [...e.dataTransfer.types].includes('Files') && S.state !== 'rec' && S.state !== 'work', drop = $('#drop');
+  addEventListener('dragover', (e) => { e.preventDefault(); if (files(e)) drop.hidden = false; }); drop.addEventListener('dragleave', () => { drop.hidden = true; }); addEventListener('drop', (e) => { e.preventDefault(); drop.hidden = true; if (files(e)) openFile(e.dataTransfer.files[0]); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (S.state === 'rec') finish(); halt(); } });
+
+  choose(0, true); dyeing = 1; paintDye(); size(); go('idle'); addEventListener('resize', size); new ResizeObserver(() => { place(); fitWord(); moveChip(); }).observe($('#dock'));
+  if (document.fonts) document.fonts.load('900 100px Anybody').then(() => { for (const k in widths) delete widths[k]; size(); }).catch(() => {});
+  requestAnimationFrame(frame); window.TuneWeaver = S;
+})();
+
+  </script>
+</body>
+</html>
