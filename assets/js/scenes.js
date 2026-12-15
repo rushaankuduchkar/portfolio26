@@ -312,7 +312,7 @@
     return {
       press(m) { if (G) { prev = -1; set(m); Sound.wake(); } },
       draw(c, w, h, t, dt, m, f) {
-        const gw = Math.min(w * 0.9, f.r * 3.3), gh = f.r * 1.6, x = clamp(f.x - gw / 2, 16, Math.max(16, w - gw - 16)), y = f.y - gh * 0.62;
+        const gw = Math.min(w - 68, f.r * 3.3), gh = f.r * 1.6, x = clamp(f.x - gw / 2, 34, Math.max(34, w - gw - 34)), y = f.y - gh * 0.5;   // the board is 18 wider on every side, and always keeps 16 clear of the edge
         G = { x, y, h: gh, cw: gw / N, rh: gh / ROWS };
         if (m.down) set(m); else prev = -1;
         pos = (pos + dt * 6.2) % N; const now = Math.floor(pos);
@@ -483,7 +483,7 @@
     resize() {
       const [w, h] = this.size ? this.size() : [this.canvas.clientWidth || 1, this.canvas.clientHeight || 1], d = Math.min(window.devicePixelRatio || 1, 1.75);
       this.w = w; this.h = h; this.m.w = w;
-      this.canvas.width = Math.round(w * d); this.canvas.height = Math.round(h * d); this.d = d;
+      const W = Math.round(w * d), H = Math.round(h * d); if (this.canvas.width !== W || this.canvas.height !== H) { this.canvas.width = W; this.canvas.height = H; } this.d = d;
       const wide = (w > 820 || w > h * 1.3) && !this.centred;
       this.f = this.centred ? { x: w / 2, y: h / 2, r: Math.min(w, h) * 0.3 }
         : wide ? { x: w * (w > 820 ? 0.69 : 0.66), y: h * (h < 480 ? 0.37 : 0.44), r: Math.min(w * 0.17, h * (h < 480 ? 0.22 : 0.29)) } : { x: w / 2, y: h * 0.33, r: Math.min(w * 0.27, h * 0.17) };

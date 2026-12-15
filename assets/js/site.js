@@ -153,6 +153,12 @@ const TUNE = {
 
   /* ================= cassette ================= */
   const groove = track($('#groovebox')), tapes = $$('.tape i'), reels = $$('.reel'), deck = $('#deck'); let spin = 0;
+  const sketch = $('iframe', deck); let asleep = false;
+  const groom = () => { try { const d = sketch.contentDocument; if (!d || !d.head || d.getElementById('rk')) return; const s = d.createElement('style'); s.id = 'rk'; s.textContent = 'html{-webkit-tap-highlight-color:transparent}canvas{touch-action:pan-y!important}'; d.head.append(s); } catch (e) { /* opened from disk: the browser keeps the two apart */ } };
+  sketch.addEventListener('load', groom); groom();         // a thumb on the cassette can still scroll the page
+  function rest(away) {                                     // off screen, the sketch stops drawing unless it is playing its song
+    if (away === asleep) return; try { const f = sketch.contentWindow; if (!f.noLoop || (away && f.eval('isAutoplaying'))) return; away ? f.noLoop() : f.loop(); asleep = away; } catch (e) { asleep = away; }
+  }
   function runGroove(dt) {
     const r = groove.getBoundingClientRect(), p = clamp((vh - r.top) / (vh * 0.95));
     spin += dt * (18 + scroll.v * 0.32); reels.forEach((e) => { e.style.transform = `rotate(${spin.toFixed(1)}deg)`; });
@@ -275,7 +281,7 @@ const TUNE = {
     if (e.type === 'keydown' && moves && (!(stageSeen || panelSeen) || e.target.closest('a, button'))) return; if (st.scene.key(k, e.type === 'keydown') && moves) e.preventDefault();
   };
   dlg.addEventListener('keydown', deckKey); dlg.addEventListener('keyup', deckKey);
-  const insetOf =(r) => r ? `inset(${Math.max(0, r.top)}px ${Math.max(0, vw - r.right)}px ${Math.max(0, vh - r.bottom)}px ${Math.max(0, r.left)}px round 14px)` : `inset(46% 46% 46% 46% round 50%)`;
+  const insetOf =(r) => r ? `inset(${Math.max(0, r.top)}px ${Math.max(0, vw - r.right)}px ${Math.max(0, innerHeight - r.bottom)}px ${Math.max(0, r.left)}px round 14px)` : `inset(46% 46% 46% 46% round 50%)`;
   function openCase(id, from) {
     const w = byId(id); if (!w) return; if (openId === id) return; const swap = !!openId; openId = id; focusColor(w.color); Sound.ui('open');
     build(w); if (!dlg.open) dlg.showModal(); root.classList.add('locked'); document.title = `${w.title} | Rushaan Kuduchkar`;
@@ -346,6 +352,7 @@ const TUNE = {
   function loop(now) {
     requestAnimationFrame(loop);
     const ms = now - last, dt = Math.min(0.05, ms / 1000); last = now; if (!dt) return;
+    rest(!seen.get(groove) || dlg.open || photos.open);
     if (dlg.open) { if (stage && stageSeen) stage.frame(dt); if (panel && panelSeen) panel.frame(dt); if (caseLayer) { const y = box.scrollTop; drift.step(dt, y - caseY, hover ? P.x : -999, P.y); caseY = y; if (y > vh * 0.2) drift.draw(caseLayer); } if (!root.classList.contains('locked') || dlg.getAnimations().length === 0) return; }
     if (photos.open) return;
     const sy = scrollY, v = (sy - scroll.y) / dt; scroll.v += (v - scroll.v) * ease(dt, 8); scroll.y = sy;
@@ -360,12 +367,15 @@ const TUNE = {
   let lastY = scrollY;
   addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) > 6) { nav.classList.toggle('away', y > lastY && y > vh * 0.8 && !nav.classList.contains('open')); lastY = y; } tag.classList.remove('on'); }, { passive: true });
 
-  function size() {
+  function size(bar) {
+    if (bar === true && !hover && innerWidth === vw && Math.abs(innerHeight - vh) < vh * 0.3) {       // a phone's address bar sliding away is not a new screen: leave the page alone
+      if (dlg.open) { if (stage) stage.resize(); if (panel) panel.resize(); } return;
+    }
     vw = innerWidth; vh = innerHeight; mw = mq.scrollWidth / 2; blossom.resize(); ink.resize(); drift.resize(); if (calm) layers.forEach((o) => drift.draw(o)); sizeHero(); sizePile();
     if (stage) stage.resize(); if (panel) panel.resize();
     if (calm) { ink.frame(1, true); if (stage) for (let i = 0; i < 60; i++) stage.frame(0.03); }
   }
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(size, 120); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => size(true), 120); });
   size(); openGroup(0);
   if (document.fonts) document.fonts.ready.then(() => { size(); });
   if (!calm) requestAnimationFrame(loop);

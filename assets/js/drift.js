@@ -25,7 +25,7 @@
       const o = { box, c, q: c.getContext('2d'), k: strong || 1, ink: getComputedStyle(host).color }; this.hosts.push(o); this.fit(o); return o;
     }
     drop(o) { this.hosts = this.hosts.filter((h) => h !== o); o.box.remove(); }
-    fit(o) { const d = this.d = Math.min(devicePixelRatio || 1, 2); o.c.width = Math.round(this.w * d); o.c.height = Math.round(this.h * d); }
+    fit(o) { const d = this.d = Math.min(devicePixelRatio || 1, this.w < 900 ? 1.5 : 2); o.w = o.c.clientWidth || this.w; o.h = o.c.clientHeight || this.h; o.c.width = Math.round(o.w * d); o.c.height = Math.round(o.h * d); }   // on phones the layer is as tall as the screen without its address bar
     resize() { this.w = innerWidth; this.h = innerHeight; this.hosts.forEach((o) => this.fit(o)); }
     place(d, i) { const s = Math.max(this.w, this.h) * d.s, m = i ? -1 : 1; return [d.x * this.w + this.look[0] * 26 * m, d.y * this.h + this.look[1] * 18 * m - this.pull * (i ? 0.7 : 1), s]; }
     step(dt, scrolled, mx, my) {
@@ -38,7 +38,7 @@
       });
     }
     draw(o) {
-      const c = o.q, b = o.c.getBoundingClientRect(); c.setTransform(this.d, 0, 0, this.d, 0, 0); c.clearRect(0, 0, this.w, this.h); c.translate(-b.left, -b.top); c.lineCap = 'butt';
+      const c = o.q, b = o.c.getBoundingClientRect(); c.setTransform(this.d, 0, 0, this.d, 0, 0); c.clearRect(0, 0, o.w, o.h); c.translate(-b.left, -b.top); c.lineCap = 'butt';
       this.dials.forEach((d, i) => {
         const [x, y, s] = this.place(d, i);
         d.rings.forEach((r) => {
