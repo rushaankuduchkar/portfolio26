@@ -298,7 +298,7 @@
     };
   };
 
-  /* 08  TuneWeaver's loom: draw a tune across the strings and it is woven, then played. */
+  /* 08  TuneWeaver V4's loom: draw a tune across the strings and it is woven, then played. */
   S['tune-weaver'] = () => {
     const N = 16, ROWS = 10, tune = [4, 5, 6, 6, 3, 2, 3, 5, 7, 8, 8, 5, 4, 3, 3, 4], lit = new Array(N).fill(0);
     const RED = '#c9332b', CREAM = '#ffe9cf', BLACK = '#120e0c', GOLD = '#ffb72e', swing = new Array(ROWS + 2).fill(0), phase = swing.map((_, i) => i);

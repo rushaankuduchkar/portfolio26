@@ -153,16 +153,16 @@ window.WORLDS = [
     ]
   },
   {
-    id: 'tune-weaver', title: 'TuneWeaver 2.0', kind: 'Creative tool', cat: 'UI Design',
-    thumb: 'assets/thumbs/tune-weaver-hum.jpg', alt: 'TuneWeaver: the word HUM in giant black letters behind cream strings on red',
+    id: 'tune-weaver', title: 'TuneWeaver V4', kind: 'Creative tool', cat: 'UI Design',
+    thumb: 'assets/thumbs/tune-weaver-hum.jpg', alt: 'TuneWeaver V4: the word HUM in giant black letters behind cream strings on red',
     color: '#e0453a', accent: '#ffcf7a', launch: '#ffb72e', paper: '#c9332b', ink: '#fff3e4', light: true,
     line: 'I made a tool that turns a hum into a tune played by an instrument.',
     intro: ['Hum a tune.', 'Hear it played.'], hint: 'Drag across the strings to draw a tune',
     tags: ['Music Sketchpad', 'Web Audio API', 'MIDI + WAV Export'],
     body: [
-      'I made TuneWeaver to catch fleeting melodies. Hum one, and hear an instrument play it.',
+      'I made TuneWeaver V4 to catch fleeting melodies. Hum one, and hear an instrument play it.',
       'It reads your pitch 100 times a second, finds each note you meant, and puts it in tune. Then it weaves the notes into cloth on a set of strings, where you can move, stretch or snip them.',
-      'Six instruments can play your tune: saxophone, cello, flute, guitar, electric piano and synth. Each one has its own colours and its own weave.'
+      'Eight instruments can play your tune: saxophone, cello, flute, acoustic guitar, clean electric guitar, distorted metal guitar, electric piano and synth. Each one has its own colours and its own weave.'
     ],
     steps: [
       ['Hum', 'Record up to 20 seconds, upload a voice memo, or try the sample hum.'],
@@ -171,13 +171,15 @@ window.WORLDS = [
     ],
     note: 'Runs entirely in your browser. Your recording never leaves your device.',
     images: [
-      { src: 'assets/tune-weaver/tuneweaver-hum.jpg', alt: 'TuneWeaver start screen: the word HUM in giant letters behind strings, with upload on the H, the instrument on the U and record on the M', caption: 'The start screen. Upload, instrument and record sit side by side on the three letters of HUM.', wide: true },
+      { src: 'assets/tune-weaver/tuneweaver-hum.jpg', alt: 'TuneWeaver V4 start screen: the word HUM in giant letters behind strings, with upload on the H, the instrument on the U and record on the M', caption: 'The start screen. Upload, instrument and record sit side by side on the three letters of HUM.', wide: true },
       { src: 'assets/tune-weaver/tuneweaver-woven.jpg', alt: 'A hummed tune shown as black and cream cloth on red strings, with playback, instrument, tuning and save controls', caption: 'A finished tune, woven from a hum. Every note can be moved, stretched or snipped.' },
       { src: 'assets/tune-weaver/tuneweaver-flute.jpg', alt: 'The same tune woven for the flute, in dark green on pale green', caption: 'The same tune on the flute. Changing the instrument changes the colours and the weave.' },
       { src: 'assets/tune-weaver/tuneweaver-synth.jpg', alt: 'The same tune woven for the synth, in lime and violet on near black', caption: 'And on the synth.' },
-      { src: 'assets/tune-weaver/tuneweaver-guitar.jpg', alt: 'TuneWeaver start screen in the colours of the guitar, brown letters on amber', caption: 'The start screen, dressed for the guitar.' }
+      { src: 'assets/tune-weaver/tuneweaver-guitar.jpg', alt: 'TuneWeaver V4 start screen in the colours of the guitar, brown letters on amber', caption: 'The start screen, dressed for the guitar.' },
+      { src: 'assets/tune-weaver/tuneweaver-clean.jpg', alt: 'TuneWeaver V4 start screen in the colours of the clean electric guitar, navy letters on sky blue', caption: 'The clean electric guitar.' },
+      { src: 'assets/tune-weaver/tuneweaver-metal.jpg', alt: 'A hummed tune woven for the distorted metal guitar, in red and steel on black', caption: 'The distorted metal guitar.' }
     ],
-    link: ['assets/tune-weaver/tool/index.html', 'Launch TuneWeaver']
+    link: ['assets/tune-weaver/tool/index.html', 'Launch TuneWeaver V4']
   },
   {
     id: 'groovebox', title: 'Cassette Groovebox', kind: 'Playful instrument', cat: 'New Media',
