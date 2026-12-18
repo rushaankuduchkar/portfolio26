@@ -154,16 +154,30 @@ window.WORLDS = [
     body: [
       'I turned material and craft into three tile-inspired gift concepts, each a gesture of appreciation designed to build stronger connections with distributors and architects.'
     ],
+    scaleTitle: 'Drawn to one scale.',                   // true-scale elevations with dimensions (site.js: scaleHtml)
+    gifts: [                                             // site.js: giftHtml. spin = 36 rendered frames, shots = indexes into images
+      {
+        spin: 'frame', title: 'Photo frame', text: 'A hand-drawn portrait of the client, held in a border of cut tiles on a wooden back. The tiles step up and down in height, so the frame catches light like a small facade.',
+        dims: [['17 cm', 'tall'], ['12 cm', 'wide'], ['1 cm', 'deep'], ['30', 'cut tiles']], finish: 'Wooden frame with cut tiles and portrait', end: 'A personal keepsake that keeps the bond in sight.', shots: [1, 2]
+      },
+      {
+        spin: 'asterisk', title: 'Asterisk paperweight', text: 'Three tile bars cross at one point and make a star that stands on any three of its tips. It symbolises excellence and partnership.',
+        dims: [['10 cm', 'tip to tip'], ['2 cm', 'square bars'], ['3', 'crossing bars']], finish: 'Matte glaze with embossed branding', end: 'Each star is handcrafted, so every piece is subtly unique.', shots: [3, 4]
+      },
+      {
+        spin: 'tray', title: 'Tile playset', text: 'A tangram cut from tile, kept in a wooden box. It sits on the desk as an object and comes apart as a creative tool.',
+        dims: [['17 cm', 'square'], ['1 cm', 'deep'], ['7', 'cut tiles']], finish: 'Wooden box with cut tiles and embossed branding', end: 'Simple forms can spark visionary architecture: a tribute to imaginative minds.', shots: [5, 6, 7]
+      }
+    ],
     images: [
-      { src: 'assets/ricardo/frame1.png', alt: 'Photo frame made with cut tiles and wood, with space for a portrait', caption: 'Photo Frame. A personalized keepsake pairing cut tile and wood with a hand-drawn portrait. At 17 × 17 × 1 cm, it celebrates appreciation and keeps a valued relationship in sight.', wide: true },
-      { src: 'assets/ricardo/frame2.png', alt: 'Alternate front view of the tile photo frame', caption: 'Photo Frame, front.' },
-      { src: 'assets/ricardo/frame3.png', alt: 'Side view showing the wood backing of the tile photo frame', caption: 'Photo Frame, wood backing.' },
-      { src: 'assets/ricardo/paperweight1.png', alt: 'Asterisk-shaped tile paperweight concept', caption: 'Asterisk Paperweight. A matte-glazed, 10 × 2 × 10 cm paperweight with embossed branding. Its handcrafted form symbolizes excellence and partnership.', wide: true },
-      { src: 'assets/ricardo/paperweight2.png', alt: 'Alternate view of the asterisk-shaped tile paperweight', caption: 'Asterisk Paperweight, alternate view.' },
-      { src: 'assets/ricardo/paperweight3.jpg', alt: 'Side profile of the Ricardo branded paperweight', caption: 'Asterisk Paperweight, profile.' },
-      { src: 'assets/ricardo/tangram1.png', alt: 'Tile playset arranged inside a wooden box', caption: 'Tile Playset. A 17 × 17 × 1 cm wooden box of cut tiles, designed as a creative desk accessory. The geometric set invites imaginative architectural play.', wide: true },
-      { src: 'assets/ricardo/tangram2.jpg', alt: 'Alternate arrangement of the tile playset pieces', caption: 'Tile Playset, rearranged.' },
-      { src: 'assets/ricardo/tangram3.png', alt: 'Ricardo branded wooden box for the tile playset', caption: 'Tile Playset, branded box.' }
+      { src: 'assets/ricardo/mockups/family.webp', alt: 'The three gifts on a sunlit oak desk: the tile photo frame against the wall, the asterisk paperweight and the open tile playset on an architect\'s drawing', caption: 'The three gifts together, on the kind of desk they were designed for.', wide: true, size: [2400, 1350] },
+      { src: 'assets/ricardo/mockups/frame.webp', alt: 'Tile photo frame with a pencil portrait, leaning against a wall in window light', caption: 'The frame on a desk, with a sample portrait.', size: [1600, 2000] },
+      { src: 'assets/ricardo/mockups/framedetail.webp', alt: 'Close view of the lower tiles of the frame, the centre one carrying the Ricardo name', caption: 'The Ricardo name sits on one tile in the bottom row.', size: [1600, 1280] },
+      { src: 'assets/ricardo/mockups/asterisk.webp', alt: 'Asterisk paperweight in cream and dark tile, holding down architectural drawings', caption: 'Holding down a set of drawings.', size: [1600, 2000] },
+      { src: 'assets/ricardo/mockups/asterdetail.webp', alt: 'Asterisk paperweight on orange, with the Ricardo name raised on one bar', caption: 'The name is raised from the glaze on one bar.', size: [1600, 1280] },
+      { src: 'assets/ricardo/mockups/tray.webp', alt: 'Tile playset from above with three of its seven tiles taken out of the wooden box', caption: 'Three tiles out, four still in the box.', size: [1600, 2000] },
+      { src: 'assets/ricardo/mockups/traydetail.webp', alt: 'Corner of the wooden box with raised Ricardo lettering on its edge', caption: 'Raised lettering on the edge of the box.', size: [1600, 1280] },
+      { src: 'assets/ricardo/mockups/figure.webp', alt: 'The empty wooden box beside its seven tiles, rearranged as two stacked gables', caption: 'The same seven tiles, rearranged as two gables.', wide: true, size: [2400, 1350] }
     ]
   },
   {
@@ -277,29 +291,18 @@ window.WORLDS = [
     ]
   },
   {
-    id: 'motion-graphics', title: 'Motion Graphics', kind: 'Brand films', cat: 'Motion',
-    thumb: 'assets/thumbs/motion-graphics.jpg', alt: 'The Threedot Designs logo drawn in pixels: blue, orange and red dots above the name',
+    /* On hold. The full page is kept in assets/motion-graphics/when-live.js, which says how to bring it back. */
+    id: 'motion-graphics', title: 'Motion Graphics', kind: 'Going live soon', cat: 'Motion', soon: true,
+    thumb: 'assets/thumbs/motion-graphics-soon.jpg', alt: 'The words going live soon, drawn in pixels under three dots',
     color: '#ff8c9c', accent: '#d01a22', paper: '#ecebe4', ink: '#141414', light: true,
-    line: 'I animated two brand films: one company’s change of identity, and a year of logos in motion.',
-    intro: ['Logos that', 'learn to move.'], hint: 'Click to knock the pixels loose, then watch them find home',
+    line: 'My brand films go live here soon, once my agency has uploaded them.',
+    intro: ['Going live', 'soon.'], hint: 'Click to knock the pixels loose, then watch them find home',
     tags: ['Motion Graphics', 'Logo Animation', 'Brand Films'],
     body: [
-      'I made these two films to give brands a way to introduce themselves through movement.',
-      'The first follows Allchem Lifescience as it becomes Axova. The second is a branding recap for Threedot Designs, where every logo gets its own small entrance.'
+      'The films for this page are finished. My agency is still to upload them, and they go live here as soon as that is done.',
+      'Until then, the pixels are yours to play with.'
     ],
-    films: [
-      { src: 'assets/motion-graphics/axova-rebrand-film.mp4', poster: 'assets/motion-graphics/axova-poster.jpg', title: 'Axova Rebrand Film', length: '45 seconds',
-        text: 'Twenty years of growth, told with squares. The old Allchem logo breaks into pieces, the pieces form a strand of DNA, and the strand settles into the new Axova mark.' },
-      { src: 'assets/motion-graphics/threedot-branding-recap-2026.mp4', poster: 'assets/motion-graphics/threedot-poster.jpg', title: 'Threedot Branding Recap 2026', length: '1 minute 42 seconds', tall: true,
-        text: 'A vertical film for Threedot Designs. Three dots open the show, then each client logo arrives with a movement that suits it: a spiral of stars for Galaxy Group, falling colour for SDGCAC, a blooming asterisk for Hisgro.' }
-    ],
-    images: [
-      { src: 'assets/motion-graphics/axova-timeline.jpg', alt: 'Axova film frame: a photograph of the 2024 campus stepping up from earlier buildings', caption: 'Axova. Each chapter of the company steps up from the one before.' },
-      { src: 'assets/motion-graphics/axova-services.jpg', alt: 'Axova film frame: four photographs rising like bars under the words We make the building blocks of medicine', caption: 'Axova. Four services rise as building blocks.' },
-      { src: 'assets/motion-graphics/axova-growth.jpg', alt: 'Axova film frame: a bar chart of reaction capacity from 2013 to 2024', caption: 'Axova. The same blocks become a chart of capacity.' },
-      { src: 'assets/motion-graphics/axova-mark.jpg', alt: 'Axova film frame: a DNA strand passing through the new Axova mark', caption: 'Axova. The idea behind the mark, drawn over it.' },
-      { src: 'assets/motion-graphics/threedot-frames.jpg', alt: 'Six frames from the Threedot recap: Wolf Eyes, Herb Elementz, Satyug, Hisgro, Galaxy Group and SDGCAC', caption: 'Threedot recap. Six of the logos along the way.', wide: true }
-    ]
+    images: []
   }
 ];
 

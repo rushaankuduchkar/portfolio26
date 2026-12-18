@@ -276,6 +276,24 @@ dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; co
 .brand-type > div { padding-left: clamp(20px, 2.4vw, 40px); } .brand-type b { font-size: clamp(120px, 22vw, 420px); margin-left: -.02em; line-height: .9; font-weight: 800; letter-spacing: -.05em; } .brand-type h4 { font-size: clamp(28px, 4vw, 64px); line-height: 1.05; font-weight: 800; letter-spacing: -.03em; } .brand-type p { font-weight: 500; margin-top: 14px; } .brand-type .abc { max-width: none; font-size: clamp(15px, 1.9vw, 30px); line-height: 1.45; margin-top: 26px; overflow-wrap: anywhere; }
 .steps-title { padding: 0 var(--gut) clamp(34px, 5vw, 70px); } .steps.four { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(40px, 5vw, 80px); padding-bottom: clamp(70px, 10vw, 150px); } .steps.four h4 { font-size: clamp(30px, 3.4vw, 54px); } .steps.four p { max-width: 44ch; font-size: 19px; }
 .gallery.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } .trio .shot:not(.wide) img { aspect-ratio: 12 / 13; object-fit: cover; }
+/* Ricardo Ceramica: measured elevations, then one section per gift */
+.gallery.lead { padding-bottom: clamp(70px, 9vw, 150px); }
+.scale { --cm: calc((100vw - var(--gut) * 2 - 330px) / 51); padding: 0 var(--gut) clamp(90px, 12vw, 200px); } .scale h3, .gift h3 { font-size: clamp(36px, 4.8vw, 76px); line-height: 1; letter-spacing: -.045em; font-weight: 560; text-wrap: balance; }
+.scale-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: clamp(40px, 5vw, 80px); } .scale figure { margin: 0; } .scale figcaption { margin: 26px 0 0 46px; font-size: 19px; font-weight: 600; }
+.scale img { display: block; width: calc(var(--cm) * var(--w)); height: calc(var(--cm) * var(--h)); max-width: none; } .scale-set { display: flex; align-items: flex-start; gap: 14px; } .scale-set + .scale-set { margin-top: 20px; }
+.scale-end { position: relative; } .scale-end > .dim { margin-top: 14px; } .scale-row figure:first-child .scale-end + .scale-end { margin-left: 12px; }
+.dim { position: relative; display: flex; align-items: center; justify-content: center; flex: none; width: calc(var(--cm) * var(--n)); height: 24px; font-size: 16px; line-height: 1; white-space: nowrap; } .dim.up { width: 32px; height: calc(var(--cm) * var(--n)); }
+.dim::before { content: ''; position: absolute; inset: 50% 0 auto; height: 11px; translate: 0 -50%; border: solid currentColor; border-width: 0 1px; background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat; } .dim.up::before { inset: 0 auto 0 50%; width: 11px; height: auto; translate: -50% 0; border-width: 1px 0; background-size: 1px 100%; }
+.dim b { position: relative; padding: 3px 8px; background: var(--paper); font-weight: 600; } .dim.up b { padding: 8px 0; writing-mode: vertical-rl; rotate: 180deg; }
+.dim[style='--n:1'] b, .dim[style='--n:2'] b { position: absolute; background: none; padding: 0; } .dim[style='--n:1']:not(.up) b { top: 26px; } .dim.up[style='--n:1'] b { writing-mode: horizontal-tb; rotate: none; right: 26px; } .dim.up[style='--n:2'] { margin-top: calc(var(--cm) * 4); margin-left: -6px; } .dim.up[style='--n:2'] b { writing-mode: horizontal-tb; rotate: none; left: 28px; }
+.gift { padding: 0 var(--gut) clamp(90px, 12vw, 200px); } .gift-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 30px clamp(30px, 6vw, 110px); align-items: center; margin-bottom: clamp(40px, 5vw, 80px); }
+.gift-copy { display: grid; gap: 22px; } .gift-copy p { max-width: 46ch; font-size: 19px; line-height: 1.5; text-wrap: pretty; }
+.gift-dims { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 10px clamp(24px, 3vw, 54px); margin: 12px 0; } .gift-dims:has(> :nth-child(4)) { grid-template-columns: repeat(2, auto); row-gap: 24px; } .gift-dims div { display: flex; flex-direction: column-reverse; gap: 8px; } .gift-dims dt { font-size: 17px; } .gift-dims dd { margin: 0; font-size: clamp(34px, 3.7vw, 64px); line-height: 1; letter-spacing: -.045em; font-weight: 560; white-space: nowrap; }
+.spin { position: relative; justify-self: center; width: min(100%, 100dvh - 130px); aspect-ratio: 1; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; border-radius: 24px; } .spin.held { cursor: grabbing; }
+.spin::before { content: ''; position: absolute; inset: 11% 1%; border-radius: 50%; background: var(--c); rotate: -28deg; } .spin[data-spin=frame]::before { inset: 4% 15%; rotate: 16deg; }
+.spin canvas { position: relative; display: block; width: 100%; height: 100%; } /* the cast shadow fades out before the edge of the picture */
+.spin { --x: 18%; --y: 8%; } .spin[data-spin=tray] { --x: .3%; --y: 10%; } .spin canvas { -webkit-mask: linear-gradient(90deg, transparent, #000 var(--x) calc(100% - var(--x)), transparent), linear-gradient(0deg, transparent, #000 var(--y)); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 var(--x) calc(100% - var(--x)), transparent), linear-gradient(0deg, transparent, #000 var(--y)); mask-composite: intersect; } .spin span { position: absolute; right: 0; bottom: 0; font-size: 16px; font-weight: 600; }
+.gift-shots { display: grid; grid-template-columns: minmax(0, 16fr) minmax(0, 25fr); gap: clamp(34px, 5vw, 64px) clamp(16px, 2vw, 32px); align-items: start; }
 /* the bakery tin */
 .tin { height: 900vh; position: relative; }
 .tin-pin { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: clip; background: #15152b; color: #fff; --u: .5px; }
@@ -336,12 +354,17 @@ dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; co
   .about-copy { width: auto; margin-top: 0; padding-inline: var(--gut); } .about-copy { min-height: 0; gap: 40px; padding-block: 92px 30px; } .about-me, .about-hello { gap: 20px; } .about-hello { padding-top: 36px; max-width: none; scroll-margin-top: 56px; } .mail { font-size: clamp(26px, 8vw, 56px); } .about h2 { font-size: clamp(40px, 12.4vw, 92px); } .about h3 { font-size: clamp(34px, 9.6vw, 70px); }
   .case-hero::after { background: linear-gradient(0deg, color-mix(in srgb, var(--paper) 92%, transparent) 36%, transparent 60%); }
 }
+@media (max-width: 900px) {
+  .scale { --cm: min(calc((100vw - var(--gut) * 2 - 60px) / 17), 22px); } .scale-row { flex-direction: column; align-items: flex-start; gap: 64px; }
+  .gift-top { grid-template-columns: minmax(0, 1fr); } .spin { width: min(100%, 560px); }
+}
+
 @media (max-width: 620px) {
   .js .index-list em { display: none; } .js .index-list span { grid-column: 1 / -1; align-self: center; } .index-list { --foot: 92px; } .sheet-line { font-size: 15px; padding-right: 0; } .sheet-go { width: 46px; height: 46px; padding: 0; position: relative; font-size: 0; } .sheet-go::after { content: "→"; position: absolute; inset: 0; display: grid; place-items: center; line-height: 1; font-size: 19px; font-weight: 500; } .js .index-list span { font-size: calc(var(--strip) * .42); }
   .lab-list.tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tools .skill { font-size: 14px; gap: 12px; }
   .film:not(.tall) .film-copy, .film.tall { grid-template-columns: minmax(0, 1fr); } .film:not(.tall) .film-time { grid-column: 1; } .film.tall .film-frame { width: 100%; }
   .brand-logo, .brand-colors, .brand-type { grid-template-columns: minmax(0, 1fr); } .brand-colors > div { min-height: 250px; } .brand-logo { gap: 28px; margin-bottom: 20px; } .brand-logo div, .brand-type > div { padding: 0; }
-  .deck-frame { height: 62vh; } .stats, .steps, .steps.four, .gallery, .gallery.trio { grid-template-columns: minmax(0, 1fr); } .stats b { font-size: 30vw; }
+  .deck-frame { height: 62vh; } .stats, .steps, .steps.four, .gallery, .gallery.trio, .gift-shots { grid-template-columns: minmax(0, 1fr); } .stats b { font-size: 30vw; }
   .photo { height: 100svh; }
   .lab { grid-template: 'tabs' 'list' 'ink' 'read' 'note' / minmax(0, 1fr); } .lab-ink { min-height: 0; height: 56vw; } .lab-read { min-height: 270px; }
   .sheet-bar { gap: 12px; } .light p { padding-inline: 20px; padding-bottom: 88px; }

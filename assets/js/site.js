@@ -189,7 +189,7 @@ const TUNE = {
 
   /* ================= case studies ================= */
   const dlg = $('#case'), box = $('#case-scroll'); let stage = null, panel = null, panelSeen = false, openId = null, viaPage = false, origin = null, shots = [], caseIO = null, stageSeen = true;
-  const shotHtml = (im, i) => `<figure class="shot${im.wide ? ' wide' : ''}${im.small ? ' small' : ''}"><button type="button" data-shot="${i}" aria-label="Enlarge: ${esc(im.alt)}"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy" decoding="async"></button><figcaption>${esc(im.caption)}</figcaption></figure>`;
+  const shotHtml = (im, i) => `<figure class="shot${im.wide ? ' wide' : ''}${im.small ? ' small' : ''}"><button type="button" data-shot="${i}" aria-label="Enlarge: ${esc(im.alt)}"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy" decoding="async"${im.size ? ` width="${im.size[0]}" height="${im.size[1]}"` : ''}></button><figcaption>${esc(im.caption)}</figcaption></figure>`;
   function layout(images) {                              // first image wide, pairs after, no orphans
     if (images.some((i) => i.wide)) return images;
     return images.map((im, i) => ({ ...im, wide: !im.small && (i === 0 || (i === images.length - 1 && i % 2 === 1)) }));
@@ -198,7 +198,39 @@ const TUNE = {
         <div class="brand-logo"><figure><img src="${b.logo}" alt="The logo in full: mark and name" width="803" height="964"></figure><div><h3>${esc(b.title)}</h3>${b.text.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
         <div class="brand-colors">${b.colors.map(([n, hex, p], i) => `<div style="background:${hex};color:${i ? '#fff' : '#0b0b0b'}"><h4>${esc(n)}</h4><code>${hex}</code><p>${esc(p)}</p></div>`).join('')}</div>
         <div class="brand-type"><b aria-hidden="true">Aa</b><div><h4>${esc(b.type[0])}</h4><p>${esc(b.type[1])}</p><p class="abc" aria-hidden="true">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 1234567890</p></div></div></section>`;
-  const dropStage = () => { [stage, panel].forEach((s) => { if (!s) return; if (s.scene.stop) s.scene.stop(); if (s.destroy) s.destroy(); }); stage = panel = null; panelSeen = false; };
+  /* Ricardo Ceramica: three products as measured objects. Elevations share one scale, set in CSS as --cm */
+  const flat = (f, w, h, alt) => `<img src="assets/ricardo/mockups/flat-${f}.webp" alt="${alt}" style="--w:${w};--h:${h}" loading="lazy" decoding="async">`;
+  const dim = (n, up) => `<span class="dim${up ? ' up' : ''}" style="--n:${n}"><b>${n} cm</b></span>`;
+  const scaleHtml = (w) => `<section class="scale"><h3>${esc(w.scaleTitle)}</h3><div class="scale-row">
+        <figure><div class="scale-set">${dim(17, 1)}<div class="scale-end">${flat('frame', 11.9, 17, 'Photo frame, front view')}${dim(12)}</div><div class="scale-end">${flat('frame-side', 1, 17, 'Photo frame, side view')}${dim(1)}</div></div><figcaption>Photo frame</figcaption></figure>
+        <figure><div class="scale-set">${dim(10, 1)}<div class="scale-end">${flat('asterisk', 10, 10, 'Asterisk paperweight, front view')}${dim(10)}</div>${dim(2, 1)}</div><figcaption>Asterisk paperweight</figcaption></figure>
+        <figure><div class="scale-set">${dim(17, 1)}<div class="scale-end">${flat('tray', 17, 17, 'Tile playset, from above')}${dim(17)}</div></div><div class="scale-set">${dim(1, 1)}${flat('tray-side', 17, 1, 'Tile playset, front edge')}</div><figcaption>Tile playset</figcaption></figure>
+      </div></section>`;
+  const giftHtml = (g) => `<section class="gift"><div class="gift-top">
+        <div class="gift-copy"><h3>${esc(g.title)}</h3><p>${esc(g.text)}</p><dl class="gift-dims">${g.dims.map(([n, t]) => `<div><dt>${esc(t)}</dt><dd>${esc(n)}</dd></div>`).join('')}</dl><p><b>Finish.</b> ${esc(g.finish)}.</p><p>${esc(g.end)}</p></div>
+        <div class="spin" data-spin="${g.spin}" role="slider" tabindex="0" aria-label="Turn the ${esc(g.title.toLowerCase())}" aria-valuemin="0" aria-valuemax="350" aria-valuenow="0" aria-valuetext="0 degrees"><canvas width="760" height="760" aria-hidden="true"></canvas><span aria-hidden="true">Drag to turn</span></div></div>
+      <div class="gift-shots">${g.shots.map((i) => shotHtml(shots[i], i)).join('')}</div></section>`;
+  let spinOff = null;
+  function wireSpins() {
+    const ac = new AbortController(), on = { signal: ac.signal }, live = []; spinOff = () => { ac.abort(); io.disconnect(); spinOff = null; };
+    const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); e.target.load(); } }), { root: box, rootMargin: '60% 0px' });
+    $$('.spin', box).forEach((sp) => {
+      const cv = $('canvas', sp), c = cv.getContext('2d'), F = 36, im = []; let turn = 0, drawn = -1, from = null;
+      const draw = () => {
+        const r = sp.getBoundingClientRect(), sway = calm ? 0 : clamp((r.top + r.height / 2) / vh, -0.5, 1.5) * 7 - 3.5;   // scrolling turns it a little
+        const k = ((Math.round(turn + sway) % F) + F) % F, i = im[k]; if (k === drawn || !i || !i.naturalWidth) return; drawn = k; c.clearRect(0, 0, 760, 760); c.drawImage(i, 0, 0, 760, 760);
+        sp.setAttribute('aria-valuenow', k * 10); sp.setAttribute('aria-valuetext', `${k * 10} degrees`);
+      };
+      sp.load = () => { for (let k = 0; k < F; k++) { const i = im[k] = new Image(); i.onload = () => { if (!ac.signal.aborted) draw(); }; i.src = `assets/ricardo/spin/${sp.dataset.spin}-${pad(k)}.webp`; } };
+      sp.addEventListener('pointerdown', (e) => { if (e.button) return; from = [e.clientX, turn]; sp.setPointerCapture(e.pointerId); sp.classList.add('held'); }, on);
+      sp.addEventListener('pointermove', (e) => { if (!from) return; turn = from[1] + (e.clientX - from[0]) / sp.clientWidth * F * 0.8; draw(); }, on);
+      ['pointerup', 'pointercancel'].forEach((v) => sp.addEventListener(v, () => { from = null; sp.classList.remove('held'); }, on));
+      sp.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); turn += d; draw(); } }, on);
+      live.push(draw); io.observe(sp);
+    });
+    box.addEventListener('scroll', () => live.forEach((d) => d()), { signal: ac.signal, passive: true });
+  }
+  const dropStage = () => { if (spinOff) spinOff(); [stage, panel].forEach((s) => { if (!s) return; if (s.scene.stop) s.scene.stop(); if (s.destroy) s.destroy(); }); stage = panel = null; panelSeen = false; };
 
   /* Radhe Shyam Bakery: the two option files, folded into a tin by scrolling (tin.js) */
   const tinHtml = (w) => `
@@ -251,7 +283,7 @@ const TUNE = {
       ${w.note ? `<p class="case-note">${esc(w.note)}</p>` : ''}
       ${w.video ? `<a class="video" href="https://www.youtube.com/watch?v=${w.video.id}" target="_blank" rel="noopener noreferrer"><img src="${w.video.poster}" alt=""><span>Play<br>the film</span></a>` : ''}
       ${w.films ? `<div class="films">${w.films.map((f) => `<section class="film${f.tall ? ' tall' : ''}"><div class="film-copy"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><p class="film-time">${esc(f.length)}, with sound</p></div><div class="film-frame"><video src="${f.src}" poster="${f.poster}" preload="none" playsinline aria-label="${esc(f.title)}"></video><button type="button" class="film-go" aria-label="Play ${esc(f.title)}">Play<br>the film</button></div></section>`).join('')}</div>` : ''}
-      ${w.images.length ? `<div class="gallery${w.trio ? ' trio' : ''}">${shots.map(shotHtml).join('')}</div>` : ''}
+      ${w.gifts ? `<div class="gallery lead">${shotHtml(shots[0], 0)}</div>${scaleHtml(w)}${w.gifts.map(giftHtml).join('')}` : w.images.length ? `<div class="gallery${w.trio ? ' trio' : ''}">${shots.map(shotHtml).join('')}</div>` : ''}
       ${w.link ? `<p class="case-link"><a href="${w.link[0]}" target="_blank" rel="noopener noreferrer"><span>${esc(w.link[1])}</span><span aria-hidden="true">↗</span></a></p>` : ''}
       ${next}`;
     box.scrollTop = caseY = 0; caseLayer = drift.add(box); if (calm) drift.draw(caseLayer);
@@ -281,6 +313,7 @@ const TUNE = {
       const n = +e.target.dataset.count; if (n && !calm) { const t0 = performance.now(); (function up(t) { const q = clamp((t - t0) / 1500); e.target.textContent = Math.round(n * (1 - (1 - q) ** 4)) + '%'; if (q < 1) requestAnimationFrame(up); })(t0); }
     }), { root: box, threshold: [0, 0.2, 0.3] });
     caseIO.observe(heroEl); caseIO.observe(side); $$('.shot, [data-count]', box).forEach((s) => caseIO.observe(s));
+    if (w.gifts) wireSpins();
     const films = $$('.film-frame', box);                // films play in place, one at a time
     films.forEach((fr) => { const m = $('video', fr); $('.film-go', fr).addEventListener('click', () => { fr.classList.add('on'); m.controls = true; m.focus({ preventScroll: true }); m.play().catch(() => {}); }); m.addEventListener('play', () => films.forEach((o) => { if (o !== fr) $('video', o).pause(); })); });
     const v = $('.video', box);
