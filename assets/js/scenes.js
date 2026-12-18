@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   TWELVE LIVING SCENES, one per world.
+   THIRTEEN LIVING SCENES, one per world.
 
    Each scene is a function returning { draw, press?, modes? }
      draw(c, w, h, t, dt, m, f)
@@ -626,6 +626,64 @@
           const q = name && s > 0 ? quiet(y) : 1; c.globalAlpha = q; c.fillStyle = name ? INK : HUE[p.dot]; c.fillRect(x, y, z, z);
           if (name && p.heat > 0.04) { c.globalAlpha = p.heat * q; c.fillStyle = p.hue; c.fillRect(x, y, z, z); }
         }
+        c.globalAlpha = 1;
+      }
+    };
+  };
+
+  /* 13  A neighbourhood. Ask for a skill, and the nearest people who teach it build a bridge to you. The mark shakes on it. */
+  S['skill-bazaar'] = () => {
+    const ROADS = ['M 420 39 C 219.3 39 53.6 193.3 38 388 C 38 412.9 52 427 73.6 427 L 228.2 426.4 C 262.6 427 277.1 437.1 287.6 448.5 L 402.7 564 C 420.1 582 454.5 586 466 558.5 L 473.6 537.2', 'M 420 39 C 620.7 39 786.4 193.3 802 388 C 802 412.9 789 427 767.4 427 L 641.8 427 C 607.1 427 588.1 438 565.7 456.5', 'M 420 39 C 320 93.9 257.4 192.4 232 284.8 C 227.3 302.4 245.6 330 274 317 L 338 286 C 360.9 279.4 377.7 281.1 403.7 295', 'M 420 39 C 516.5 90 579.5 190 608 282.7 C 612.2 317.5 579.7 327 560.4 314 L 500.9 282 C 461.1 268.8 442.4 279.8 417.7 298 L 360.9 351.5 C 343.5 368.3 355.4 400.9 386 400 C 401.3 400.6 400.6 396 410 389 L 445.4 361 C 457.7 351.1 462.7 354.4 471.9 361 L 552.2 441.5 C 576 465.5 549.5 505.9 515.5 495 L 468.4 448', 'M 422 491.1 L 473.8 542.6 C 495.6 541.1 522.4 518.5 515 507.9'], STROKE = 38.8;
+    const mark = ROADS.map((d) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'path'); e.setAttribute('d', d); return [new Path2D(d), e.getTotalLength()]; });
+    const SKILLS = ['Baking', 'Photography', 'Football', 'Guitar', 'Pottery', 'Chess', 'Knitting', 'Cooking', 'Painting', 'Cycling'], ORANGE = '#f58300', INK = '#231f20', FADE = 0.5;
+    let folk = [], links = [], key = '', idle = 1.2, T = 0, shake = 0, turn = 0, size = 8, low = 1e4;
+    const clear = (x, y, f, k = 1) => Math.hypot((x - f.x) / (f.r * 1.4 * k), (y - f.y) / (f.r * 1.15 * k)) > 1;     // keep off the mark
+    const person = (x, y, teach) => ({ hx: x, hy: y, x, y, teach, skill: SKILLS[turn++ % SKILLS.length], n: turn * 3.7, busy: 0, pop: 0, say: 0, guest: false });
+    const build = (w, h, f) => {
+      folk = []; links = []; size = clamp(Math.min(w, h) * 0.0145, 6.5, 13); const gap = clamp(Math.sqrt(w * h / 34), 62, 190);
+      for (let j = 0; j * gap < h; j++) for (let i = 0; i * gap < w + gap; i++) {
+        const x = (i + (j % 2) / 2 + (hash(i, j) - 0.5) * 0.6) * gap, y = (j + 0.5 + (hash(j + 9, i) - 0.5) * 0.6) * gap;
+        if (x < 18 || x > w - 18 || y < 40 || y > h - 14 || !clear(x, y, f)) continue; folk.push(person(x, y, hash(i + 3, j * 5) > 0.45));
+      }
+    };
+    const join = (a, b, wait = 0) => { a.busy = b.busy = 1; links.push({ a, b, t: -wait, done: false }); };
+    const near = (p, n, reach) => folk.filter((q) => q !== p && q.teach && !q.busy && q.y < low).map((q) => [Math.hypot(q.x - p.x, q.y - p.y), q]).filter(([d]) => d < reach).sort((a, b) => a[0] - b[0]).slice(0, n).map(([, q]) => q);
+    return {
+      press(m) {
+        const p = person(m.x, m.y, false); p.guest = true; folk.push(p); const guests = folk.filter((q) => q.guest && !q.busy); if (guests.length > 6) folk.splice(folk.indexOf(guests[0]), 1);
+        near(p, 3, 1e4).forEach((q, i) => join(p, q, i * 0.16)); shake = 1; idle = 3;
+        [329.63, 415.3, 493.88].forEach((n, i) => setTimeout(() => Sound.note(n, { dur: 0.7, vol: 0.1, type: 'triangle', force: m.live }), i * 110));
+      },
+      draw(c, w, h, t, dt, m, f) {
+        const now = [w, h, Math.round(f.x), Math.round(f.y), Math.round(f.r)].join(); if (key !== now) { key = now; build(w, h, f); }
+        const quiet = (y) => f.floor && y > f.floor - 30 ? 0.16 : 1; T += dt; idle -= dt; low = f.floor ? f.floor - 30 : 1e4;
+        if (idle < 0) { idle = 1.5; const ask = folk.filter((p) => !p.teach && !p.busy && quiet(p.y) === 1), p = ask[Math.floor(Math.random() * ask.length)], q = p && near(p, 1, 330)[0]; if (q) join(p, q); }
+        folk.forEach((p) => {
+          p.pop += (1 - p.pop) * ease(dt, 5); p.x = p.hx + noise(p.n, t * 0.12) * size * 2.2; p.y = p.hy + noise(p.n + 50, t * 0.12) * size * 2.2;
+          p.say += (((p.busy && p.teach) || (!m.ghost && p.teach && Math.hypot(p.x - m.x, p.y - m.y) < size * 6) ? 1 : 0) - p.say) * ease(dt, 8);
+        });
+        /* bridges: each side builds its half, and they meet at the top */
+        c.lineCap = 'round';
+        links.forEach((l) => {
+          l.t += dt; if (l.t < 0) return; const { a, b } = l, k = (1 - (1 - clamp(l.t / 0.75)) ** 3) / 2, out = 1 - clamp((l.t - 2.7) / FADE), top = size * 1.5, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, side = dx < 0 ? 1 : -1, rise = Math.min(d * 0.42, h * 0.2);
+          const at = (u) => { const q = Math.sin(u * Math.PI) ** 0.8 * rise; return [clamp(a.x + dx * u - side * dy / d * q * 0.6, 8, w - 8), Math.max(8, a.y - top + dy * u + (side * dx / d * 0.6 - 0.4) * q)]; };      // always arches upward, and stays in the frame
+          const half = (from, to, ink) => { c.strokeStyle = ink; c.beginPath(); for (let i = 0; i <= 18; i++) c.lineTo(...at(from + (to - from) * i / 18)); c.stroke(); };
+          c.lineJoin = 'round'; c.lineWidth = Math.max(2, size * 0.34); c.globalAlpha = out * Math.min(quiet(a.y), quiet(b.y)); half(0, k, a.teach ? ORANGE : INK); half(1, 1 - k, b.teach ? ORANGE : INK);
+          if (l.t > 0.6) { const q = clamp((l.t - 0.6) / 0.35); c.fillStyle = ORANGE; disc(c, ...at(0.5), size * (0.62 + Math.sin(q * Math.PI) * 0.5) * q); c.fill(); }
+          if (l.t > 2.7 + FADE && !l.done) { l.done = true; a.busy = b.busy = 0; if (!a.guest) { a.teach = true; b.teach = false; b.skill = SKILLS[turn++ % SKILLS.length]; } }      // whoever learned can teach next
+        });
+        links = links.filter((l) => !l.done); links.forEach((l) => { l.a.busy = l.b.busy = 1; });
+        folk.forEach((p) => { const s = size * p.pop * (p.busy ? 1.18 : 1); c.globalAlpha = quiet(p.y); c.fillStyle = p.teach ? ORANGE : INK; disc(c, p.x, p.y - s * 0.95, s * 0.56); c.fill(); c.beginPath(); c.arc(p.x, p.y + s * 0.75, s, Math.PI, TAU); c.closePath(); c.fill(); });
+        /* the mark draws itself from the roof down to the hands, then shakes */
+        shake *= Math.exp(-dt * 1.7); const z = f.r * 2.15 / 840, bob = Math.sin(T * 17) * shake * 15; c.globalAlpha = 1;
+        c.save(); c.translate(f.x, f.y); c.scale(z, z); c.translate(-420, -308 + bob); c.lineWidth = STROKE; c.lineJoin = 'round'; c.strokeStyle = ORANGE;
+        mark.forEach(([p, len], i) => { const q = clamp((T - 0.15 - (i === 4 ? 1.25 : 0)) / (i === 4 ? 0.45 : 1.4)), e = q * q * (3 - 2 * q); if (!e) return; c.setLineDash(e < 1 ? [len * e, len * 2] : []); c.stroke(p); }); c.restore();
+        /* what each neighbour can teach */
+        const px = clamp(size * 1.55, 12, 17); c.font = `600 ${px}px "DM Sans", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle';
+        folk.forEach((p) => {
+          if (p.say < 0.03 || quiet(p.y) < 1) return; const tw = c.measureText(p.skill).width + px * 1.5, x = clamp(p.x, tw / 2 + 6, w - tw / 2 - 6), y = p.y + size * 0.75 + px * 1.25, hh = px * 1.75;
+          c.globalAlpha = p.say; c.fillStyle = INK; c.beginPath(); c.roundRect(x - tw / 2, y - hh / 2, tw, hh, hh / 2); c.fill(); c.fillStyle = '#f0ebe8'; c.fillText(p.skill, x, y + px * 0.06);
+        });
         c.globalAlpha = 1;
       }
     };

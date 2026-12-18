@@ -264,6 +264,18 @@ dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; co
 .shot figcaption { margin-top: 14px; max-width: 62ch; font-size: 16px; }
 .js:not(.calm) .shot button { clip-path: inset(100% 0 0 0 round 12px); transition: clip-path 1.3s var(--inout); } .js:not(.calm) .shot.in button { clip-path: inset(0 round 12px); }
 .js:not(.calm) .shot img { scale: 1.25; } .js:not(.calm) .shot.in img { scale: 1; } @media (hover: hover) { .js:not(.calm) .shot.in button:hover img { scale: 1.03; } }
+/* an identity shown as a page section: logo, colours, typeface */
+.brand { display: grid; gap: clamp(16px, 2vw, 32px); padding: 0 var(--gut) clamp(70px, 10vw, 150px); }
+.brand h3, .brand h4, .brand b { margin: 0; } .brand h3, .steps-title { font-size: clamp(36px, 4.8vw, 76px); line-height: 1; letter-spacing: -.045em; font-weight: 560; text-wrap: balance; }
+.brand-logo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: inherit; align-items: center; }      /* every block below shares this centre line */
+.brand-logo figure { margin: 0; display: flex; align-items: center; justify-content: center; height: clamp(360px, min(46vw, 100dvh - 170px), 900px); border-radius: 16px; background: #fff; } .brand-logo img { height: 62%; width: auto; aspect-ratio: 803 / 964; }
+.brand-logo div { display: grid; gap: 20px; padding: 0 clamp(20px, 2.4vw, 40px); } .brand p { max-width: 46ch; font-size: 19px; line-height: 1.5; text-wrap: pretty; }
+.brand-colors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: inherit; }
+.brand-colors > div { display: flex; flex-direction: column; min-height: clamp(300px, 32vw, 520px); padding: clamp(20px, 2.4vw, 40px); border-radius: 16px; } .brand-colors h4 { font-size: clamp(26px, 2.8vw, 44px); line-height: 1.05; letter-spacing: -.035em; font-weight: 600; } .brand-colors code { font: inherit; font-size: 17px; margin: 10px 0 40px; } .brand-colors p { margin-top: auto; }
+.brand-type { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: inherit; align-items: center; padding: clamp(26px, 4vw, 70px) clamp(20px, 2.4vw, 40px); border-radius: 16px; background: #fff; font-family: Montserrat, sans-serif; }
+.brand-type > div { padding-left: clamp(20px, 2.4vw, 40px); } .brand-type b { font-size: clamp(120px, 22vw, 420px); margin-left: -.02em; line-height: .9; font-weight: 800; letter-spacing: -.05em; } .brand-type h4 { font-size: clamp(28px, 4vw, 64px); line-height: 1.05; font-weight: 800; letter-spacing: -.03em; } .brand-type p { font-weight: 500; margin-top: 14px; } .brand-type .abc { max-width: none; font-size: clamp(15px, 1.9vw, 30px); line-height: 1.45; margin-top: 26px; overflow-wrap: anywhere; }
+.steps-title { padding: 0 var(--gut) clamp(34px, 5vw, 70px); } .steps.four { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: clamp(40px, 5vw, 80px); padding-bottom: clamp(70px, 10vw, 150px); } .steps.four h4 { font-size: clamp(30px, 3.4vw, 54px); } .steps.four p { max-width: 44ch; font-size: 19px; }
+.gallery.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; } .trio .shot:not(.wide) img { aspect-ratio: 12 / 13; object-fit: cover; }
 /* the bakery tin */
 .tin { height: 900vh; position: relative; }
 .tin-pin { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: clip; background: #15152b; color: #fff; --u: .5px; }
@@ -328,7 +340,8 @@ dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; co
   .js .index-list em { display: none; } .js .index-list span { grid-column: 1 / -1; align-self: center; } .index-list { --foot: 92px; } .sheet-line { font-size: 15px; padding-right: 0; } .sheet-go { width: 46px; height: 46px; padding: 0; position: relative; font-size: 0; } .sheet-go::after { content: "→"; position: absolute; inset: 0; display: grid; place-items: center; line-height: 1; font-size: 19px; font-weight: 500; } .js .index-list span { font-size: calc(var(--strip) * .42); }
   .lab-list.tools { grid-template-columns: repeat(3, minmax(0, 1fr)); } .tools .skill { font-size: 14px; gap: 12px; }
   .film:not(.tall) .film-copy, .film.tall { grid-template-columns: minmax(0, 1fr); } .film:not(.tall) .film-time { grid-column: 1; } .film.tall .film-frame { width: 100%; }
-  .deck-frame { height: 62vh; } .stats, .steps, .gallery { grid-template-columns: minmax(0, 1fr); } .stats b { font-size: 30vw; }
+  .brand-logo, .brand-colors, .brand-type { grid-template-columns: minmax(0, 1fr); } .brand-colors > div { min-height: 250px; } .brand-logo { gap: 28px; margin-bottom: 20px; } .brand-logo div, .brand-type > div { padding: 0; }
+  .deck-frame { height: 62vh; } .stats, .steps, .steps.four, .gallery, .gallery.trio { grid-template-columns: minmax(0, 1fr); } .stats b { font-size: 30vw; }
   .photo { height: 100svh; }
   .lab { grid-template: 'tabs' 'list' 'ink' 'read' 'note' / minmax(0, 1fr); } .lab-ink { min-height: 0; height: 56vw; } .lab-read { min-height: 270px; }
   .sheet-bar { gap: 12px; } .light p { padding-inline: 20px; padding-bottom: 88px; }

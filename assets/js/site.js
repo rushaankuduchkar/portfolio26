@@ -120,7 +120,7 @@ const TUNE = {
   }
   $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
     const f = b.dataset.filter; K.all = f === 'all'; pile.classList.toggle('marked', K.all); $$('[data-filter]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
-    cards.forEach((c) => { c.off = f !== 'all' && c.li.dataset.cat !== f; c.a.tabIndex = c.off ? -1 : 0; c.li.toggleAttribute('aria-hidden', c.off); if (c.off) c.li.setAttribute('aria-hidden', 'true'); });
+    cards.forEach((c) => { c.off = f !== 'all' && c.li.dataset.cat !== f && c.li.dataset.also !== f; c.a.tabIndex = c.off ? -1 : 0; c.li.toggleAttribute('aria-hidden', c.off); if (c.off) c.li.setAttribute('aria-hidden', 'true'); });
     const left = cards.filter((c) => !c.off); $('#count').textContent = f === 'all' ? `${left.length} projects, 2022–2026` : `${left.length} project${left.length === 1 ? '' : 's'}`; K.moving = true;
     if (cards[K.open].off) openCard(left[0].i); else if (calm) runPile(1);
   }));
@@ -194,6 +194,10 @@ const TUNE = {
     if (images.some((i) => i.wide)) return images;
     return images.map((im, i) => ({ ...im, wide: !im.small && (i === 0 || (i === images.length - 1 && i % 2 === 1)) }));
   }
+  const brandHtml = (b) => `<section class="brand" aria-label="Brand identity">
+        <div class="brand-logo"><figure><img src="${b.logo}" alt="The logo in full: mark and name" width="803" height="964"></figure><div><h3>${esc(b.title)}</h3>${b.text.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
+        <div class="brand-colors">${b.colors.map(([n, hex, p], i) => `<div style="background:${hex};color:${i ? '#fff' : '#0b0b0b'}"><h4>${esc(n)}</h4><code>${hex}</code><p>${esc(p)}</p></div>`).join('')}</div>
+        <div class="brand-type"><b aria-hidden="true">Aa</b><div><h4>${esc(b.type[0])}</h4><p>${esc(b.type[1])}</p><p class="abc" aria-hidden="true">ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 1234567890</p></div></div></section>`;
   const dropStage = () => { [stage, panel].forEach((s) => { if (!s) return; if (s.scene.stop) s.scene.stop(); if (s.destroy) s.destroy(); }); stage = panel = null; panelSeen = false; };
 
   /* Radhe Shyam Bakery: the two option files, folded into a tin by scrolling (tin.js) */
@@ -229,7 +233,7 @@ const TUNE = {
     caseIO = new IntersectionObserver((es) => es.forEach((e) => { stageSeen = e.isIntersecting; $('.case-bar').classList.toggle('on', !e.isIntersecting); }), { root: box }); caseIO.observe(sec);
   }
   function build(w) {
-    const nx = WORLDS[(WORLDS.indexOf(w) + 1) % N]; shots = layout(w.images);
+    const nx = WORLDS[(WORLDS.indexOf(w) + 1) % N]; shots = w.trio ? w.images : layout(w.images);
     dlg.style.cssText = `--paper:${w.paper};--ink:${w.ink};--c:${w.color};--launch:${w.launch || w.color};--accent:${w.accent || (w.light ? w.ink : w.color)}`; dlg.style.colorScheme = w.light ? 'light' : 'dark';
     $('#case-bar-title').textContent = w.title; $('.case-bar').classList.remove('on');
     dropStage(); if (caseLayer) { drift.drop(caseLayer); caseLayer = null; }
@@ -242,11 +246,12 @@ const TUNE = {
       <div class="case-intro rv2"><h3>${esc(w.intro[0])} <i>${esc(w.intro[1])}</i></h3></div>
       <div class="case-body"><div class="case-side"><ul class="chips">${w.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><div class="play${w.id === 'tune-weaver' ? ' draws' : ''}"><canvas role="img" aria-label="Interactive: ${esc(w.hint)}"></canvas></div><div class="play-foot"><div class="modes"></div><p>${esc(w.hint)}</p></div></div><div class="case-text">${w.body.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
       ${w.stats ? `<div class="stats">${w.stats.map(([n, t]) => `<div><b data-count="${n}">${n}%</b><p>${esc(t)}</p></div>`).join('')}</div>` : ''}
-      ${w.steps ? `<div class="steps">${w.steps.map(([h, t]) => `<div><h4>${esc(h)}</h4><p>${esc(t)}</p></div>`).join('')}</div>` : ''}
+      ${w.brand ? brandHtml(w.brand) : ''}${w.stepsTitle ? `<h3 class="steps-title">${esc(w.stepsTitle)}</h3>` : ''}
+      ${w.steps ? `<div class="steps${w.steps.length === 4 ? ' four' : ''}">${w.steps.map(([h, t]) => `<div><h4>${esc(h)}</h4><p>${esc(t)}</p></div>`).join('')}</div>` : ''}
       ${w.note ? `<p class="case-note">${esc(w.note)}</p>` : ''}
       ${w.video ? `<a class="video" href="https://www.youtube.com/watch?v=${w.video.id}" target="_blank" rel="noopener noreferrer"><img src="${w.video.poster}" alt=""><span>Play<br>the film</span></a>` : ''}
       ${w.films ? `<div class="films">${w.films.map((f) => `<section class="film${f.tall ? ' tall' : ''}"><div class="film-copy"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><p class="film-time">${esc(f.length)}, with sound</p></div><div class="film-frame"><video src="${f.src}" poster="${f.poster}" preload="none" playsinline aria-label="${esc(f.title)}"></video><button type="button" class="film-go" aria-label="Play ${esc(f.title)}">Play<br>the film</button></div></section>`).join('')}</div>` : ''}
-      ${w.images.length ? `<div class="gallery">${shots.map(shotHtml).join('')}</div>` : ''}
+      ${w.images.length ? `<div class="gallery${w.trio ? ' trio' : ''}">${shots.map(shotHtml).join('')}</div>` : ''}
       ${w.link ? `<p class="case-link"><a href="${w.link[0]}" target="_blank" rel="noopener noreferrer"><span>${esc(w.link[1])}</span><span aria-hidden="true">↗</span></a></p>` : ''}
       ${next}`;
     box.scrollTop = caseY = 0; caseLayer = drift.add(box); if (calm) drift.draw(caseLayer);

@@ -98,6 +98,20 @@ window.WORLDS = [
     ]
   },
   {
+    id: 'groovebox', title: 'Cassette Groovebox', kind: 'Playful instrument', cat: 'New Media',
+    thumb: 'assets/thumbs/groovebox.jpg', alt: 'Cassette Groovebox, a black cassette with a striped orange, blue, yellow and red label',
+    color: '#76b7bd', paper: '#161616', ink: '#f1ebdf',
+    line: 'I made a browser instrument for layering melodies, chords, and percussion.',
+    intro: ['Press play.', 'Make a little noise.'], hint: 'Tap the pads, hold the spools, or press the red button',
+    tags: ['New Media', 'p5.js', 'Audio Interaction'],
+    body: [
+      'I built Cassette Groovebox as a playful browser instrument with p5.js and the Web Audio API. Its cassette deck brings together melodic notes, chords, percussion, and sound effects in one interactive sketch.',
+      'Click the deck to enable audio, then explore the sound controls with your mouse and keyboard.'
+    ],
+    images: [],
+    link: ['assets/groovebox/index.html', 'Launch the Groovebox']
+  },
+  {
     id: 'radhe-shyam-bakery', title: 'Radhe Shyam Bakery', kind: 'Packaging', cat: 'Communication',
     thumb: 'assets/thumbs/radhe-shyam-bakery.jpg', alt: 'Radhe Shyam Bakery logo in white on black',
     color: '#e3a857', paper: '#15152b', ink: '#fff6e4',
@@ -153,6 +167,43 @@ window.WORLDS = [
     ]
   },
   {
+    id: 'skill-bazaar', title: 'Skill Bazaar', kind: 'Branding & app concept', cat: 'Communication',      // also listed under Interfaces & tools: data-also in index.html
+    thumb: 'assets/thumbs/skill-bazaar.jpg', alt: 'Skill Bazaar logo: an orange handshake under a dome, above the name in black',
+    color: '#d6ccc6', accent: '#cf6a00', paper: '#f0ebe8', ink: '#141212', light: true,
+    line: 'I branded a place to learn from your neighbours, and helped shape the idea behind it.',
+    intro: ['Learn it from', 'next door.'], hint: 'Click anywhere to ask for a skill, and see who answers',
+    tags: ['Branding', 'Logo Design', 'Concept', 'App Design', 'Team Project'],
+    body: [
+      'Skill Bazaar helps people learn from someone in their own city: a home baker, a hobby photographer, a neighbour with something to pass on.',
+      'This was a team project. I worked mainly on the branding, and on the concept behind the whole idea.',
+      'Picking up a skill as an adult often means an expensive course, a long commitment or a recorded video. We wanted it to feel more like asking a neighbour. The app connects learners with everyday teachers for live sessions, one to one or in small groups, online or in person.',
+      'It is meant for young adults, working professionals and active retirees alike, whether they are after a new hobby or want to earn from something they already do well.'
+    ],
+    brand: {                                             // the identity, built as a page section (site.js: brandHtml)
+      logo: 'assets/skill-bazaar/logo.svg', title: 'Two hands, one roof.',
+      text: ['The mark is a bridge between traditional community values and modern city life. At its centre is a handshake: the trust between a neighbour who teaches and a neighbour who learns.'],
+      colors: [
+        ['Terracotta orange', '#F58300', 'The human touch. It stands for creativity, Indian heritage and the joy of learning together.'],
+        ['Black', '#000000', 'The steady side. It gives the bazaar the weight of a business you can trust.']
+      ],
+      type: ['Montserrat', 'One typeface, from bold headlines to everyday reading.']
+    },
+    stepsTitle: 'What the app promises.',
+    steps: [
+      ['Real people', 'Learn from people with hands-on experience, from home bakers to hobby photographers.'],
+      ['Live sessions', 'Book a short session when you need one. No subscription and no long commitment: you pay when you learn.'],
+      ['Community', 'Sessions grow into meetups, groups and collaborations, so the practice carries on.'],
+      ['Local trust', 'Trust comes from shared places, reviews and meeting again, not from an algorithm.']
+    ],
+    trio: true,
+    images: [
+      { src: 'assets/skill-bazaar/posters.jpg', alt: 'Three Skill Bazaar posters on a sunlit wall: one orange, one cream with the full logo, one black', caption: 'Street posters. The same handshake in three voices: an invitation, an introduction and a story.', wide: true },
+      { src: 'assets/skill-bazaar/tote-bag.jpg', alt: 'Cream canvas tote bag with the Skill Bazaar logo, lying on orange', caption: 'Tote bag. The full logo, for market days.' },
+      { src: 'assets/skill-bazaar/phone.jpg', alt: 'Phone showing the Skill Bazaar logo in cream on an orange screen', caption: 'On the phone. The mark as an opening screen.' },
+      { src: 'assets/skill-bazaar/badges.jpg', alt: 'Round Skill Bazaar badges in cream, orange and black', caption: 'Badges. One for the neighbour who teaches, one for the neighbour who learns.' }
+    ]
+  },
+  {
     id: 'tune-weaver', title: 'TuneWeaver V4', kind: 'Creative tool', cat: 'UI Design',
     thumb: 'assets/thumbs/tune-weaver-hum.jpg', alt: 'TuneWeaver V4: the word HUM in giant black letters behind cream strings on red',
     color: '#e0453a', accent: '#ffcf7a', launch: '#ffb72e', paper: '#c9332b', ink: '#fff3e4', light: true,
@@ -180,20 +231,6 @@ window.WORLDS = [
       { src: 'assets/tune-weaver/tuneweaver-metal.jpg', alt: 'A hummed tune woven for the distorted metal guitar, in red and steel on black', caption: 'The distorted metal guitar.' }
     ],
     link: ['assets/tune-weaver/tool/index.html', 'Launch TuneWeaver V4']
-  },
-  {
-    id: 'groovebox', title: 'Cassette Groovebox', kind: 'Playful instrument', cat: 'New Media',
-    thumb: 'assets/thumbs/groovebox.jpg', alt: 'Cassette Groovebox, a black cassette with a striped orange, blue, yellow and red label',
-    color: '#76b7bd', paper: '#161616', ink: '#f1ebdf',
-    line: 'I made a browser instrument for layering melodies, chords, and percussion.',
-    intro: ['Press play.', 'Make a little noise.'], hint: 'Tap the pads, hold the spools, or press the red button',
-    tags: ['New Media', 'p5.js', 'Audio Interaction'],
-    body: [
-      'I built Cassette Groovebox as a playful browser instrument with p5.js and the Web Audio API. Its cassette deck brings together melodic notes, chords, percussion, and sound effects in one interactive sketch.',
-      'Click the deck to enable audio, then explore the sound controls with your mouse and keyboard.'
-    ],
-    images: [],
-    link: ['assets/groovebox/index.html', 'Launch the Groovebox']
   },
   {
     id: 'echoes', title: 'Echoes.', kind: 'Social reflection', cat: 'UI Design',
@@ -273,7 +310,7 @@ window.SKILLS = {
     note: 'From a visual identity to the way an interface feels, I bring ideas together through form, narrative, and interaction.',
     items: [
       ['Sound & Visual Design', 'I combine sound and visual elements to shape the mood and character of an experience.', ['stillness-sound', 'cutting-threshold']],
-      ['Graphic Design', 'I build visual identities, layouts, and graphics that give ideas a clear and coherent form.', ['savy-greentech', 'radhe-shyam-bakery', 'motion-graphics']],
+      ['Graphic Design', 'I build visual identities, layouts, and graphics that give ideas a clear and coherent form.', ['savy-greentech', 'skill-bazaar', 'radhe-shyam-bakery', 'motion-graphics']],
       ['Experience Design', 'I consider the full journey through an experience, from its first impression to how people take part.', ['cutting-threshold', 'resonant-habitat']],
       ['UI/UX Design', 'I shape digital interfaces around how people navigate, understand, and interact with them.', ['echoes', 'tune-weaver', 'accent-biosciences']],
       ['Team Management', 'I coordinate ideas and collaboration to help a team move a project forward.', []]
