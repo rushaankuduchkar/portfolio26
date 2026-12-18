@@ -115,7 +115,7 @@ const TUNE = {
   $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
     const f = b.dataset.filter; $$('[data-filter]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
     cards.forEach((c) => { c.off = f !== 'all' && c.li.dataset.cat !== f; c.a.tabIndex = c.off ? -1 : 0; c.li.toggleAttribute('aria-hidden', c.off); if (c.off) c.li.setAttribute('aria-hidden', 'true'); });
-    const left = cards.filter((c) => !c.off); $('#count').textContent = f === 'all' ? `${left.length} projects, 2022–2026` : `${left.length} projects`; K.moving = true;
+    const left = cards.filter((c) => !c.off); $('#count').textContent = f === 'all' ? `${left.length} projects, 2022–2026` : `${left.length} project${left.length === 1 ? '' : 's'}`; K.moving = true;
     if (cards[K.open].off) openCard(left[0].i); else if (calm) runPile(1);
   }));
 
@@ -239,6 +239,7 @@ const TUNE = {
       ${w.steps ? `<div class="steps">${w.steps.map(([h, t]) => `<div><h4>${esc(h)}</h4><p>${esc(t)}</p></div>`).join('')}</div>` : ''}
       ${w.note ? `<p class="case-note">${esc(w.note)}</p>` : ''}
       ${w.video ? `<a class="video" href="https://www.youtube.com/watch?v=${w.video.id}" target="_blank" rel="noopener noreferrer"><img src="${w.video.poster}" alt=""><span>Play<br>the film</span></a>` : ''}
+      ${w.films ? `<div class="films">${w.films.map((f) => `<section class="film${f.tall ? ' tall' : ''}"><div class="film-copy"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><p class="film-time">${esc(f.length)}, with sound</p></div><div class="film-frame"><video src="${f.src}" poster="${f.poster}" preload="none" playsinline aria-label="${esc(f.title)}"></video><button type="button" class="film-go" aria-label="Play ${esc(f.title)}">Play<br>the film</button></div></section>`).join('')}</div>` : ''}
       ${w.images.length ? `<div class="gallery">${shots.map(shotHtml).join('')}</div>` : ''}
       ${w.link ? `<p class="case-link"><a href="${w.link[0]}" target="_blank" rel="noopener noreferrer"><span>${esc(w.link[1])}</span><span aria-hidden="true">↗</span></a></p>` : ''}
       ${next}`;
@@ -269,6 +270,8 @@ const TUNE = {
       const n = +e.target.dataset.count; if (n && !calm) { const t0 = performance.now(); (function up(t) { const q = clamp((t - t0) / 1500); e.target.textContent = Math.round(n * (1 - (1 - q) ** 4)) + '%'; if (q < 1) requestAnimationFrame(up); })(t0); }
     }), { root: box, threshold: [0, 0.2, 0.3] });
     caseIO.observe(heroEl); caseIO.observe(side); $$('.shot, [data-count]', box).forEach((s) => caseIO.observe(s));
+    const films = $$('.film-frame', box);                // films play in place, one at a time
+    films.forEach((fr) => { const m = $('video', fr); $('.film-go', fr).addEventListener('click', () => { fr.classList.add('on'); m.controls = true; m.focus({ preventScroll: true }); m.play().catch(() => {}); }); m.addEventListener('play', () => films.forEach((o) => { if (o !== fr) $('video', o).pause(); })); });
     const v = $('.video', box);
     if (v && location.protocol !== 'file:') v.addEventListener('click', (e) => { e.preventDefault(); const d = el('div', 'video', `<iframe src="https://www.youtube-nocookie.com/embed/${w.video.id}?autoplay=1&playsinline=1" title="${esc(w.title)} project video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`); v.replaceWith(d); });
     wireNext();

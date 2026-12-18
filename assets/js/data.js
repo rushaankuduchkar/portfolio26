@@ -217,6 +217,52 @@ window.WORLDS = [
       { src: 'assets/echoes/echoes-live-dashboard.png', alt: 'Live Echoes reflection dashboard with perspective alignment, completed mirrors, tone pattern, and last module', caption: 'The reflection dashboard summarizes perspective alignment, completed sessions, observed tone, and the latest module.', wide: true }
     ],
     link: ['https://rushaankuduchkar.github.io/echoes/', 'Launch Echoes']
+  },
+  {
+    id: 'accent-biosciences', title: 'Accent Biosciences', kind: 'Website programming', cat: 'UI Design',
+    thumb: 'assets/thumbs/accent-biosciences.jpg', alt: 'Accent Biosciences home page: Chemistry at the core of every API, above a photograph of the plant',
+    color: '#f9a61c', accent: '#a66629', paper: '#fffaf2', ink: '#242424', light: true,
+    line: 'I programmed a nine-page website for a pharmaceutical manufacturer, from Figma file to working site.',
+    intro: ['From layout', 'to living site.'], hint: 'Click to set off a reaction, or move through the atoms to bond them',
+    tags: ['UI/UX', 'Web Programming', 'JavaScript', 'GSAP', 'Figma to Code'],
+    body: [
+      'I programmed the website for Accent Biosciences, a company in Gujarat that develops and manufactures active pharmaceutical ingredients and intermediates.',
+      'The site covers nine pages: home, about, capabilities, products, quality, certificates, sustainability, careers and gallery. I wrote a generator that reads the Figma file and turns its layers into pages, links, buttons and form fields, so the finished site stays true to the design.',
+      'On top of that I built the parts people use: a live product search, an instrument list that drives its own photographs, certificate viewers, a gallery, and enquiry and careers forms. Certificate labels follow today’s date, so nothing reads as valid after it has run out.',
+      'Motion carries the chemistry through the site. Photographs open out of the brand’s diamond, headings rise line by line, and molecules lean away from the pointer. Visitors who prefer reduced motion get the same pages without it.'
+    ],
+    images: [
+      { src: 'assets/accent-biosciences/home.jpg', alt: 'Accent Biosciences home page with the headline Chemistry at the core of every API', caption: 'Home. The opening photograph unfolds from the shape of the brand mark.', wide: true },
+      { src: 'assets/accent-biosciences/quality.jpg', alt: 'Quality section with a laboratory photograph beside a list of instruments', caption: 'Instruments. Choosing one changes the photograph and its details.' },
+      { src: 'assets/accent-biosciences/products.jpg', alt: 'Products page with tabs, a search field and a table of ingredients', caption: 'Products. Current and upcoming products, with live search.' },
+      { src: 'assets/accent-biosciences/capabilities.jpg', alt: 'Capabilities page with the first service highlighted in amber', caption: 'Capabilities. Services grouped by stage, from development to manufacture.' },
+      { src: 'assets/accent-biosciences/sustainability.jpg', alt: 'Sustainability page with the headline Designed to reuse, engineered to reduce', caption: 'Sustainability. Water recovery, shown as a loop of treat, recover and reuse.' }
+    ]
+  },
+  {
+    id: 'motion-graphics', title: 'Motion Graphics', kind: 'Brand films', cat: 'Motion',
+    thumb: 'assets/thumbs/motion-graphics.jpg', alt: 'The Threedot Designs logo drawn in pixels: blue, orange and red dots above the name',
+    color: '#ff8c9c', accent: '#d01a22', paper: '#ecebe4', ink: '#141414', light: true,
+    line: 'I animated two brand films: one company’s change of identity, and a year of logos in motion.',
+    intro: ['Logos that', 'learn to move.'], hint: 'Click to knock the pixels loose, then watch them find home',
+    tags: ['Motion Graphics', 'Logo Animation', 'Brand Films'],
+    body: [
+      'I made these two films to give brands a way to introduce themselves through movement.',
+      'The first follows Allchem Lifescience as it becomes Axova. The second is a branding recap for Threedot Designs, where every logo gets its own small entrance.'
+    ],
+    films: [
+      { src: 'assets/motion-graphics/axova-rebrand-film.mp4', poster: 'assets/motion-graphics/axova-poster.jpg', title: 'Axova Rebrand Film', length: '45 seconds',
+        text: 'Twenty years of growth, told with squares. The old Allchem logo breaks into pieces, the pieces form a strand of DNA, and the strand settles into the new Axova mark.' },
+      { src: 'assets/motion-graphics/threedot-branding-recap-2026.mp4', poster: 'assets/motion-graphics/threedot-poster.jpg', title: 'Threedot Branding Recap 2026', length: '1 minute 42 seconds', tall: true,
+        text: 'A vertical film for Threedot Designs. Three dots open the show, then each client logo arrives with a movement that suits it: a spiral of stars for Galaxy Group, falling colour for SDGCAC, a blooming asterisk for Hisgro.' }
+    ],
+    images: [
+      { src: 'assets/motion-graphics/axova-timeline.jpg', alt: 'Axova film frame: a photograph of the 2024 campus stepping up from earlier buildings', caption: 'Axova. Each chapter of the company steps up from the one before.' },
+      { src: 'assets/motion-graphics/axova-services.jpg', alt: 'Axova film frame: four photographs rising like bars under the words We make the building blocks of medicine', caption: 'Axova. Four services rise as building blocks.' },
+      { src: 'assets/motion-graphics/axova-growth.jpg', alt: 'Axova film frame: a bar chart of reaction capacity from 2013 to 2024', caption: 'Axova. The same blocks become a chart of capacity.' },
+      { src: 'assets/motion-graphics/axova-mark.jpg', alt: 'Axova film frame: a DNA strand passing through the new Axova mark', caption: 'Axova. The idea behind the mark, drawn over it.' },
+      { src: 'assets/motion-graphics/threedot-frames.jpg', alt: 'Six frames from the Threedot recap: Wolf Eyes, Herb Elementz, Satyug, Hisgro, Galaxy Group and SDGCAC', caption: 'Threedot recap. Six of the logos along the way.', wide: true }
+    ]
   }
 ];
 
@@ -227,9 +273,9 @@ window.SKILLS = {
     note: 'From a visual identity to the way an interface feels, I bring ideas together through form, narrative, and interaction.',
     items: [
       ['Sound & Visual Design', 'I combine sound and visual elements to shape the mood and character of an experience.', ['stillness-sound', 'cutting-threshold']],
-      ['Graphic Design', 'I build visual identities, layouts, and graphics that give ideas a clear and coherent form.', ['savy-greentech', 'radhe-shyam-bakery']],
+      ['Graphic Design', 'I build visual identities, layouts, and graphics that give ideas a clear and coherent form.', ['savy-greentech', 'radhe-shyam-bakery', 'motion-graphics']],
       ['Experience Design', 'I consider the full journey through an experience, from its first impression to how people take part.', ['cutting-threshold', 'resonant-habitat']],
-      ['UI/UX Design', 'I shape digital interfaces around how people navigate, understand, and interact with them.', ['echoes', 'tune-weaver']],
+      ['UI/UX Design', 'I shape digital interfaces around how people navigate, understand, and interact with them.', ['echoes', 'tune-weaver', 'accent-biosciences']],
       ['Team Management', 'I coordinate ideas and collaboration to help a team move a project forward.', []]
     ]
   },

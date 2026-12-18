@@ -1,5 +1,5 @@
 /* ------------------------------------------------------------------
-   TEN LIVING SCENES, one per world.
+   TWELVE LIVING SCENES, one per world.
 
    Each scene is a function returning { draw, press?, modes? }
      draw(c, w, h, t, dt, m, f)
@@ -488,6 +488,145 @@
         peers.forEach((p) => { c.fillStyle = `rgb(${p.c})`; disc(c, p.x, p.y, f.r * (0.085 + p.hit * 0.07)); c.fill(); });
         const s = f.r * 0.17 * (1 + Math.sin(t * 2) * 0.05); c.fillStyle = '#fff'; disc(c, f.x, f.y, s); c.fill();
         c.fillStyle = '#1747c9'; disc(c, f.x, f.y, s * 0.42); c.fill();
+      }
+    };
+  };
+
+  /* 11  Loose atoms that bond into a lattice wherever they are touched. The mark sits at the core. */
+  S['accent-biosciences'] = () => {
+    const MARK = new Path2D('M69.69 30.12L39.83 0L0 40.17L19.91 60.25L59.74 60.25L79.65 40.17ZM49.78 50.2L39.83 40.16L29.87 50.2L19.91 40.16L39.83 20.08L59.74 40.16Z');
+    let atoms = [], bonds = [], key = '', waves = [], idle = 0.3, beat = 0, s = 60;
+    const build = (w, h, f) => {                           // a honeycomb around the focal point, with room left for the mark
+      s = Math.max(30, f.r * 0.3); atoms = []; bonds = []; const at = new Map(), dx = s * Math.sqrt(3), dy = s * 1.5, nx = Math.ceil(w / dx) + 1, ny = Math.ceil(h / dy) + 1;
+      for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) for (let k = 0; k < 2; k++) {
+        const x = f.x + (i + (j & 1) / 2) * dx, y = f.y + j * dy + (k ? s / 2 : -s / 2);
+        if (x < -s || x > w + s || y < -s || y > h + s || Math.hypot(x - f.x, y - f.y) < f.r * 0.95) continue;
+        const id = atoms.length; at.set(Math.round(x) + ',' + Math.round(y), id); atoms.push({ hx: x, hy: y, x, y, k: 0, n: id });
+      }
+      atoms.forEach((a, i) => { for (let j = i + 1; j < atoms.length; j++) { const b = atoms[j]; if (Math.abs(a.hx - b.hx) < s * 1.05 && Math.abs(Math.hypot(a.hx - b.hx, a.hy - b.hy) - s) < s * 0.05) bonds.push([a, b, hash(i, j) > 0.7]); } });
+    };
+    const react = (x, y) => { waves.push({ x, y, r: 0 }); if (waves.length > 4) waves.shift(); };
+    return {
+      press(m) { react(m.x, m.y); idle = 7; [392, 493.88, 587.33].forEach((n, i) => setTimeout(() => Sound.note(n, { dur: 1.2, vol: 0.1, type: 'sine', force: m.live }), i * 90)); },
+      draw(c, w, h, t, dt, m, f) {
+        const quiet = (y) => f.floor && y > f.floor - 24 ? 0.2 : 1;      // hush behind the title
+        const now = [w, h, Math.round(f.x), Math.round(f.y), Math.round(f.r)].join(); if (key !== now) { key = now; build(w, h, f); }
+        idle -= dt; if (idle < 0) { idle = 6.5; react(f.x, f.y); beat = 1; }
+        beat *= Math.exp(-dt * 2.2); const reach = Math.max(90, f.r * 0.95);
+        waves.forEach((q) => { q.r += dt * Math.max(320, w * 0.34); }); waves = waves.filter((q) => q.r < Math.hypot(w, h) * 1.1);
+        glow(c, f.x, f.y, f.r * 2.6, '249,166,28', 0.15 + beat * 0.1);
+        atoms.forEach((a) => {
+          let want = clamp(1.5 - Math.hypot(a.x - m.x, a.y - m.y) / reach); waves.forEach((q) => { if (Math.abs(Math.hypot(a.hx - q.x, a.hy - q.y) - q.r) < 46) want = 1; });
+          a.k += (want - a.k) * ease(dt, want > a.k ? 9 : 0.5); const loose = (1 - a.k) * s * 0.85;
+          a.x = a.hx + noise(a.n * 1.7, t * 0.16) * loose * 1.5; a.y = a.hy + noise(a.n * 2.3 + 40, t * 0.16) * loose * 1.5;
+        });
+        c.lineCap = 'round'; c.strokeStyle = '#a66629';
+        bonds.forEach(([a, b, twin]) => {
+          const k = Math.min(a.k, b.k); if (k < 0.06) return; const x = (b.x - a.x) * 0.5, y = (b.y - a.y) * 0.5, mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, g = Math.min(1, k * 1.4), l = Math.hypot(x, y) || 1, ox = -y / l * 4, oy = x / l * 4;
+          c.globalAlpha = k * 0.75 * quiet(my); c.lineWidth = 1.6; c.beginPath(); c.moveTo(mx - x * g, my - y * g); c.lineTo(mx + x * g, my + y * g);
+          if (twin) { c.moveTo(mx - x * g * 0.6 + ox, my - y * g * 0.6 + oy); c.lineTo(mx + x * g * 0.6 + ox, my + y * g * 0.6 + oy); } c.stroke();
+        });
+        atoms.forEach((a) => { c.globalAlpha = (0.26 + a.k * 0.74) * quiet(a.y); c.fillStyle = a.n % 7 ? '#f9a61c' : '#a66629'; disc(c, a.x, a.y, s * (0.07 + hash(a.n, 3) * 0.05 + a.k * 0.05)); c.fill(); });
+        c.globalAlpha = 1; const z = f.r * 1.25 / 79.65 * (1 + beat * 0.07); c.save(); c.translate(f.x, f.y); c.scale(z, z); c.translate(-39.83, -33); c.fillStyle = '#f9a61c'; c.fill(MARK, 'evenodd'); c.restore();
+      }
+    };
+  };
+
+  /* 12  The Threedot Designs logo in pixels. Three dots drop in, and every landing sends a ripple that builds the name. */
+  S['motion-graphics'] = () => {
+    const NAME = [                                         // threedot / designs, one character per pixel, starting at row 26 of the logo
+      '.......####.................................................####',
+      '...#.....##...................................................##..................#',
+      '..##.....##...................................................##.................##',
+      '..##.....##...................................................##.................##',
+      '.#####...##.####....###..###...#####.......######.......#####.##.....######....#####',
+      '.#####...########...########.####.###.....###..###.....#########....########...#####',
+      '..##.....###...##.....###....##.....##...###....###...###....###...###....###....##',
+      '..##.....##....##.....##....###......##..##......##..###......##...##......##....##',
+      '..##.....##....##.....##....###########..##########..##.......##...##......###...##',
+      '..##.....##....##.....##....###########..##########..##.......##...##......###...##',
+      '..##.....##....##.....##....##...........##..........###......##...##......##....##',
+      '..##.....##....##.....##....###......#...###.....#....##.....###...###.....##....##',
+      '..##....###....###...###.....###...###....###...###...####..####....###..####....##',
+      '..####.######..####.######....#######......#######.....######.####...#######.....###',
+      '',
+      '',
+      '',
+      '',
+      '',
+      '.......####...........................##',
+      '.......####...........................##',
+      '.........##',
+      '.........##',
+      '.........##',
+      '...########.....#######.....#######..###.....######.####.#########....#######',
+      '..###..####....###...###...##...###..###....####.######..######.###...##..###',
+      '.###....###....##.....##...##....##...##....##.....###....###....##..##....##',
+      '.##......##...###......##..###........##...###......##....##.....##...###',
+      '.##......##...###########..#######....##...##.......##....##.....##...#######',
+      '.##......##...###............######...##...##.......##....##.....##.....#####',
+      '.##......##...###..........#.....##...##...###.....###....##.....##...#....###',
+      '.###....###....##......##..##....##...##....##.....###....##.....##..###....##',
+      '..###########..####.####...########..#####..##########...#####...###.#########',
+      '...#####.####....######....#######...#####...######.##...#####...###.########',
+      '....................................................##',
+      '...................................................###',
+      '.............................................#....###',
+      '.............................................#######',
+      '..............................................####'
+    ];
+    const WIDE = 85, TALL = 66, TOP = 26, LAST = 13, OUT = LAST - 1.5, HUE = ['#0070ba', '#f6921c', '#eb1c24'], INK = '#111111', DISC = 10;
+    const P = [], put = (x, y, dot) => P.push({ gx: x, gy: y, dot, x: 0, y: 0, vx: 0, vy: 0, on: dot < 0 ? 0 : 1, heat: 0, hue: HUE[0], late: hash(x, y) });
+    for (let d = 0; d < 3; d++) for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) if (Math.hypot(x - 9.5, y - 9.5) < DISC) put(d * 25 + x, y, d);
+    NAME.forEach((row, y) => [...row].forEach((k, x) => { if (k === '#') put(x, y + TOP, -1); }));
+    const lands = []; for (let d = 0; d < 3; d++) lands.push([d * 0.24 + 0.33, d]);         // when each dot touches down
+    for (let b = 2.5; b + 1.3 < OUT; b += 2) for (let d = 0; d < 3; d++) lands.push([b + d * 0.26 + 0.55, d]);
+    lands.sort((a, b) => a[0] - b[0]);
+    const bounce = (q) => { const n = 7.5625; return q < 0.3636 ? n * q * q : q < 0.7273 ? n * (q -= 0.5455) * q + 0.75 : q < 0.9091 ? n * (q -= 0.8182) * q + 0.9375 : n * (q -= 0.9545) * q + 0.984375; };
+    let T = 0, next = 0, rings = [], G = { x: 0, y: 0, u: 5 }, hit = [-9, -9, -9];
+    const ring = (x, y, hue, big) => { rings.push({ x, y, r: 0, hue, big }); if (rings.length > 8) rings.shift(); };
+    const lift = (d, far) => {                             // height of a dot above its place, in pixels of the logo
+      if (T < 2.5) return -far * (1 - bounce(clamp((T - d * 0.24) / 0.9)));
+      if (T > OUT) return -far * clamp((T - OUT - d * 0.1) / 0.7) ** 3;
+      const b = (T - 2.5) % 2, q = (b - d * 0.26) / 0.55; return T - b + 1.3 < OUT && q > 0 && q < 1 ? -Math.sin(q * Math.PI) * 11 : 0;
+    };
+    return {
+      press(m) {                                           // knock the pixels loose; they find their way back
+        const x = (m.x - G.x) / G.u, y = (m.y - G.y) / G.u; ring(x, y, HUE[Math.floor(Math.random() * 3)], true);
+        P.forEach((p) => { const dx = p.gx - x, dy = p.gy - y, l = Math.hypot(dx, dy) || 1, k = 260 * Math.exp(-l / 34) * (0.5 + p.late); p.vx += dx / l * k + (p.late - 0.5) * 60; p.vy += dy / l * k - 40 * p.late; });
+        [293.66, 392, 587.33].forEach((n, i) => setTimeout(() => Sound.note(n, { dur: 0.5, vol: 0.1, type: 'triangle', force: m.live }), i * 70));
+      },
+      draw(c, w, h, t, dt, m, f) {
+        const u = Math.max(1.5, Math.round(f.r * 4 / TALL) / 2), d = Math.min(dt, 0.03); G = { x: Math.round(f.x - WIDE * u / 2), y: Math.round(f.y - TALL * u / 2), u };
+        const far = G.y / u + 24, quiet = (y) => f.floor && y > f.floor - 20 ? 0.22 : 1, X = (m.x - G.x) / u, Y = (m.y - G.y) / u;
+        T += dt; if (T > LAST) { T = 0; next = 0; hit = [-9, -9, -9]; P.forEach((p) => { if (p.dot < 0) p.on = 0; p.x = p.y = p.vx = p.vy = p.heat = 0; }); }
+        while (next < lands.length && T >= lands[next][0]) { const k = lands[next++][1]; hit[k] = T; ring(k * 25 + 10, 20, HUE[k], T < 2); }
+        rings.forEach((q) => { q.was = q.r; q.r += dt * 78; }); rings = rings.filter((q) => q.r * u < Math.hypot(w, h));
+        /* the grid behind: it only lights up where a ripple passes */
+        const gap = u * 4, sx = ((G.x % gap) + gap) % gap - gap, sy = ((G.y % gap) + gap) % gap - gap;
+        for (let y = sy; y < h + gap; y += gap) for (let x = sx; x < w + gap; x += gap) {
+          let a = 0, hue = INK; const gx = (x - G.x) / u, gy = (y - G.y) / u;
+          for (const q of rings) { const s = (Math.hypot(gx - q.x, gy - q.y) - q.r) / (q.big ? 9 : 5); if (s > 2.4 || s < -2.4) continue; const v = Math.exp(-s * s) * Math.max(0.12, 1 - q.r / (q.big ? 190 : 120)); if (v > a) { a = v; hue = q.hue; } }
+          const z = u * (0.5 + a * 1.9); c.globalAlpha = (0.09 + a * 0.75) * quiet(y); c.fillStyle = a > 0.05 ? hue : INK; c.fillRect(x + (u - z) / 2, y + (u - z) / 2, z, z);
+        }
+        const up = [0, 1, 2].map((k) => lift(k, far)), flat = hit.map((at) => { const s = T - at; return s >= 0 && s < 0.5 && T < OUT ? 0.2 * Math.exp(-s * 9) : 0; }), px = u - Math.max(0.5, u * 0.12);
+        for (const p of P) {
+          const name = p.dot < 0;
+          if (name) for (const q of rings) {
+            const l = Math.hypot(p.gx - q.x, p.gy - q.y); if (l < q.was || l >= q.r) continue;                     // the front has just passed
+            if (T < OUT) p.on = Math.max(p.on, 0.01); p.heat = 1; p.hue = q.hue; p.vy += q.big ? 34 : 22;
+          }
+          if (p.on) p.on = Math.min(1, p.on + dt * 5); p.heat *= Math.exp(-dt * 3.4);
+          if (!m.ghost && m.speed > 30) { const dx = p.gx + p.x - X, dy = p.gy + p.y - Y, l = Math.hypot(dx, dy) || 1; if (l < 11) { const k = (1 - l / 11) * Math.min(m.speed, 900) * 2.4 * d; p.vx += dx / l * k; p.vy += dy / l * k; } }
+          const s = T - OUT - p.late * 0.45;
+          if (name && s > 0) p.vy += 420 * d; else { p.vx += (-p.x * 90 - p.vx * 10) * d; p.vy += (-p.y * 90 - p.vy * 10) * d; }      // at the end the name falls away
+          p.x += p.vx * d; p.y += p.vy * d; if (!p.on) continue;
+          let gx = p.gx, gy = p.gy; if (!name) { const k = flat[p.dot], mid = p.dot * 25 + 9.5; gx = mid + (gx - mid) * (1 + k); gy = 19 + (gy - 19) * (1 - k) + up[p.dot]; }
+          const z = px * (name ? p.on : 1), x = G.x + (gx + p.x) * u + (u - z) / 2, y = G.y + (gy + p.y) * u + (u - z) / 2; if (y > h || y < -u) continue;
+          const q = name && s > 0 ? quiet(y) : 1; c.globalAlpha = q; c.fillStyle = name ? INK : HUE[p.dot]; c.fillRect(x, y, z, z);
+          if (name && p.heat > 0.04) { c.globalAlpha = p.heat * q; c.fillStyle = p.hue; c.fillRect(x, y, z, z); }
+        }
+        c.globalAlpha = 1;
       }
     };
   };
