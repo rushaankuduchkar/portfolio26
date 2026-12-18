@@ -105,12 +105,14 @@ h2 i { font-weight: 250; letter-spacing: -.045em; }
 .js .index-list { position: relative; overflow: clip; border-radius: 0 0 16px 16px; transition: height .7s var(--out); }
 .index-list a { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 20px; background: var(--c, var(--line)); }
 .index-list span { font-weight: 600; letter-spacing: -.04em; } .index-list em { font-style: normal; }
-.js .index-list li { position: absolute; inset: 0 0 auto; height: calc(var(--strip) + var(--body) + 24px); will-change: transform; }
-.js .index-list a { display: grid; grid-template: var(--strip) calc(var(--body) - var(--foot)) var(--foot) / minmax(0, 1fr) auto; gap: 0 20px; padding: 0 clamp(10px, 1vw, 14px); height: 100%; border-radius: 16px 16px 0 0; background: var(--c); color: #0b0b0b; box-shadow: 0 -1px 0 rgba(9, 9, 9, .55), 0 -14px 34px rgba(0, 0, 0, .2); outline-offset: -5px; }
+.js .index-list li { position: absolute; inset: 0 0 auto; height: calc(var(--strip) + var(--body) + 24px + var(--tab, 0px)); will-change: transform; }
+.js .index-list a { position: relative; display: grid; grid-template: var(--strip) calc(var(--body) - var(--foot)) var(--foot) / minmax(0, 1fr) auto; gap: 0 20px; padding: 0 clamp(10px, 1vw, 14px); height: 100%; border-radius: 16px 16px 0 0; background: var(--c); color: #0b0b0b; box-shadow: 0 -1px 0 rgba(9, 9, 9, .55), 0 -14px 34px rgba(0, 0, 0, .2); outline-offset: -5px; }
 .js .index-list a:focus-visible { outline-color: #0b0b0b; }
 .js .index-list span { font-size: calc(var(--strip) * .48); line-height: 1.1; font-weight: 560; letter-spacing: -.045em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 .1em .06em .16em; transition: translate .6s var(--out), font-variation-settings .6s var(--out); }
 .js .index-list em { justify-self: end; font-size: 15px; white-space: nowrap; padding-right: 6px; }
 .js .index-list .open span { translate: .25em 0; font-variation-settings: 'wght' 760; }
+.mark { position: absolute; bottom: calc(100% - 1px); left: calc(16px + (min(100%, 720px) - 32px) * var(--at)); translate: calc(var(--at) * -100%) 0; height: var(--tab); padding: 0 14px; display: grid; place-items: center; border-radius: 10px 10px 0 0; background: var(--c); box-shadow: 0 -1px 0 rgba(9, 9, 9, .55); color: #0b0b0b; font-style: normal; font-weight: 600; font-size: max(13px, calc(var(--tab) * .48)); line-height: 1; white-space: nowrap; transform-origin: 50% 100%; transform: scaleY(0); opacity: 0; transition: transform .5s var(--out), opacity .2s; }
+.marked .mark { transform: none; opacity: 1; } .js .index-list li:not(.open) canvas { opacity: 0; transition: opacity .2s .5s; }
 .index-list canvas { grid-column: 1 / -1; align-self: start; width: 100%; height: 100%; border-radius: 8px; background: var(--paper); }
 .index-list { --foot: 68px; } .sheet-line { align-self: center; padding: 0 .2em 0 8px; line-height: 1.32; max-width: 62ch; text-wrap: pretty; }
 .sheet-go { align-self: center; justify-self: end; padding: 9px 18px; border-radius: 99px; background: #0b0b0b; color: var(--bone); font-weight: 600; font-size: 15px; white-space: nowrap; transition: background .3s, color .3s; } @media (hover: hover) { .index-list a:hover .sheet-go { background: var(--bone); color: #0b0b0b; } }

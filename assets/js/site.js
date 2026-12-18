@@ -81,7 +81,7 @@ const TUNE = {
   }
 
   /* ================= index: a stack of sheets that riffles open ================= */
-  const pile = track($('#index-list')), K = { strip: 60, body: 380, open: 2, moving: true };
+  const pile = track($('#index-list')), K = { strip: 60, body: 380, open: 2, moving: true, all: true };
   const cards = $$('li', pile).map((li, i) => {
     const w = WORLDS[i], a = $('a', li), c = el('canvas'); li.style.setProperty('--c', w.color); li.style.setProperty('--paper', w.paper); c.setAttribute('aria-hidden', 'true'); a.append(c, el('p', 'sheet-line', esc(w.line)), el('b', 'sheet-go', 'Open project'));
     const card = { li, a, c, w, i, y: 0, v: 0, x: 0, vx: 0, off: false, stage: null };
@@ -91,6 +91,11 @@ const TUNE = {
     c.addEventListener('pointermove', (e) => card.stage && card.stage.move(e.offsetX, e.offsetY));
     return card;
   });
+  $$('[data-filter]').slice(1).forEach((b, n, all) => {          // marker tabs: the first sheet of every topic, shown under Everything
+    const c = cards.find((k) => k.li.dataset.cat === b.dataset.filter); if (!c) return;
+    const t = el('i', 'mark', esc(b.textContent)); t.style.setProperty('--at', n / Math.max(1, all.length - 1)); c.a.append(t); c.mark = true;
+  });
+  pile.classList.add('marked');
   function openCard(i) {
     if (cards[i].off || (K.open === i && cards[i].stage)) return; K.open = i; K.moving = true; const k = cards[i];
     cards.forEach((c) => c.li.classList.toggle('open', c.i === i)); if (!k.stage) k.stage = live(k.w, k.c);
@@ -99,9 +104,10 @@ const TUNE = {
   }
   function sizePile() {
     K.strip = Math.round(clamp(vh * 0.068, 50, 78)); K.body = Math.round(clamp(vh * 0.6, 250, Math.min(vw * 0.86 + 92, 660))); pile.style.setProperty('--strip', K.strip + 'px'); pile.style.setProperty('--body', K.body + 'px');
+    K.tab = Math.round(K.strip * 0.5); pile.style.setProperty('--tab', K.tab + 'px');
     cards.forEach((c) => { if (c.stage) c.stage.resize(); }); K.moving = true; placePile(); if (calm) { cards[K.open].stage ? runPile(1) : openCard(K.open); }
   }
-  function placePile() { let y = 0; cards.forEach((c) => { c.to = y; if (!c.off) y += K.strip + (c.i === K.open ? K.body : 0); }); pile.style.height = y + 'px'; }
+  function placePile() { let y = 0; cards.forEach((c) => { if (c.mark && K.all) y += y ? Math.round(K.tab * 0.8) : K.tab; c.to = y; if (!c.off) y += K.strip + (c.i === K.open ? K.body : 0); }); pile.style.height = y + 'px'; }
   function runPile(dt) {
     const top = cards[K.open]; if (!top.stage) return openCard(K.open); if (calm) for (let i = 0; i < 160; i++) top.stage.frame(0.03); else top.stage.frame(dt);
     if (!K.moving) return; placePile(); let far = 0; const h = Math.min(dt, 0.034) / 2;
@@ -113,7 +119,7 @@ const TUNE = {
     K.moving = far > 0.1;
   }
   $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
-    const f = b.dataset.filter; $$('[data-filter]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
+    const f = b.dataset.filter; K.all = f === 'all'; pile.classList.toggle('marked', K.all); $$('[data-filter]').forEach((o) => o.setAttribute('aria-pressed', String(o === b)));
     cards.forEach((c) => { c.off = f !== 'all' && c.li.dataset.cat !== f; c.a.tabIndex = c.off ? -1 : 0; c.li.toggleAttribute('aria-hidden', c.off); if (c.off) c.li.setAttribute('aria-hidden', 'true'); });
     const left = cards.filter((c) => !c.off); $('#count').textContent = f === 'all' ? `${left.length} projects, 2022–2026` : `${left.length} project${left.length === 1 ? '' : 's'}`; K.moving = true;
     if (cards[K.open].off) openCard(left[0].i); else if (calm) runPile(1);
