@@ -194,6 +194,15 @@ const TUNE = {
     if (images.some((i) => i.wide)) return images;
     return images.map((im, i) => ({ ...im, wide: !im.small && (i === 0 || (i === images.length - 1 && i % 2 === 1)) }));
   }
+  /* films play in place, one at a time. Motion Graphics sorts them into parts, and its clients jump to their moment in the films */
+  const frameHtml = (f) => `<div class="film-frame" data-film="${esc(f.id || '')}"><video src="${f.src}" poster="${f.poster}" preload="none" playsinline aria-label="${esc(f.title)}"></video><button type="button" class="film-go" aria-label="Play ${esc(f.title)}">Play<br>the film</button></div>`;
+  const filmHtml = (f) => `<section class="film${f.tall ? ' tall' : ''}"><div class="film-copy"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><p class="film-time">${esc(f.length)}, with sound</p></div>${frameHtml(f)}</section>`;
+  const recapHtml = (f) => `<figure class="recap">${frameHtml(f)}<figcaption><h4>${esc(f.title)}</h4><p>${esc(f.text)}</p><p class="film-time">${esc(f.length)}, with sound</p></figcaption></figure>`;
+  const partHtml = (p, w) => {
+    const names = Object.fromEntries(w.parts.flatMap((q) => [...(q.films || []), ...(q.recaps || [])]).map((f) => [f.id, f.title]));
+    const moment = (n, [id, t, what]) => `<button type="button" class="moment" data-film="${id}" data-t="${t}" aria-label="${esc(`${what} for ${n}: play it in the ${names[id]}`)}">${esc(what)}</button>`;
+    return `<section class="part" aria-labelledby="part-${p.id}"><header class="part-head"><h3 id="part-${p.id}">${esc(p.title)}</h3><p>${esc(p.text)}</p></header>${(p.films || []).map(filmHtml).join('')}${p.recaps ? `<div class="recaps">${p.recaps.map(recapHtml).join('')}</div>` : ''}${p.clients ? `<ul class="clients">${p.clients.map(([n, at]) => `<li><b>${esc(n)}</b><span>${at.map((a) => moment(n, a)).join('')}</span></li>`).join('')}</ul>` : ''}</section>`;
+  };
   const brandHtml = (b) => `<section class="brand" aria-label="Brand identity">
         <div class="brand-logo"><figure><img src="${b.logo}" alt="The logo in full: mark and name" width="803" height="964"></figure><div><h3>${esc(b.title)}</h3>${b.text.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
         <div class="brand-colors">${b.colors.map(([n, hex, p], i) => `<div style="background:${hex};color:${i ? '#fff' : '#0b0b0b'}"><h4>${esc(n)}</h4><code>${hex}</code><p>${esc(p)}</p></div>`).join('')}</div>
@@ -261,7 +270,7 @@ const TUNE = {
     const at = (e) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     cv.addEventListener('pointermove', (e) => mine.move(...at(e)));
     cv.addEventListener('pointerdown', (e) => { if (e.button) return; mine.press(...at(e)); cv.setPointerCapture(e.pointerId); });
-    ['pointerup', 'pointercancel'].forEach((v) => cv.addEventListener(v, () => mine.lift()));
+    ['pointerup', 'pointercancel'].forEach((v) => cv.addEventListener(v, () => mine.lift(v === 'pointercancel')));
     caseIO = new IntersectionObserver((es) => es.forEach((e) => { stageSeen = e.isIntersecting; $('.case-bar').classList.toggle('on', !e.isIntersecting); }), { root: box }); caseIO.observe(sec);
   }
   function build(w) {
@@ -282,7 +291,7 @@ const TUNE = {
       ${w.steps ? `<div class="steps${w.steps.length === 4 ? ' four' : ''}">${w.steps.map(([h, t]) => `<div><h4>${esc(h)}</h4><p>${esc(t)}</p></div>`).join('')}</div>` : ''}
       ${w.note ? `<p class="case-note">${esc(w.note)}</p>` : ''}
       ${w.video ? `<a class="video" href="https://www.youtube.com/watch?v=${w.video.id}" target="_blank" rel="noopener noreferrer"><img src="${w.video.poster}" alt=""><span>Play<br>the film</span></a>` : ''}
-      ${w.films ? `<div class="films">${w.films.map((f) => `<section class="film${f.tall ? ' tall' : ''}"><div class="film-copy"><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p><p class="film-time">${esc(f.length)}, with sound</p></div><div class="film-frame"><video src="${f.src}" poster="${f.poster}" preload="none" playsinline aria-label="${esc(f.title)}"></video><button type="button" class="film-go" aria-label="Play ${esc(f.title)}">Play<br>the film</button></div></section>`).join('')}</div>` : ''}
+      ${w.films ? `<div class="films">${w.films.map(filmHtml).join('')}</div>` : ''}${w.parts ? w.parts.map((p) => partHtml(p, w)).join('') : ''}
       ${w.gifts ? `<div class="gallery lead">${shotHtml(shots[0], 0)}</div>${scaleHtml(w)}${w.gifts.map(giftHtml).join('')}` : w.images.length ? `<div class="gallery${w.trio ? ' trio' : ''}">${shots.map(shotHtml).join('')}</div>` : ''}
       ${w.link ? `<p class="case-link"><a href="${w.link[0]}" target="_blank" rel="noopener noreferrer"><span>${esc(w.link[1])}</span><span aria-hidden="true">↗</span></a></p>` : ''}
       ${next}`;
@@ -296,7 +305,7 @@ const TUNE = {
       const still = () => { if (calm) for (let i = 0; i < 3; i++) st.frame(0.016); };
       host.addEventListener('pointermove', (e) => { st.move(...at(e)); if (st.scene.over) cv.style.cursor = st.scene.over(...at(e)) ? 'pointer' : 'default'; still(); });
       cv.addEventListener('pointerdown', (e) => { st.press(...at(e)); if (e.pointerType === 'mouse' || host.classList.contains('draws')) cv.setPointerCapture(e.pointerId); still(); });
-      ['pointerup', 'pointercancel'].forEach((v) => cv.addEventListener(v, () => { st.lift(); still(); }));
+      ['pointerup', 'pointercancel'].forEach((v) => cv.addEventListener(v, () => { st.lift(v === 'pointercancel'); still(); }));
       if (calm) for (let i = 0; i < 160; i++) st.frame(0.03); return st;
     };
     const words = $('.case-top', heroEl); stage = wire(heroEl, $('canvas', heroEl), { floor: () => words.offsetTop }); panel = wire(side, $('canvas', side), { centred: true });
@@ -315,7 +324,13 @@ const TUNE = {
     caseIO.observe(heroEl); caseIO.observe(side); $$('.shot, [data-count]', box).forEach((s) => caseIO.observe(s));
     if (w.gifts) wireSpins();
     const films = $$('.film-frame', box);                // films play in place, one at a time
-    films.forEach((fr) => { const m = $('video', fr); $('.film-go', fr).addEventListener('click', () => { fr.classList.add('on'); m.controls = true; m.focus({ preventScroll: true }); m.play().catch(() => {}); }); m.addEventListener('play', () => films.forEach((o) => { if (o !== fr) $('video', o).pause(); })); });
+    const roll = (fr, t) => {
+      const m = $('video', fr); fr.classList.add('on'); m.controls = true; m.focus({ preventScroll: true });
+      if (t !== undefined) { try { m.currentTime = t; } catch (e) {} if (m.readyState < 1) m.addEventListener('loadedmetadata', () => { if (Math.abs(m.currentTime - t) > 0.4) m.currentTime = t; }, { once: true }); }
+      m.play().catch(() => {});
+    };
+    films.forEach((fr) => { const m = $('video', fr); $('.film-go', fr).addEventListener('click', () => roll(fr)); m.addEventListener('play', () => films.forEach((o) => { if (o !== fr) $('video', o).pause(); })); });
+    $$('.moment', box).forEach((b) => b.addEventListener('click', () => { const fr = films.find((o) => o.dataset.film === b.dataset.film); if (!fr) return; roll(fr, +b.dataset.t); fr.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }));
     const v = $('.video', box);
     if (v && location.protocol !== 'file:') v.addEventListener('click', (e) => { e.preventDefault(); const d = el('div', 'video', `<iframe src="https://www.youtube-nocookie.com/embed/${w.video.id}?autoplay=1&playsinline=1" title="${esc(w.title)} project video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`); v.replaceWith(d); });
     wireNext();

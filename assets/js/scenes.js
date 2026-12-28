@@ -1,7 +1,8 @@
 /* ------------------------------------------------------------------
    THIRTEEN LIVING SCENES, one per world.
 
-   Each scene is a function returning { draw, press?, modes? }
+   Each scene is a function returning { draw, press?, lift?, modes? }
+     lift(cancel)  cancel is true when the press turned into a scroll
      draw(c, w, h, t, dt, m, f)
        m  pointer: x, y, dx, dy, speed (px/s), still (s), down
        f  focal point of the composition: x, y, r
@@ -532,131 +533,113 @@
     };
   };
 
-  /* 12  The Threedot Designs logo in pixels. Three dots drop in, and every landing sends a ripple that builds the name. */
+  /* 12  A motion path, the way an animator sees it: keyframes, easing, and the spacing of the frames between them.
+         A shape travels the loop, changing form at every keyframe. Click to change the easing; drag to draw a new path.
+         Left alone, a drawn path eases back into the figure of eight. */
   S['motion-graphics'] = () => {
-    const SOON = WORLDS.find((w) => w.id === 'motion-graphics').soon;       // until the films are up, the pixels spell "going live soon"
-    const NAME = SOON ? [
-      '....................##............................##..##',
-      '....................##............................##..##',
-      '..................................................##',
-      '..................................................##',
-      '########..########..##..########..########........##..##..##......##..########',
-      '########..########..##..########..########........##..##..##......##..########',
-      '##....##..##....##..##..##....##..##....##........##..##..##......##..##....##',
-      '##....##..##....##..##..##....##..##....##........##..##..##......##..##....##',
-      '##....##..##....##..##..##....##..##....##........##..##..##......##..########',
-      '##....##..##....##..##..##....##..##....##........##..##..##......##..########',
-      '##....##..##....##..##..##....##..##....##........##..##....##..##....##',
-      '##....##..##....##..##..##....##..##....##........##..##....##..##....##',
-      '########..########..##..##....##..########........##..##......##......########',
-      '########..########..##..##....##..########........##..##......##......########',
-      '......##................................##',
-      '......##................................##',
-      '########..........................########',
-      '########..........................########',
-      '',
-      '',
-      '########..########..########..########',
-      '########..########..########..########',
-      '##........##....##..##....##..##....##',
-      '##........##....##..##....##..##....##',
-      '########..##....##..##....##..##....##',
-      '########..##....##..##....##..##....##',
-      '......##..##....##..##....##..##....##',
-      '......##..##....##..##....##..##....##',
-      '########..########..########..##....##',
-      '########..########..########..##....##'
-    ] : [                                         // threedot / designs, one character per pixel, starting at row 26 of the logo
-      '.......####.................................................####',
-      '...#.....##...................................................##..................#',
-      '..##.....##...................................................##.................##',
-      '..##.....##...................................................##.................##',
-      '.#####...##.####....###..###...#####.......######.......#####.##.....######....#####',
-      '.#####...########...########.####.###.....###..###.....#########....########...#####',
-      '..##.....###...##.....###....##.....##...###....###...###....###...###....###....##',
-      '..##.....##....##.....##....###......##..##......##..###......##...##......##....##',
-      '..##.....##....##.....##....###########..##########..##.......##...##......###...##',
-      '..##.....##....##.....##....###########..##########..##.......##...##......###...##',
-      '..##.....##....##.....##....##...........##..........###......##...##......##....##',
-      '..##.....##....##.....##....###......#...###.....#....##.....###...###.....##....##',
-      '..##....###....###...###.....###...###....###...###...####..####....###..####....##',
-      '..####.######..####.######....#######......#######.....######.####...#######.....###',
-      '',
-      '',
-      '',
-      '',
-      '',
-      '.......####...........................##',
-      '.......####...........................##',
-      '.........##',
-      '.........##',
-      '.........##',
-      '...########.....#######.....#######..###.....######.####.#########....#######',
-      '..###..####....###...###...##...###..###....####.######..######.###...##..###',
-      '.###....###....##.....##...##....##...##....##.....###....###....##..##....##',
-      '.##......##...###......##..###........##...###......##....##.....##...###',
-      '.##......##...###########..#######....##...##.......##....##.....##...#######',
-      '.##......##...###............######...##...##.......##....##.....##.....#####',
-      '.##......##...###..........#.....##...##...###.....###....##.....##...#....###',
-      '.###....###....##......##..##....##...##....##.....###....##.....##..###....##',
-      '..###########..####.####...########..#####..##########...#####...###.#########',
-      '...#####.####....######....#######...#####...######.##...#####...###.########',
-      '....................................................##',
-      '...................................................###',
-      '.............................................#....###',
-      '.............................................#######',
-      '..............................................####'
+    const INK = '#141414', PINK = '#ff8c9c', RED = '#d01a22', MOVE = 0.62, HOLD = 0.2, SEG = MOVE + HOLD, PTS = 72, SKINS = 5, GAP = 0.055;
+    const EASE = [
+      ['Ease in and out', (u) => (u < 0.5 ? 4 * u * u * u : 1 - (2 - 2 * u) ** 3 / 2)],
+      ['Overshoot', (u) => 1 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2],
+      ['Bounce', (u) => { const n = 7.5625, d = 2.75; return u < 1 / d ? n * u * u : u < 2 / d ? n * (u -= 1.5 / d) * u + 0.75 : u < 2.5 / d ? n * (u -= 2.25 / d) * u + 0.9375 : n * (u -= 2.625 / d) * u + 0.984375; }],
+      ['Linear', (u) => u]
     ];
-    const WIDE = 85, TALL = 66, TOP = 26, LAST = 13, OUT = LAST - 1.5, HUE = SOON ? ['#ff8c9c', '#ee4f5c', '#d01a22'] : ['#0070ba', '#f6921c', '#eb1c24'], INK = '#111111', DISC = 10;
-    const P = [], put = (x, y, dot) => P.push({ gx: x, gy: y, dot, x: 0, y: 0, vx: 0, vy: 0, on: dot < 0 ? 0 : 1, heat: 0, hue: HUE[0], late: hash(x, y) });
-    for (let d = 0; d < 3; d++) for (let y = 0; y < 20; y++) for (let x = 0; x < 20; x++) if (Math.hypot(x - 9.5, y - 9.5) < DISC) put(d * 25 + x, y, d);
-    NAME.forEach((row, y) => [...row].forEach((k, x) => { if (k === '#') put(x, y + TOP, -1); }));
-    const lands = []; for (let d = 0; d < 3; d++) lands.push([d * 0.24 + 0.33, d]);         // when each dot touches down
-    for (let b = 2.5; b + 1.3 < OUT; b += 2) for (let d = 0; d < 3; d++) lands.push([b + d * 0.26 + 0.55, d]);
-    lands.sort((a, b) => a[0] - b[0]);
-    const bounce = (q) => { const n = 7.5625; return q < 0.3636 ? n * q * q : q < 0.7273 ? n * (q -= 0.5455) * q + 0.75 : q < 0.9091 ? n * (q -= 0.8182) * q + 0.9375 : n * (q -= 0.9545) * q + 0.984375; };
-    let T = 0, next = 0, rings = [], G = { x: 0, y: 0, u: 5 }, hit = [-9, -9, -9];
-    const ring = (x, y, hue, big) => { rings.push({ x, y, r: 0, hue, big }); if (rings.length > 8) rings.shift(); };
-    const lift = (d, far) => {                             // height of a dot above its place, in pixels of the logo
-      if (T < 2.5) return -far * (1 - bounce(clamp((T - d * 0.24) / 0.9)));
-      if (T > OUT) return -far * clamp((T - OUT - d * 0.1) / 0.7) ** 3;
-      const b = (T - 2.5) % 2, q = (b - d * 0.26) / 0.55; return T - b + 1.3 < OUT && q > 0 && q < 1 ? -Math.sin(q * Math.PI) * 11 : 0;
+    const EIGHT = [0, 1, 2, 3, 4, 5].map((k) => { const a = k * Math.PI / 3, s = Math.sin(a), q = 1 + s * s; return [1.5 * Math.cos(a) / q, 2 * s * Math.cos(a) / q]; });
+    const radii = (n, a) => Array.from({ length: PTS }, (_, i) => (n ? a / Math.cos(((i / PTS) * TAU) % (TAU / n) - Math.PI / n) : 1));
+    const SHAPES = [radii(0), radii(4, 0.82), radii(3, 0.6)];          // circle, square, triangle: a radius for every angle, so any two can blend
+    const key = ([x, y], at = [x, y]) => ({ hx: x, hy: y, x: at[0], y: at[1], vx: 0, vy: 0, pop: 0 });
+    let K = EIGHT.map((p) => key(p)), mode = 0, life = 0, landed = -1, word = 1, custom = false, idle = 0, start = null, line = null, gone = null, fade = 0, hand = null;
+    const at = (s) => {                                     // a smooth closed curve through the keyframes
+      const n = K.length, i = Math.floor(s), u = s - i, P = (k) => K[(((i + k) % n) + n) % n], a = P(-1), b = P(0), c = P(1), d = P(2);
+      const cr = (p0, p1, p2, p3) => 0.5 * (2 * p1 + (p2 - p0) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (3 * p1 - p0 - 3 * p2 + p3) * u * u * u);
+      return [cr(a.x, b.x, c.x, d.x), cr(a.y, b.y, c.y, d.y)];
     };
+    const when = (time) => { const n = K.length, L = n * SEG, q = ((time % L) + L) % L, i = Math.min(n - 1, Math.floor(q / SEG)), u = clamp((q - i * SEG) / MOVE); return { i, u, p: EASE[mode][1](u), q, L }; };
+    const body = (c, x, y, R, i, p, dir, s) => {             // the travelling shape, blended between two keyframes and stretched along its speed
+      const n = K.length, A = SHAPES[i % 3], B = SHAPES[((i + 1) % n) % 3], k = clamp(p), turn = ((i + p) * TAU) / n - Math.PI / 2, cs = Math.cos(dir), sn = Math.sin(dir);
+      c.beginPath();
+      for (let j = 0; j < PTS; j++) {
+        const t = (j / PTS) * TAU + turn, r = mix(A[j], B[j], k) * R, px = Math.cos(t) * r, py = Math.sin(t) * r, a = (px * cs + py * sn) * s, b = (py * cs - px * sn) / s;
+        if (j) c.lineTo(x + a * cs - b * sn, y + a * sn + b * cs); else c.moveTo(x + a * cs - b * sn, y + a * sn + b * cs);
+      }
+      c.closePath();
+    };
+    const diamond = (c, x, y, s) => { c.beginPath(); c.moveTo(x, y - s); c.lineTo(x + s, y); c.lineTo(x, y + s); c.lineTo(x - s, y); c.closePath(); };
+    const along = (pts, d) => {                             // the point a distance d along a drawn line
+      for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (d <= l || i === pts.length - 1) { const k = l ? clamp(d / l) : 0; return [mix(a[0], b[0], k), mix(a[1], b[1], k)]; } d -= l; }
+      return pts[0];
+    };
+    const chime = (notes, vol) => notes.forEach((n, i) => setTimeout(() => Sound.note(n, { dur: 0.5, vol, type: 'triangle', force: hand && hand.live }), i * 80));
     return {
-      press(m) {                                           // knock the pixels loose; they find their way back
-        const x = (m.x - G.x) / G.u, y = (m.y - G.y) / G.u; ring(x, y, HUE[Math.floor(Math.random() * 3)], true);
-        P.forEach((p) => { const dx = p.gx - x, dy = p.gy - y, l = Math.hypot(dx, dy) || 1, k = 260 * Math.exp(-l / 34) * (0.5 + p.late); p.vx += dx / l * k + (p.late - 0.5) * 60; p.vy += dy / l * k - 40 * p.late; });
-        [293.66, 392, 587.33].forEach((n, i) => setTimeout(() => Sound.note(n, { dur: 0.5, vol: 0.1, type: 'triangle', force: m.live }), i * 70));
+      press(m) { hand = m; start = [m.x, m.y]; line = null; },
+      lift(cancel) {
+        if (!cancel && line && line.length > 5) {
+          const len = line.reduce((s, p, i) => (i ? s + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0), 0);
+          if (len > 0.8) {                                    // a new path: keyframes spaced evenly along the stroke, closing the loop
+            const n = Math.round(clamp(len / 0.7, 3, 8)), shut = Math.hypot(line[0][0] - line[line.length - 1][0], line[0][1] - line[line.length - 1][1]) < 0.35;
+            K = Array.from({ length: n }, (_, j) => key(along(line, (len * j) / (shut ? n : n - 1))));
+            life = 0; landed = -1; custom = true; idle = 0; gone = line; fade = 1; chime([392, 523.25, 659.25], 0.08);
+          }
+        } else if (!cancel && start && !line) { mode = (mode + 1) % EASE.length; word = 0; chime([SCALE[2 + mode * 2]], 0.09); }
+        start = null; line = null;
       },
       draw(c, w, h, t, dt, m, f) {
-        const u = Math.max(1.5, Math.round(f.r * 4 / TALL) / 2), d = Math.min(dt, 0.03); G = { x: Math.round(f.x - WIDE * u / 2), y: Math.round(f.y - TALL * u / 2), u };
-        const far = G.y / u + 24, quiet = (y) => f.floor && y > f.floor - 20 ? 0.22 : 1, X = (m.x - G.x) / u, Y = (m.y - G.y) / u;
-        T += dt; if (T > LAST) { T = 0; next = 0; hit = [-9, -9, -9]; P.forEach((p) => { if (p.dot < 0) p.on = 0; p.x = p.y = p.vx = p.vy = p.heat = 0; }); }
-        while (next < lands.length && T >= lands[next][0]) { const k = lands[next++][1]; hit[k] = T; ring(k * 25 + 10, 20, HUE[k], T < 2); }
-        rings.forEach((q) => { q.was = q.r; q.r += dt * 78; }); rings = rings.filter((q) => q.r * u < Math.hypot(w, h));
-        /* the grid behind: it only lights up where a ripple passes */
-        const gap = u * 4, sx = ((G.x % gap) + gap) % gap - gap, sy = ((G.y % gap) + gap) % gap - gap;
-        for (let y = sy; y < h + gap; y += gap) for (let x = sx; x < w + gap; x += gap) {
-          let a = 0, hue = INK; const gx = (x - G.x) / u, gy = (y - G.y) / u;
-          for (const q of rings) { const s = (Math.hypot(gx - q.x, gy - q.y) - q.r) / (q.big ? 9 : 5); if (s > 2.4 || s < -2.4) continue; const v = Math.exp(-s * s) * Math.max(0.12, 1 - q.r / (q.big ? 190 : 120)); if (v > a) { a = v; hue = q.hue; } }
-          const z = u * (0.5 + a * 1.9); c.globalAlpha = (0.09 + a * 0.75) * quiet(y); c.fillStyle = a > 0.05 ? hue : INK; c.fillRect(x + (u - z) / 2, y + (u - z) / 2, z, z);
+        const d = Math.min(dt, 0.03), r = f.r, X = (m.x - f.x) / r, Y = (m.y - f.y) / r, quiet = (y) => (f.floor && f.x < w * 0.6 && y > f.floor - 24 ? 0.2 : 1);   // hush only where the title sits under the piece
+        life += dt; word = Math.min(1, word + dt * 3);
+        /* drawing: a press that travels becomes a stroke */
+        if (m.down && start) {
+          if (!line && Math.hypot(m.x - start[0], m.y - start[1]) > 12) line = [[(start[0] - f.x) / r, (start[1] - f.y) / r]];
+          if (line) { const l = line[line.length - 1]; if (Math.hypot(X - l[0], Y - l[1]) > 0.03) line.push([X, Y]); }
         }
-        const up = [0, 1, 2].map((k) => lift(k, far)), flat = hit.map((at) => { const s = T - at; return s >= 0 && s < 0.5 && T < OUT ? 0.2 * Math.exp(-s * 9) : 0; }), px = u - Math.max(0.5, u * 0.12);
-        for (const p of P) {
-          const name = p.dot < 0;
-          if (name) for (const q of rings) {
-            const l = Math.hypot(p.gx - q.x, p.gy - q.y); if (l < q.was || l >= q.r) continue;                     // the front has just passed
-            if (T < OUT) p.on = Math.max(p.on, 0.01); p.heat = 1; p.hue = q.hue; p.vy += q.big ? 34 : 22;
+        if (custom && m.ghost) { idle += dt; if (idle > 16) { const n = K.length; K = EIGHT.map((p, k) => key(p, at((k * n) / EIGHT.length))); custom = false; landed = -1; } } else idle = 0;
+        /* the keyframes lean towards the hand, then spring home */
+        const near = !line && m.x > 0 && m.y > 0 && m.x < w && m.y < h, pull = m.ghost ? 0.22 : 0.38;
+        K.forEach((k) => {
+          let tx = k.hx, ty = k.hy;
+          if (near) { const g = Math.exp(-((X - k.hx) ** 2 + (Y - k.hy) ** 2) / 0.45); tx += (X - k.hx) * pull * g; ty += (Y - k.hy) * pull * g; }
+          k.vx += ((tx - k.x) * 80 - k.vx * 11) * d; k.vy += ((ty - k.y) * 80 - k.vy * 11) * d; k.x += k.vx * d; k.y += k.vy * d; k.pop *= Math.exp(-dt * 4);
+        });
+        const n = K.length, E = EASE[mode][1], P = (s) => { const [x, y] = at(s); return [f.x + x * r, f.y + y * r]; }, now = when(life);
+        if (now.u >= 1 && landed !== now.i) { landed = now.i; K[(now.i + 1) % n].pop = 1; }
+        if (now.u < 1 && landed === now.i) landed = -1;
+        /* the path, and the frames along it: close together where it eases, far apart where it rushes */
+        c.save(); c.setLineDash([3, 6]); c.lineWidth = 1.2; c.strokeStyle = INK; c.globalAlpha = 0.34; c.beginPath();
+        for (let k = 0; k <= n * 24; k++) { const [x, y] = P(k / 24); if (k) c.lineTo(x, y); else c.moveTo(x, y); }
+        c.stroke(); c.restore();
+        c.fillStyle = INK; c.globalAlpha = 0.5; const dot = Math.max(1.3, r * 0.012);
+        for (let i = 0; i < n; i++) for (let k = 1; k < 10; k++) { const [x, y] = P(i + E(k / 10)); disc(c, x, y, dot); c.fill(); }
+        K.forEach((k, i) => {
+          const x = f.x + k.x * r, y = f.y + k.y * r, s = Math.max(4.5, r * 0.04) * (1 + k.pop * 0.5);
+          if (k.pop > 0.03) { c.globalAlpha = k.pop * 0.5; c.strokeStyle = RED; c.lineWidth = 1.2; disc(c, x, y, s * (1.6 + (1 - k.pop) * 4)); c.stroke(); }
+          c.globalAlpha = 1; c.fillStyle = i === (now.i + 1) % n ? RED : INK; diamond(c, x, y, s); c.fill();
+        });
+        /* onion skins, then the shape itself */
+        const R = r * 0.15, here = (time) => { const q = when(time), [x, y] = P(q.i + q.p); return { ...q, x, y }; }, a = here(life), b = here(life - 1 / 60);
+        const vx = (a.x - b.x) * 60, vy = (a.y - b.y) * 60, dir = Math.atan2(vy, vx), stretch = 1 + clamp(Math.hypot(vx, vy) / (r * 11), 0, 0.42);
+        c.strokeStyle = PINK; c.lineWidth = 1.4;
+        for (let k = SKINS; k >= 1; k--) { if (life < k * GAP) continue; const g = here(life - k * GAP); c.globalAlpha = 0.55 * (1 - k / (SKINS + 1)); body(c, g.x, g.y, R, g.i, g.p, dir, 1); c.stroke(); }
+        c.globalAlpha = 1; c.fillStyle = PINK; body(c, a.x, a.y, R, a.i, a.p, dir, stretch); c.fill();
+        /* a stroke being drawn, and the last one fading as it becomes the path */
+        const stroke = (pts, alpha) => { c.globalAlpha = alpha; c.strokeStyle = INK; c.lineWidth = 2.2; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(f.x + x * r, f.y + y * r) : c.moveTo(f.x + x * r, f.y + y * r))); c.stroke(); };
+        if (line) stroke(line, 0.85);
+        if (gone && fade > 0) { fade -= dt * 1.6; stroke(gone, Math.max(0, fade) * 0.85); }
+        /* the timeline: every segment's easing as a curve, the keyframes on the line, and the playhead */
+        const tw = Math.min(w - 24, r * 3.2), tx = f.x - tw / 2, ty = f.y + r * 1.15, gh = r * 0.2, sw = tw / n, mw = (sw * MOVE) / SEG, q = quiet(ty);
+        if (ty + 14 < h) {
+          c.lineCap = 'butt'; c.lineJoin = 'miter'; c.strokeStyle = INK; c.lineWidth = 1; c.globalAlpha = 0.28 * q; c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + tw, ty); c.stroke();
+          for (let i = 0; i < n; i++) {
+            const x0 = tx + i * sw, curve = () => { c.beginPath(); c.moveTo(x0, ty); for (let k = 0; k <= 24; k++) c.lineTo(x0 + (k / 24) * mw, ty - clamp(E(k / 24), -0.3, 1.3) * gh); c.lineTo(x0 + sw, ty - gh); };
+            if (i === now.i) { curve(); c.lineTo(x0 + sw, ty); c.closePath(); c.globalAlpha = 0.3 * q; c.fillStyle = PINK; c.fill(); }
+            curve(); c.globalAlpha = (i === now.i ? 0.8 : 0.42) * q; c.lineWidth = 1.3; c.strokeStyle = INK; c.stroke();
+            c.globalAlpha = 0.85 * q; c.fillStyle = INK; diamond(c, x0, ty, 3.6); c.fill();
           }
-          if (p.on) p.on = Math.min(1, p.on + dt * 5); p.heat *= Math.exp(-dt * 3.4);
-          if (!m.ghost && m.speed > 30) { const dx = p.gx + p.x - X, dy = p.gy + p.y - Y, l = Math.hypot(dx, dy) || 1; if (l < 11) { const k = (1 - l / 11) * Math.min(m.speed, 900) * 2.4 * d; p.vx += dx / l * k; p.vy += dy / l * k; } }
-          const s = T - OUT - p.late * 0.45;
-          if (name && s > 0) p.vy += 420 * d; else { p.vx += (-p.x * 90 - p.vx * 10) * d; p.vy += (-p.y * 90 - p.vy * 10) * d; }      // at the end the name falls away
-          p.x += p.vx * d; p.y += p.vy * d; if (!p.on) continue;
-          let gx = p.gx, gy = p.gy; if (!name) { const k = flat[p.dot], mid = p.dot * 25 + 9.5; gx = mid + (gx - mid) * (1 + k); gy = 19 + (gy - 19) * (1 - k) + up[p.dot]; }
-          const z = px * (name ? p.on : 1), x = G.x + (gx + p.x) * u + (u - z) / 2, y = G.y + (gy + p.y) * u + (u - z) / 2; if (y > h || y < -u) continue;
-          const q = name && s > 0 ? quiet(y) : 1; c.globalAlpha = q; c.fillStyle = name ? INK : HUE[p.dot]; c.fillRect(x, y, z, z);
-          if (name && p.heat > 0.04) { c.globalAlpha = p.heat * q; c.fillStyle = p.hue; c.fillRect(x, y, z, z); }
+          const px = tx + (now.q / now.L) * tw; c.globalAlpha = q; c.strokeStyle = RED; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, ty + 7); c.lineTo(px, ty - gh * 1.3 - 4); c.stroke();
+          c.fillStyle = RED; disc(c, px, ty - clamp(now.p, -0.3, 1.3) * gh, 3.4); c.fill();
+          const fs = Math.round(clamp(r * 0.085, 11, 15)), base = ty - gh * 1.3 - 10, fr = Math.floor(now.q * 24);
+          c.font = `500 ${fs}px "DM Sans", sans-serif`; c.textBaseline = 'alphabetic'; c.fillStyle = INK;
+          c.textAlign = 'left'; c.globalAlpha = 0.85 * q * word; c.fillText(EASE[mode][0], tx, base + (1 - word) * 6);
+          c.textAlign = 'right'; c.globalAlpha = 0.5 * q; c.fillText(`00:${String(Math.floor(fr / 24)).padStart(2, '0')}:${String(fr % 24).padStart(2, '0')}`, tx + tw, base);
+          c.textAlign = 'left';
         }
         c.globalAlpha = 1;
       }
@@ -742,7 +725,7 @@
     }
     move(x, y) { this.in = [x, y]; this.touched = this.t; }
     press(x, y) { this.move(x, y); this.m.x = x; this.m.y = y; this.m.down = true; if (this.scene.press) this.scene.press(this.m); }
-    lift() { this.m.down = false; if (this.scene.lift) this.scene.lift(); }
+    lift(cancel) { this.m.down = false; if (this.scene.lift) this.scene.lift(cancel); }      // cancel: the press became a scroll
     frame(dt) {
       const m = this.m; this.t += dt;
       m.ghost = this.t - this.touched > 4 && !m.down; let tx = m.x, ty = m.y;

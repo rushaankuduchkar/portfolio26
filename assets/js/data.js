@@ -291,59 +291,126 @@ window.WORLDS = [
     ]
   },
   {
-    /* On hold. The full page is kept in assets/motion-graphics/when-live.js, which says how to bring it back. */
-    id: 'motion-graphics', title: 'Motion Graphics', kind: 'Going live soon', cat: 'Motion', soon: true,
-    thumb: 'assets/thumbs/motion-graphics-soon.jpg', alt: 'The words going live soon, drawn in pixels under three dots',
+    id: 'motion-graphics', title: 'Motion Graphics', kind: 'Brand films & recaps', cat: 'Motion',
+    thumb: 'assets/thumbs/motion-graphics.jpg', alt: 'A motion path in a figure of eight, with keyframes, frame spacing and a pink shape moving along it',
     color: '#ff8c9c', accent: '#d01a22', paper: '#ecebe4', ink: '#141414', light: true,
-    line: 'My brand films go live here soon, once my agency has uploaded them.',
-    intro: ['Going live', 'soon.'], hint: 'Click to knock the pixels loose, then watch them find home',
-    tags: ['Motion Graphics', 'Logo Animation', 'Brand Films'],
+    line: 'I make motion graphics at Threedot Designs: the studio’s own films, and films for its clients.',
+    intro: ['Design work,', 'set in motion.'], hint: 'Click to change the easing, or drag to draw a new path',
+    tags: ['Motion Graphics', 'Brand Films', 'Logo Animation', 'Recaps'],
     body: [
-      'The films for this page are finished. My agency is still to upload them, and they go live here as soon as that is done.',
-      'Until then, the pixels are yours to play with.'
+      'I make motion graphics at Threedot Designs, the design studio where I work. Some films tell the studio’s own story. Others take a year of its work, from social posts to exhibition stalls, and give every piece its own entrance.',
+      'For clients, I animate brand films, like the one that turns Allchem Lifescience into Axova. The studio’s films come first below, then the clients.'
+    ],
+    /* site.js: partHtml. Films play in place; a client's pieces jump to their moment in the recaps (t, in seconds) */
+    parts: [
+      {
+        id: 'threedot', title: 'Threedot Designs', text: 'The design studio where I work: the story of its name, a year in its office, and four recaps of its work.',
+        films: [
+          { id: 'brand', src: 'assets/motion-graphics/films/threedot-brand-film.mp4', poster: 'assets/motion-graphics/posters/threedot-brand-film.jpg', title: 'Threedot Brand Film', length: '2 minutes 12 seconds',
+            text: 'The story behind the name. Why three: the numbers 3, 6 and 9, and three as a sacred number in India. Why dots: a comma pauses, but three dots continue. Then the colours, the slab serif, and a triangle where every story starts with the client.' },
+          { id: 'office', src: 'assets/motion-graphics/films/threedot-office-recap-2026.mp4', poster: 'assets/motion-graphics/posters/threedot-office-recap-2026.jpg', title: '2026 Office Recap', length: '55 seconds', tall: true,
+            text: '“We didn’t do much this year,” it begins, then runs through a messy day of colour, a trip to Mount Abu, a special guest, sparklers, nine cakes and two new interns, both of them cats. Oh, and one small thing: India’s Best Design Studio 2026.' }
+        ],
+        recaps: [
+          { id: 'digital', src: 'assets/motion-graphics/films/threedot-digital-media-recap.mp4', poster: 'assets/motion-graphics/posters/threedot-digital-media-recap.jpg', title: 'Digital Media Recap', length: '1 minute 20 seconds',
+            text: 'Social media for twelve brands, then six websites, each one framed and set moving in turn.' },
+          { id: 'outdoor', src: 'assets/motion-graphics/films/threedot-outdoor-recap.mp4', poster: 'assets/motion-graphics/posters/threedot-outdoor-recap.jpg', title: 'Outdoor Recap', length: '1 minute 22 seconds',
+            text: 'Ten projects out in the world: hoardings and road signage, a plant signage system, office graphics and exhibition stalls.' },
+          { id: 'packaging', src: 'assets/motion-graphics/films/threedot-packaging-recap.mp4', poster: 'assets/motion-graphics/posters/threedot-packaging-recap.jpg', title: 'Packaging Recap', length: '1 minute 27 seconds',
+            text: 'Thirteen packs, from Amie’s jars and Muni’s ice cream tubs to Radhe Shyam’s cookie tins.' },
+          { id: 'print', src: 'assets/motion-graphics/films/threedot-print-media-recap.mp4', poster: 'assets/motion-graphics/posters/threedot-print-media-recap.jpg', title: 'Print Media Recap', length: '1 minute 22 seconds',
+            text: 'Seventeen pieces of print: a coffee table book, brochures, catalogues, an annual report, a newsletter and leaflets.' }
+        ]
+      },
+      {
+        id: 'clients', title: 'Clients', text: 'A rebrand film made for a client, and every brand whose work I set in motion in the recaps. Choose a piece to play its moment.',
+        films: [
+          { id: 'axova', src: 'assets/motion-graphics/films/axova-rebrand-film.mp4', poster: 'assets/motion-graphics/posters/axova-rebrand-film.jpg', title: 'Axova Rebrand Film', length: '55 seconds',
+            text: 'Allchem Lifescience becomes Axova. One reaction starts the story, the old logo dissolves into a strand of DNA, and the strand settles into the new mark: the a at its heart, the DNA of life sciences, and an arrow of growth. Same chemistry, new identity.' }
+        ],
+        /* [client, [[film, start in seconds, what it shows], ...]], in the names the films use */
+        clients: [
+          ['Accent Biosciences', [['digital', 33, 'Social media'], ['outdoor', 39.3, '5 m exhibition stall'], ['print', 49.8, 'Company brochure']]],
+          ['Accent Microcell', [['digital', 9.3, 'Social media'], ['outdoor', 44.5, 'Pharmaconex, CPHI, Vitafoods']]],
+          ['Acme Rolltech', [['digital', 15.3, 'Social media'], ['outdoor', 52.4, 'Trade show stalls']]],
+          ['Agistin', [['digital', 30.3, 'Social media']]],
+          ['Ahmedabad Municipal Corporation', [['outdoor', 5.8, 'Mission Five Million hoardings'], ['outdoor', 12.6, 'Iconic Road wayfinding signage'], ['outdoor', 18, 'Motera Road stretch and tree signage'], ['print', 69.8, 'Ward development leaflets']]],
+          ['Amie’s', [['packaging', 7.4, 'Packaging']]],
+          ['AnePulse', [['packaging', 62.3, 'Packaging'], ['print', 45.9, 'Product catalogue 2026']]],
+          ['Aneta', [['digital', 12.3, 'Social media']]],
+          ['Ashutosh', [['digital', 21.3, 'Social media']]],
+          ['Asian Paints', [['outdoor', 24.4, 'Plant signage system']]],
+          ['Axova', [['axova', 0, 'Rebrand film']]],
+          ['BNC, Bevels & Curves', [['print', 14.2, 'Foil and emboss brochure']]],
+          ['Favrito', [['packaging', 47.6, 'Packaging']]],
+          ['Fillerss', [['packaging', 24.2, 'Packaging']]],
+          ['Galaxy Group', [['digital', 52.2, 'Website']]],
+          ['Hearty Mart', [['packaging', 42.3, 'Packaging']]],
+          ['Hisgro', [['packaging', 58, 'Packaging']]],
+          ['HOF Pharma', [['digital', 18.3, 'Social media'], ['outdoor', 60.4, 'CPHI 2026 stall'], ['print', 41.9, 'Corporate brochure']]],
+          ['Image Gravures', [['print', 34.4, 'Industry brochure series']]],
+          ['Indies Pharma', [['print', 53.6, 'Annual report 2025']]],
+          ['Jivaayush', [['packaging', 52.6, 'Packaging']]],
+          ['JPC', [['digital', 60.4, 'Website'], ['outdoor', 65.8, 'ACREX and 7 x 6 m stalls'], ['print', 30.4, 'Company brochure']]],
+          ['JPC Crockery', [['print', 61.7, 'Product catalogue']]],
+          ['Kanha Worldwide', [['digital', 68.2, 'Website'], ['print', 66.3, 'Home textile brochure']]],
+          ['Kettlebell', [['packaging', 17.6, 'Packaging']]],
+          ['Koshur Athrot', [['print', 57.8, 'Community newsletter']]],
+          ['Koshur Samchar', [['digital', 42.3, 'Social media']]],
+          ['Koxil King', [['packaging', 67.5, 'Packaging']]],
+          ['Lasercut Engineering', [['print', 22.4, 'Company brochure']]],
+          ['Mahavidhya', [['digital', 27.3, 'Social media']]],
+          ['Marriott Residences', [['print', 9.8, 'Brochure and stationery']]],
+          ['Masta', [['digital', 64.6, 'Website'], ['outdoor', 30.6, 'Office branding and wall graphics']]],
+          ['Merizen', [['digital', 35.9, 'Social media']]],
+          ['Metalium', [['print', 26.4, 'Product catalogue']]],
+          ['Muni', [['packaging', 27.5, 'Packaging']]],
+          ['Nandanbaug', [['digital', 24.3, 'Social media'], ['digital', 56.4, 'Website']]],
+          ['Octopus Design', [['print', 38.4, 'Machinery brochure']]],
+          ['Radhe Shyam', [['packaging', 37.5, 'Packaging']]],
+          ['Roger Laviale', [['packaging', 72.6, 'Packaging']]],
+          ['Samarth E-Mobility', [['print', 18.4, 'Company brochure']]],
+          ['The Better Voice', [['digital', 47.6, 'Website']]],
+          ['TIA', [['packaging', 12.4, 'Packaging']]],
+          ['TV9', [['print', 6.3, 'Coffee table book']]],
+          ['Vanai', [['digital', 38.7, 'Social media']]]
+        ]
+      }
     ],
     images: []
   }
 ];
 
-/* SKILLS. Each item: [name, description, linked worlds, apps]
-   Linked worlds grow out of the skill as little nodes when it is selected. */
+/* SKILLS. Two tabs: every way I make, then the tools I use.
+   Each item: [name, description, linked worlds, apps]. Linked worlds grow out of the skill as little nodes when it is selected;
+   '#photography' links to the photography portfolio. */
 window.SKILLS = {
-  Design: {
-    note: 'From a visual identity to the way an interface feels, I bring ideas together through form, narrative, and interaction.',
+  Skills: {
+    note: 'From a visual identity to the way a space responds, I bring ideas together through form, image, narrative, and interaction.',
     items: [
       ['Sound & Visual Design', 'I combine sound and visual elements to shape the mood and character of an experience.', ['stillness-sound', 'cutting-threshold']],
       ['Graphic Design', 'I build visual identities, layouts, and graphics that give ideas a clear and coherent form.', ['savy-greentech', 'skill-bazaar', 'radhe-shyam-bakery', 'motion-graphics']],
       ['Experience Design', 'I consider the full journey through an experience, from its first impression to how people take part.', ['cutting-threshold', 'resonant-habitat']],
       ['UI/UX Design', 'I shape digital interfaces around how people navigate, understand, and interact with them.', ['echoes', 'tune-weaver', 'accent-biosciences']],
-      ['Team Management', 'I coordinate ideas and collaboration to help a team move a project forward.', []]
-    ]
-  },
-  Image: {
-    note: 'I use photography, moving image, and three-dimensional form to explore how a story can be seen and felt.',
-    items: [
+      ['Team Management', 'I coordinate ideas and collaboration to help a team move a project forward.', []],
       ['Commercial Photography', 'I use composition, light, and detail to make images for a subject, product, or visual story.', ['#photography']],
       ['Cinematography', 'I work with framing, movement, and light to shape stories through moving images.', []],
-      ['3D Modelling', 'I explore objects, forms, and spaces as three-dimensional digital models.', ['stillness-sound']]
-    ]
-  },
-  Interactive: {
-    note: 'I connect people, spaces, and technology through experiences that respond to participation.',
-    items: [
+      ['3D Modelling', 'I explore objects, forms, and spaces as three-dimensional digital models.', ['stillness-sound']],
       ['Interactive Installation Design', 'I design spatial experiences where movement, sound, light, or participation become part of the work.', ['cutting-threshold', 'stillness-sound', 'leopard-gummalpur']],
       ['Physical Tech Use', 'I bring physical technologies and tangible inputs into interactive prototypes and experiences.', ['leopard-gummalpur']]
     ]
   },
   Tools: {
-    note: 'I keep a flexible toolkit for making across graphics, sound, interaction, code, and 3D.',
+    note: 'I keep a flexible toolkit for making across graphics, sound, interaction, code, 3D, and AI.',
     items: [
-      ['Adobe', 'I use this suite of creative tools for image-making, graphics, and visual media.', [], ['Illustrator', 'Photoshop', 'InDesign', 'Premiere Pro', 'Lightroom', 'Audition']],
-      ['Affinity', 'I use these creative tools for graphics, image editing, and layouts.', [], ['Designer', 'Photo', 'Publisher']],
+      ['Adobe', 'I use this suite of creative tools for image-making, graphics, and visual media.', ['#photography'], ['Illustrator', 'Photoshop', 'InDesign', 'Premiere Pro', 'Lightroom', 'Audition']],
+      ['Affinity', 'I use these creative tools for graphics, image editing, and layouts.', ['ricardo'], ['Designer', 'Photo', 'Publisher']],
       ['TouchDesigner', 'I use this visual programming environment for real-time visuals and interactive installations.', ['cutting-threshold', 'stillness-sound']],
       ['Pure Data', 'I use this visual programming environment for sound, signals, and interactive media.', ['cutting-threshold']],
       ['FL Studio', 'I use this digital audio workstation for composing and producing sound.', []],
-      ['Figma', 'I use this collaborative tool for designing interfaces and prototypes.', []],
-      ['Framer', 'I use this tool for designing and publishing interactive websites.', []],
+      ['Figma', 'I use this collaborative tool for designing interfaces and prototypes.', ['tune-weaver', 'accent-biosciences', 'resonant-habitat', 'cutting-threshold', 'leopard-gummalpur']],
+      ['VS Code', 'I use Visual Studio Code, a code editor, to build websites and browser tools.', ['accent-biosciences', 'echoes', 'tune-weaver', '#photography']],
+      ['Claude', 'I work with this AI model to turn ideas into working code. I set the direction, review every change, and keep the design decisions my own.', ['tune-weaver', 'groovebox', '#photography']],
       ['Blender', 'I use this 3D creation tool for modelling, rendering, and animation.', ['stillness-sound']],
       ['SketchUp', 'I use this 3D modelling tool for exploring objects and spatial ideas.', []],
       ['p5.js', 'I use this creative coding library for building interactive visuals and browser experiences.', ['groovebox']],
