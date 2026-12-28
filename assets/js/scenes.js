@@ -299,31 +299,64 @@
     };
   };
 
-  /* 08  TuneWeaver V4's loom: draw a tune across the strings and it is woven, then played. */
+  /* 08  TuneWeaver V4's loom, strung with the main theme of Electric Sunrise by Plini. Click to hear it, or drag across
+         the strings to weave a tune of your own. Leave your tune alone for a while and the loom weaves the theme back in. */
   S['tune-weaver'] = () => {
-    const N = 16, ROWS = 10, tune = [4, 5, 6, 6, 3, 2, 3, 5, 7, 8, 8, 5, 4, 3, 3, 4], lit = new Array(N).fill(0);
+    /* the theme, read from a tab of the song: a quarter note a column at 140 BPM, and -1 is a rest. The guitars are tuned
+       down a half step, so it sounds in A flat: E flat, A flat, C, rest, B flat, E flat, F, rest, then E flat, A flat, B flat, rest, B flat, E flat, G, rest */
+    const THEME = [8, 4, 6, -1, 5, 1, 2, -1, 8, 4, 5, -1, 5, 1, 3, -1], BEAT = 60 / 140;
+    const NOTES = [277.18, 311.13, 349.23, 392, 415.3, 466.16, 523.25, 554.37, 622.25, 698.46];   // the strings, bottom up: A flat major, D flat to F
+    const N = THEME.length, ROWS = NOTES.length, tune = THEME.slice(), lit = new Array(N).fill(0), timers = [];
+    const calm = document.documentElement.classList.contains('calm');                        // reduced motion: the loom stands still
     const RED = '#c9332b', CREAM = '#ffe9cf', BLACK = '#120e0c', GOLD = '#ffb72e', swing = new Array(ROWS + 2).fill(0), phase = swing.map((_, i) => i);
-    let pos = 0, last = -1, played = false, G = null, prev = -1, py = null, cloth = null, ride = null;
+    let pos = 0, last = -1, on = false, G = null, prev = -1, py = null, cloth = null, ride = null, hold = null, mine = false, idle = 0, mend = false;
+    const near = (y) => G && y > G.y - 60 && y < G.y + G.h + 60;
+    const hush = () => timers.splice(0).forEach(clearTimeout);
     const set = (m) => {
       const i = clamp(Math.floor((m.x - G.x) / G.cw), 0, N - 1), v = clamp(Math.round((G.y + G.h - m.y) / G.rh - 0.5), 0, ROWS - 1);
-      if (m.y < G.y - 60 || m.y > G.y + G.h + 60) { prev = -1; return; }
+      if (!near(m.y)) { prev = -1; return; }
       const from = prev < 0 ? i : prev, a = tune[from]; // fill skipped columns on fast strokes
       for (let k = Math.min(from, i); k <= Math.max(from, i); k++) tune[k] = from === i ? v : Math.round(mix(a, v, (k - from) / (i - from)));
-      prev = i; played = true;
+      prev = i; on = true; mine = true; mend = false; hush();
     };
+    const starts = (i) => tune[i] >= 0 && (!i || tune[i] !== tune[i - 1]);                    // a note begins here
+    const lasts = (i) => { let n = 1; while (i + n < N && tune[i + n] === tune[i]) n++; return n; };
+    const sing = (i, force) => Sound.note(NOTES[tune[i]], { dur: Math.min(2.4, lasts(i) * BEAT + 0.16), vol: 0.16, force });
+    const recite = () => {                                 // with reduced motion, one pass played on a clock instead of by the shuttle
+      hush(); tune.forEach((v, i) => { if (starts(i)) timers.push(setTimeout(() => sing(i, true), i * BEAT * 1000)); });
+      timers.push(setTimeout(() => { on = false; }, N * BEAT * 1000));
+    };
+    const ahead = (i) => { for (let k = 0; k < N; k++) { const v = tune[(i + k) % N]; if (v >= 0) return v; } return -1; };
     const twill = (c, k) => {                            // the saxophone's cloth
       const q = document.createElement('canvas'); q.width = q.height = k * 4; const x = q.getContext('2d');
       for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.fillStyle = (i + j) % 4 < 2 ? CREAM : BLACK; x.fillRect(i * k, j * k, k, k); }
       return c.createPattern(q, 'repeat');
     };
     return {
-      press(m) { if (G) { prev = -1; set(m); Sound.wake(); } },
+      press(m) { if (!near(m.y)) return; Sound.wake(); hold = { x: m.x, y: m.y, drew: false }; prev = -1; idle = 0; },
+      lift(cancel) {
+        if (hold && !cancel) {
+          if (!hold.drew) { on = !on; pos = 0; last = -1; if (on && calm) recite(); else hush(); }   // a click plays from the top, the next one hushes it
+          else if (calm) { on = true; recite(); }       // with reduced motion, a new tune plays once when the stroke ends
+        }
+        hold = null; prev = -1;
+      },
+      stop() { hush(); },
       draw(c, w, h, t, dt, m, f) {
         const top = f.floor ? 92 : h * 0.1, end = f.floor ? Math.max(top + 120, f.floor - 34) : h * 0.9, side = Math.max(14, w * 0.035);
         G = { x: side, y: top, h: end - top, cw: (w - side * 2) / N, rh: (end - top) / ROWS };
-        if (m.down) set(m); else prev = -1;
-        const now = Math.floor(pos = (pos + dt * 5.4) % N), yOf = (v) => G.y + G.h - (v + 0.5) * G.rh;
-        if (now !== last) { last = now; lit[now] = 1; swing[tune[now] + 1] = Math.min(G.rh * 0.3, 8); if (!now || tune[now] !== tune[now - 1]) Sound.note(SCALE[tune[now]], { dur: 0.46, vol: 0.16, force: played && m.live }); }
+        if (m.down && hold) {                            // a press that travels becomes a stroke, from where the press began
+          if (!hold.drew && Math.hypot(m.x - hold.x, m.y - hold.y) > 10) { hold.drew = true; set(hold); }
+          if (hold.drew) set(m);
+        } else prev = -1;
+        idle = mine && m.ghost ? idle + dt : 0;
+        if (idle > 16) { mine = false; mend = true; idle = 0; }   // the shuttle weaves the theme back in, a column at a time
+        const now = Math.floor(pos = (pos + dt / BEAT) % N), yOf = (v) => G.y + G.h - (v + 0.5) * G.rh;
+        if (now !== last) {
+          last = now;
+          if (mend) { tune[now] = THEME[now]; mend = tune.some((v, k) => v !== THEME[k]); }
+          if (tune[now] >= 0) { lit[now] = 1; swing[tune[now] + 1] = Math.min(G.rh * 0.3, 8); if (starts(now)) sing(now, on && m.live && !calm); }
+        }
         c.fillStyle = RED; c.fillRect(0, 0, w, h);
         /* strings, edge to edge. They swing when a note lands or a hand brushes past, and stay silent */
         for (let i = 0; i < ROWS + 2; i++) {
@@ -333,17 +366,17 @@
           c.stroke();
         }
         c.globalAlpha = 1; py = m.y;
-        /* the tune, as cloth. Neighbours on the same string are one longer piece */
+        /* the tune, as cloth. Neighbours on the same string are one longer piece, and the thread crosses each rest */
         const size = Math.max(3, Math.round(G.rh / 6)); if (!cloth || cloth.size !== size) cloth = { size, fill: twill(c, size) };
-        const runs = []; tune.forEach((v, i) => { const r = runs[runs.length - 1]; lit[i] = Math.max(0, lit[i] - dt * 2.4); if (r && r.v === v) { r.b = i; r.lit = Math.max(r.lit, lit[i]); } else runs.push({ v, a: i, b: i, lit: lit[i] }); });
+        const runs = []; tune.forEach((v, i) => { lit[i] = Math.max(0, lit[i] - dt * 2.4); if (v < 0) return; const r = runs[runs.length - 1]; if (r && r.v === v && r.b === i - 1) { r.b = i; r.lit = Math.max(r.lit, lit[i]); } else runs.push({ v, a: i, b: i, lit: lit[i] }); });
         c.strokeStyle = CREAM; c.lineWidth = Math.max(2, G.rh * 0.08); c.beginPath();
-        runs.forEach((r, i) => { const q = runs[i - 1]; if (!q) return; const x = G.x + r.a * G.cw, d = G.cw * 0.3; c.moveTo(x - d, yOf(q.v)); c.bezierCurveTo(x + d, yOf(q.v), x - d, yOf(r.v), x + d, yOf(r.v)); }); c.stroke();
+        runs.forEach((r, i) => { const q = runs[i - 1]; if (!q) return; const x0 = G.x + (q.b + 1) * G.cw, x1 = G.x + r.a * G.cw, mx = (x0 + x1) / 2, d = G.cw * 0.3; c.moveTo(x0 - d, yOf(q.v)); c.bezierCurveTo(mx + d, yOf(q.v), mx - d, yOf(r.v), x1 + d, yOf(r.v)); }); c.stroke();
         runs.forEach((r) => {
           const tall = G.rh * (0.74 + r.lit * 0.22), x = G.x + r.a * G.cw + 1.5, y = yOf(r.v) - tall / 2, wide = (r.b - r.a + 1) * G.cw - 3;
           c.beginPath(); c.roundRect(x, y, wide, tall, Math.min(tall, wide) * 0.28); c.fillStyle = cloth.fill; c.fill(); c.strokeStyle = r.lit > 0.05 ? GOLD : BLACK; c.lineWidth = r.lit > 0.05 ? 3 : 2; c.stroke();
         });
-        /* the shuttle is the playhead */
-        const x = G.x + pos * G.cw, goal = yOf(tune[now]), k = Math.min(1, G.rh / 30, Math.max(0.5, G.cw / 50)), was = ride === null ? goal : ride; ride = mix(was, goal, ease(dt, 16)); const tilt = clamp((ride - was) / Math.max(1, dt * 60) * 0.12, -0.7, 0.7);
+        /* the shuttle is the playhead. Through a rest it heads for the next note */
+        const aim = tune[now] >= 0 ? tune[now] : ahead(now), x = G.x + pos * G.cw, goal = aim >= 0 ? yOf(aim) : G.y + G.h / 2, k = Math.min(1, G.rh / 30, Math.max(0.5, G.cw / 50)), was = ride === null ? goal : ride; ride = mix(was, goal, ease(dt, 16)); const tilt = clamp((ride - was) / Math.max(1, dt * 60) * 0.12, -0.7, 0.7);
         c.strokeStyle = GOLD; c.lineWidth = 2; c.beginPath(); c.moveTo(x, G.y - G.rh * 0.5); c.lineTo(x, G.y + G.h + G.rh * 0.5); c.stroke();
         c.save(); c.translate(x, ride); c.rotate(tilt); c.scale(k, k); c.fillStyle = GOLD; c.beginPath(); c.moveTo(-38, 0); c.quadraticCurveTo(0, -23, 38, 0); c.quadraticCurveTo(0, 23, -38, 0); c.fill();
         c.fillStyle = RED; c.beginPath(); c.roundRect(-15, -5, 30, 10, 5); c.fill(); c.fillStyle = '#fff3e4'; for (let i = 0; i < 5; i++) c.fillRect(-11 + i * 4.8, -4, 2.8, 8); c.restore();
@@ -537,7 +570,7 @@
          A shape travels the loop, changing form at every keyframe. Click to change the easing; drag to draw a new path.
          Left alone, a drawn path eases back into the figure of eight. */
   S['motion-graphics'] = () => {
-    const INK = '#141414', PINK = '#ff8c9c', RED = '#d01a22', MOVE = 0.62, HOLD = 0.2, SEG = MOVE + HOLD, PTS = 72, SKINS = 5, GAP = 0.055;
+    const INK = '#141414', STONE = '#847c74', UMBER = '#5e5750', MOVE = 0.62, HOLD = 0.2, SEG = MOVE + HOLD, PTS = 72, SKINS = 5, GAP = 0.055;
     const EASE = [
       ['Ease in and out', (u) => (u < 0.5 ? 4 * u * u * u : 1 - (2 - 2 * u) ** 3 / 2)],
       ['Overshoot', (u) => 1 + 2.70158 * (u - 1) ** 3 + 1.70158 * (u - 1) ** 2],
@@ -610,15 +643,15 @@
         for (let i = 0; i < n; i++) for (let k = 1; k < 10; k++) { const [x, y] = P(i + E(k / 10)); disc(c, x, y, dot); c.fill(); }
         K.forEach((k, i) => {
           const x = f.x + k.x * r, y = f.y + k.y * r, s = Math.max(4.5, r * 0.04) * (1 + k.pop * 0.5);
-          if (k.pop > 0.03) { c.globalAlpha = k.pop * 0.5; c.strokeStyle = RED; c.lineWidth = 1.2; disc(c, x, y, s * (1.6 + (1 - k.pop) * 4)); c.stroke(); }
-          c.globalAlpha = 1; c.fillStyle = i === (now.i + 1) % n ? RED : INK; diamond(c, x, y, s); c.fill();
+          if (k.pop > 0.03) { c.globalAlpha = k.pop * 0.5; c.strokeStyle = UMBER; c.lineWidth = 1.2; disc(c, x, y, s * (1.6 + (1 - k.pop) * 4)); c.stroke(); }
+          c.globalAlpha = 1; c.fillStyle = i === (now.i + 1) % n ? UMBER : INK; diamond(c, x, y, s); c.fill();
         });
         /* onion skins, then the shape itself */
         const R = r * 0.15, here = (time) => { const q = when(time), [x, y] = P(q.i + q.p); return { ...q, x, y }; }, a = here(life), b = here(life - 1 / 60);
         const vx = (a.x - b.x) * 60, vy = (a.y - b.y) * 60, dir = Math.atan2(vy, vx), stretch = 1 + clamp(Math.hypot(vx, vy) / (r * 11), 0, 0.42);
-        c.strokeStyle = PINK; c.lineWidth = 1.4;
+        c.strokeStyle = STONE; c.lineWidth = 1.4;
         for (let k = SKINS; k >= 1; k--) { if (life < k * GAP) continue; const g = here(life - k * GAP); c.globalAlpha = 0.55 * (1 - k / (SKINS + 1)); body(c, g.x, g.y, R, g.i, g.p, dir, 1); c.stroke(); }
-        c.globalAlpha = 1; c.fillStyle = PINK; body(c, a.x, a.y, R, a.i, a.p, dir, stretch); c.fill();
+        c.globalAlpha = 1; c.fillStyle = STONE; body(c, a.x, a.y, R, a.i, a.p, dir, stretch); c.fill();
         /* a stroke being drawn, and the last one fading as it becomes the path */
         const stroke = (pts, alpha) => { c.globalAlpha = alpha; c.strokeStyle = INK; c.lineWidth = 2.2; c.lineCap = c.lineJoin = 'round'; c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(f.x + x * r, f.y + y * r) : c.moveTo(f.x + x * r, f.y + y * r))); c.stroke(); };
         if (line) stroke(line, 0.85);
@@ -629,12 +662,12 @@
           c.lineCap = 'butt'; c.lineJoin = 'miter'; c.strokeStyle = INK; c.lineWidth = 1; c.globalAlpha = 0.28 * q; c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + tw, ty); c.stroke();
           for (let i = 0; i < n; i++) {
             const x0 = tx + i * sw, curve = () => { c.beginPath(); c.moveTo(x0, ty); for (let k = 0; k <= 24; k++) c.lineTo(x0 + (k / 24) * mw, ty - clamp(E(k / 24), -0.3, 1.3) * gh); c.lineTo(x0 + sw, ty - gh); };
-            if (i === now.i) { curve(); c.lineTo(x0 + sw, ty); c.closePath(); c.globalAlpha = 0.3 * q; c.fillStyle = PINK; c.fill(); }
+            if (i === now.i) { curve(); c.lineTo(x0 + sw, ty); c.closePath(); c.globalAlpha = 0.3 * q; c.fillStyle = STONE; c.fill(); }
             curve(); c.globalAlpha = (i === now.i ? 0.8 : 0.42) * q; c.lineWidth = 1.3; c.strokeStyle = INK; c.stroke();
             c.globalAlpha = 0.85 * q; c.fillStyle = INK; diamond(c, x0, ty, 3.6); c.fill();
           }
-          const px = tx + (now.q / now.L) * tw; c.globalAlpha = q; c.strokeStyle = RED; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, ty + 7); c.lineTo(px, ty - gh * 1.3 - 4); c.stroke();
-          c.fillStyle = RED; disc(c, px, ty - clamp(now.p, -0.3, 1.3) * gh, 3.4); c.fill();
+          const px = tx + (now.q / now.L) * tw; c.globalAlpha = q; c.strokeStyle = UMBER; c.lineWidth = 1.5; c.beginPath(); c.moveTo(px, ty + 7); c.lineTo(px, ty - gh * 1.3 - 4); c.stroke();
+          c.fillStyle = UMBER; disc(c, px, ty - clamp(now.p, -0.3, 1.3) * gh, 3.4); c.fill();
           const fs = Math.round(clamp(r * 0.085, 11, 15)), base = ty - gh * 1.3 - 10, fr = Math.floor(now.q * 24);
           c.font = `500 ${fs}px "DM Sans", sans-serif`; c.textBaseline = 'alphabetic'; c.fillStyle = INK;
           c.textAlign = 'left'; c.globalAlpha = 0.85 * q * word; c.fillText(EASE[mode][0], tx, base + (1 - word) * 6);

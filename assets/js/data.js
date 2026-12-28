@@ -9,7 +9,7 @@ window.WORLDS = [
   {
     id: 'cutting-threshold', title: 'The Cutting Threshold', kind: 'Immersive installation', cat: 'New Media',
     thumb: 'assets/thumbs/cutting-threshold.jpg', alt: 'Visitor standing inside a room of projected gold filaments',
-    color: '#f2a32c', paper: '#0d0904', ink: '#f7efe0',
+    color: '#d98d03', paper: '#0d0904', ink: '#f7efe0',
     line: 'I translated a three-minute chai pause into an interactive room of light, movement, and spatial sound.',
     intro: ['Step out of', 'the rush.'], hint: 'Rush around the room, then slow down',
     tags: ['TouchDesigner', 'Pure Data', 'OSC', 'Spatial Audio'],
@@ -32,7 +32,7 @@ window.WORLDS = [
   {
     id: 'resonant-habitat', title: 'Resonant Habitat', kind: 'Calm technology', cat: 'New Media',
     thumb: 'assets/thumbs/resonant-habitat.jpg', alt: 'Resonant Habitat cylindrical sensing node',
-    color: '#58b4d6', paper: '#0a0d10', ink: '#eaf1f4',
+    color: '#409ebf', paper: '#0a0d10', ink: '#eaf1f4',
     line: 'I imagined a calm home that responds without a screen.',
     intro: ['A quieter', 'kind of home.'], hint: 'Switch the room between its two moods',
     tags: ['Calm Technology', 'Passive Sensing', 'Smart Living'],
@@ -61,7 +61,7 @@ window.WORLDS = [
   {
     id: 'stillness-sound', title: 'Stillness in Sound', kind: 'Sound & stillness', cat: 'New Media',
     thumb: 'assets/thumbs/stillness-sound.jpg', alt: 'Orange and gold mandala artwork from Stillness in Sound',
-    color: '#ff7a2e', paper: '#0c0603', ink: '#fff1e2',
+    color: '#e66303', paper: '#0c0603', ink: '#fff1e2',
     line: 'I designed an installation where slowing down lets sound and visuals come into focus.',
     intro: ['Find more in', 'stillness.'], hint: 'Hold still and the mandala opens',
     tags: ['Interaction Design', 'Projection Mapping', 'Blender', 'TouchDesigner'],
@@ -80,7 +80,7 @@ window.WORLDS = [
   {
     id: 'leopard-gummalpur', title: 'The Leopard of Gummalpur', kind: 'Physical interaction', cat: 'New Media',
     thumb: 'assets/thumbs/leopard-gummalpur.jpg', alt: 'White interwoven motif on black for The Leopard of Gummalpur',
-    color: '#d8e07a', paper: '#050705', ink: '#eef0df',
+    color: '#c2c963', paper: '#050705', ink: '#eef0df',
     line: 'I reveal a projected story through a custom flashlight.',
     intro: ['A story found', 'in the dark.'], hint: 'Sweep the torch. Something is watching',
     tags: ['Unity', 'Arduino', 'Physical Interaction', 'Projection'],
@@ -100,7 +100,7 @@ window.WORLDS = [
   {
     id: 'groovebox', title: 'Cassette Groovebox', kind: 'Playful instrument', cat: 'New Media',
     thumb: 'assets/thumbs/groovebox.jpg', alt: 'Cassette Groovebox, a black cassette with a striped orange, blue, yellow and red label',
-    color: '#76b7bd', paper: '#161616', ink: '#f1ebdf',
+    color: '#60a1a7', paper: '#161616', ink: '#f1ebdf',
     line: 'I made a browser instrument for layering melodies, chords, and percussion.',
     intro: ['Press play.', 'Make a little noise.'], hint: 'Tap the pads, hold the spools, or press the red button',
     tags: ['New Media', 'p5.js', 'Audio Interaction'],
@@ -114,7 +114,7 @@ window.WORLDS = [
   {
     id: 'radhe-shyam-bakery', title: 'Radhe Shyam Bakery', kind: 'Packaging', cat: 'Communication',
     thumb: 'assets/thumbs/radhe-shyam-bakery.jpg', alt: 'Radhe Shyam Bakery logo in white on black',
-    color: '#e3a857', paper: '#15152b', ink: '#fff6e4',
+    color: '#cc9240', paper: '#15152b', ink: '#fff6e4',
     line: 'I designed packaging for handmade Farali biscuits and a familiar local favourite.',
     tin: {                                               // shown as the folding 3D tin (tin.js), nothing else
       note: ['festive', 'cookie options', 'with clean and', 'minimal package', 'options'],
@@ -128,7 +128,7 @@ window.WORLDS = [
   {
     id: 'savy-greentech', title: 'Savy Greentech', kind: 'Visual identity', cat: 'Communication',
     thumb: 'assets/thumbs/savy-greentech.jpg', alt: 'Savy Greentech identity mark',
-    color: '#b4dc0a', paper: '#070a06', ink: '#f3f7e6',
+    color: '#a0c401', paper: '#070a06', ink: '#f3f7e6',
     line: 'I shaped a living identity around continuity and sustainable progress.',
     intro: ['A brighter way', 'forward.'], hint: 'Sweep across the mark to set it turning',
     tags: ['Branding', 'Logo Design', 'Stationery'],
@@ -147,7 +147,7 @@ window.WORLDS = [
   {
     id: 'ricardo', title: 'Ricardo Ceramica', kind: 'Relationship design', cat: 'Communication',
     thumb: 'assets/thumbs/ricardo.jpg', alt: 'Ricardo Ceramica logo',
-    color: '#f7941d', paper: '#fdf3cf', ink: '#1c1712', light: true,
+    color: '#db8004', paper: '#fdf3cf', ink: '#1c1712', light: true,
     line: 'I shaped relationship-marketing concepts around meaningful tile gifts.',
     intro: ['Made to', 'mean more.'], hint: 'Click to break the tiles, then watch them find home',
     tags: ['Relationship Marketing', 'Product Concepts', 'Tile Gifting'],
@@ -183,7 +183,7 @@ window.WORLDS = [
   {
     id: 'skill-bazaar', title: 'Skill Bazaar', kind: 'Branding & app concept', cat: 'Communication',      // also listed under Interfaces & tools: data-also in index.html
     thumb: 'assets/thumbs/skill-bazaar.jpg', alt: 'Skill Bazaar logo: an orange handshake under a dome, above the name in black',
-    color: '#d6ccc6', accent: '#cf6a00', paper: '#f0ebe8', ink: '#141212', light: true,
+    color: '#bfb6b0', accent: '#cf6a00', paper: '#f0ebe8', ink: '#141212', light: true,
     line: 'I branded a place to learn from your neighbours, and helped shape the idea behind it.',
     intro: ['Learn it from', 'next door.'], hint: 'Click anywhere to ask for a skill, and see who answers',
     tags: ['Branding', 'Logo Design', 'Concept', 'App Design', 'Team Project'],
@@ -220,9 +220,9 @@ window.WORLDS = [
   {
     id: 'tune-weaver', title: 'TuneWeaver V4', kind: 'Creative tool', cat: 'UI Design',
     thumb: 'assets/thumbs/tune-weaver-hum.jpg', alt: 'TuneWeaver V4: the word HUM in giant black letters behind cream strings on red',
-    color: '#e0453a', accent: '#ffcf7a', launch: '#ffb72e', paper: '#c9332b', ink: '#fff3e4', light: true,
+    color: '#c32620', accent: '#ffcf7a', launch: '#ffb72e', paper: '#c9332b', ink: '#fff3e4', light: true,
     line: 'I made a tool that turns a hum into a tune played by an instrument.',
-    intro: ['Hum a tune.', 'Hear it played.'], hint: 'Drag across the strings to draw a tune',
+    intro: ['Hum a tune.', 'Hear it played.'],      // no hint on purpose: the user asked for the loom to go without one
     tags: ['Music Sketchpad', 'Web Audio API', 'MIDI + WAV Export'],
     body: [
       'I made TuneWeaver V4 to catch fleeting melodies. Hum one, and hear an instrument play it.',
@@ -249,7 +249,7 @@ window.WORLDS = [
   {
     id: 'echoes', title: 'Echoes.', kind: 'Social reflection', cat: 'UI Design',
     thumb: 'assets/thumbs/echoes.jpg', alt: 'Echoes logo in white on black',
-    color: '#5b8cff', accent: '#b3cbff', paper: '#1747c9', ink: '#f4f7ff',
+    color: '#4776e7', accent: '#b3cbff', paper: '#1747c9', ink: '#f4f7ff',
     line: 'I designed a private social mirror for noticing how everyday choices affect others.',
     intro: ['See the space', 'between words.'], hint: 'Click to say something. Listen to what returns',
     tags: ['Social Mirror Theory', 'Anonymous Echo Wall', 'Zero Judgment Loop'],
@@ -272,7 +272,7 @@ window.WORLDS = [
   {
     id: 'accent-biosciences', title: 'Accent Biosciences', kind: 'Website programming', cat: 'UI Design',
     thumb: 'assets/thumbs/accent-biosciences.jpg', alt: 'Accent Biosciences home page: Chemistry at the core of every API, above a photograph of the plant',
-    color: '#f9a61c', accent: '#a66629', paper: '#fffaf2', ink: '#242424', light: true,
+    color: '#de9102', accent: '#a66629', paper: '#fffaf2', ink: '#242424', light: true,
     line: 'I programmed a nine-page website for a pharmaceutical manufacturer, from Figma file to working site.',
     intro: ['From layout', 'to living site.'], hint: 'Click to set off a reaction, or move through the atoms to bond them',
     tags: ['UI/UX', 'Web Programming', 'JavaScript', 'GSAP', 'Figma to Code'],
@@ -292,8 +292,8 @@ window.WORLDS = [
   },
   {
     id: 'motion-graphics', title: 'Motion Graphics', kind: 'Brand films & recaps', cat: 'Motion',
-    thumb: 'assets/thumbs/motion-graphics.jpg', alt: 'A motion path in a figure of eight, with keyframes, frame spacing and a pink shape moving along it',
-    color: '#ff8c9c', accent: '#d01a22', paper: '#ecebe4', ink: '#141414', light: true,
+    thumb: 'assets/thumbs/motion-graphics.jpg', alt: 'A motion path in a figure of eight, with keyframes, frame spacing and a stone-grey shape moving along it',
+    color: '#847c74', accent: '#5e5750', paper: '#ecebe4', ink: '#141414', light: true,      // stone and umber: the scene's STONE and UMBER in scenes.js match these
     line: 'I make motion graphics at Threedot Designs: the studio’s own films, and films for its clients.',
     intro: ['Design work,', 'set in motion.'], hint: 'Click to change the easing, or drag to draw a new path',
     tags: ['Motion Graphics', 'Brand Films', 'Logo Animation', 'Recaps'],

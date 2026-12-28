@@ -45,6 +45,9 @@ const TUNE = {
 
   /* ================= colour in focus ================= */
   const focusColor = (hex) => root.style.setProperty('--tint', hex);
+  /* text laid on a project's colour: near-black where it reads at 4.5:1, bone where the colour is too deep for it */
+  const lum = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)).reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i], 0);
+  const onColor = (hex) => ((lum(hex) + 0.05) / (lum('#0b0b0b') + 0.05) >= 4.5 ? '#0b0b0b' : '#e8e8e2');
 
   /* ================= landing: a sentence with three live windows in it, one project from each category ================= */
   const SHOWS = ['echoes', 'savy-greentech', 'stillness-sound'];      // interfaces, identities, new media
@@ -83,7 +86,7 @@ const TUNE = {
   /* ================= index: a stack of sheets that riffles open ================= */
   const pile = track($('#index-list')), K = { strip: 60, body: 380, open: 2, moving: true, all: true };
   const cards = $$('li', pile).map((li, i) => {
-    const w = WORLDS[i], a = $('a', li), c = el('canvas'); li.style.setProperty('--c', w.color); li.style.setProperty('--paper', w.paper); c.setAttribute('aria-hidden', 'true'); a.append(c, el('p', 'sheet-line', esc(w.line)), el('b', 'sheet-go', 'Open project'));
+    const w = WORLDS[i], a = $('a', li), c = el('canvas'); li.style.setProperty('--c', w.color); li.style.setProperty('--on', onColor(w.color)); li.style.setProperty('--paper', w.paper); c.setAttribute('aria-hidden', 'true'); a.append(c, el('p', 'sheet-line', esc(w.line)), el('b', 'sheet-go', 'Open project'));
     const card = { li, a, c, w, i, y: 0, v: 0, x: 0, vx: 0, off: false, stage: null };
     if (hover) li.addEventListener('pointerenter', () => openCard(i)); a.addEventListener('focus', () => openCard(i));
     a.addEventListener('pointerdown', () => { card.was = K.open === i; });
@@ -91,9 +94,9 @@ const TUNE = {
     c.addEventListener('pointermove', (e) => card.stage && card.stage.move(e.offsetX, e.offsetY));
     return card;
   });
-  $$('[data-filter]').slice(1).forEach((b, n, all) => {          // marker tabs: the first sheet of every topic, shown under Everything
+  $$('[data-filter]').slice(1).forEach((b) => {          // markers: the first sheet of every topic names it, just left of the kind of project; on phones, where the kind is hidden, as a tab above the sheet
     const c = cards.find((k) => k.li.dataset.cat === b.dataset.filter); if (!c) return;
-    const t = el('i', 'mark', esc(b.textContent)); t.style.setProperty('--at', n / Math.max(1, all.length - 1)); c.a.append(t); c.mark = true;
+    const name = esc(b.textContent); $('em', c.a).prepend(el('i', 'mark-in', name)); c.a.append(el('i', 'mark', name)); c.mark = true;
   });
   pile.classList.add('marked');
   function openCard(i) {
@@ -278,21 +281,21 @@ const TUNE = {
   }
   function build(w) {
     const nx = WORLDS[(WORLDS.indexOf(w) + 1) % N]; shots = w.trio ? w.images : layout(w.images);
-    dlg.style.cssText = `--paper:${w.paper};--ink:${w.ink};--c:${w.color};--launch:${w.launch || w.color};--accent:${w.accent || (w.light ? w.ink : w.color)}`; dlg.style.colorScheme = w.light ? 'light' : 'dark';
+    dlg.style.cssText = `--paper:${w.paper};--ink:${w.ink};--c:${w.color};--launch:${w.launch || w.color};--on:${onColor(w.color)};--launch-on:${onColor(w.launch || w.color)};--accent:${w.accent || (w.light ? w.ink : w.color)}`; dlg.style.colorScheme = w.light ? 'light' : 'dark';
     $('#case-bar-title').textContent = w.title; $('.case-bar').classList.remove('on');
     const pv = WORLDS[(WORLDS.indexOf(w) - 1 + N) % N];   // the bar: the neighbours, this project's parts, and how far down you are
     [[$('#case-prev'), 'Previous', pv], [$('#case-next'), 'Next', nx]].forEach(([b, word, o]) => { b.setAttribute('aria-label', `${word} project: ${o.title}`); b.title = `${word}: ${o.title}`; });
     $('#case-parts').innerHTML = w.parts ? w.parts.map((p) => `<button type="button" data-part="${p.id}">${esc(p.title)}</button>`).join('') : '';
     if (partIO) { partIO.disconnect(); partIO = null; } $('.case-progress').style.transform = 'scaleX(0)';
     dropStage(); if (caseLayer) { drift.drop(caseLayer); caseLayer = null; }
-    const next = `<a class="next" href="#world/${nx.id}" style="--np:${nx.color};--ni:#0b0b0b"><p>Next world</p><strong>${esc(nx.title)}</strong></a>`;
+    const next = `<a class="next" href="#world/${nx.id}" style="--np:${nx.color};--ni:${onColor(nx.color)}"><p>Next world</p><strong>${esc(nx.title)}</strong></a>`;
     if (w.tin) { box.innerHTML = tinHtml(w) + next; box.scrollTop = 0; return; }
     box.innerHTML = `
       <section class="case-hero${w.id === 'tune-weaver' ? ' draws' : ''}"><canvas aria-hidden="true"></canvas>
         <div class="case-top"><p class="case-kind">${esc(w.kind)}</p><h2 id="case-title">${esc(w.title)}</h2>
-          <div class="case-meta"><div class="modes"></div><p class="case-hint">${esc(w.hint)}</p></div></div></section>
+          <div class="case-meta"><div class="modes"></div>${w.hint ? `<p class="case-hint">${esc(w.hint)}</p>` : ''}</div></div></section>
       <div class="case-intro rv2"><h3>${esc(w.intro[0])} <i>${esc(w.intro[1])}</i></h3></div>
-      <div class="case-body"><div class="case-side"><ul class="chips">${w.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><div class="play${w.id === 'tune-weaver' ? ' draws' : ''}"><canvas role="img" aria-label="Interactive: ${esc(w.hint)}"></canvas></div><div class="play-foot"><div class="modes"></div><p>${esc(w.hint)}</p></div></div><div class="case-text">${w.body.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
+      <div class="case-body"><div class="case-side"><ul class="chips">${w.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul><div class="play${w.id === 'tune-weaver' ? ' draws' : ''}"><canvas role="img" aria-label="Interactive: ${esc(w.hint || w.title)}"></canvas></div><div class="play-foot"><div class="modes"></div>${w.hint ? `<p>${esc(w.hint)}</p>` : ''}</div></div><div class="case-text">${w.body.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
       ${w.stats ? `<div class="stats">${w.stats.map(([n, t]) => `<div><b data-count="${n}">${n}%</b><p>${esc(t)}</p></div>`).join('')}</div>` : ''}
       ${w.brand ? brandHtml(w.brand) : ''}${w.stepsTitle ? `<h3 class="steps-title">${esc(w.stepsTitle)}</h3>` : ''}
       ${w.steps ? `<div class="steps${w.steps.length === 4 ? ' four' : ''}">${w.steps.map(([h, t]) => `<div><h4>${esc(h)}</h4><p>${esc(t)}</p></div>`).join('')}</div>` : ''}
@@ -407,8 +410,8 @@ const TUNE = {
   $$('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 
   /* ================= nav, cursor label, magnets ================= */
-  const nav = $('#nav'), menu = $('#menu'), navLinks = $$('#nav-links a'), mark = $('.nav-mark'), rail = $('#rail'), railLinks = $$('#rail a');
-  /* the way back up, where there is no rail: it rings with how far down you are, and steps aside at the very end */
+  const nav = $('#nav'), menu = $('#menu'), navLinks = $$('#nav-links a'), mark = $('.nav-mark');
+  /* the way back up on touch screens: it rings with how far down you are, and steps aside at the very end */
   const up = $('#up'); let upOn = null, atEnd = false;
   const upFrame = () => { const m = document.documentElement.scrollHeight - innerHeight, on = scrollY > innerHeight * 0.9 && !atEnd; up.style.setProperty('--p', m > 0 ? clamp(scrollY / m).toFixed(3) : 0); if (on !== upOn) { upOn = on; up.classList.toggle('on', on); up.tabIndex = on ? 0 : -1; up.toggleAttribute('aria-hidden', !on); } };
   new IntersectionObserver(([e]) => { atEnd = e.isIntersecting; upFrame(); }).observe($('.about-hint'));
@@ -419,9 +422,9 @@ const TUNE = {
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && nav.classList.contains('open')) { setMenu(false); menu.focus(); } });
   const moveMark = (a) => { mark.style.opacity = a ? 1 : 0; if (a) { mark.style.width = a.offsetWidth + 'px'; mark.style.transform = `translateX(${a.offsetLeft}px)`; } };
   const here = new IntersectionObserver((es) => es.forEach((e) => {
-    const a = navLinks.find((l) => l.hash === '#' + e.target.id);
-    if (e.isIntersecting) { railLinks.forEach((l) => l.toggleAttribute('aria-current', l.hash === '#' + e.target.id)); rail.style.setProperty('--rail', getComputedStyle(e.target).color);
-      navLinks.forEach((l) => l.toggleAttribute('aria-current', l === a)); moveMark(a); if (['skills', 'photography', 'about'].includes(e.target.id)) focusColor({ skills: '#e8e8e2', photography: '#b9c0b4', about: '#f3b3c5' }[e.target.id]); if (e.target.id === 'contact') focusColor('#f3b3c5'); }
+    const id = e.target.id === 'contact' ? 'about' : e.target.id, a = navLinks.find((l) => l.hash === '#' + id);      // the hello sits inside About, so it lights About
+    if (e.isIntersecting) {
+      navLinks.forEach((l) => l.toggleAttribute('aria-current', l === a)); moveMark(a); if (['skills', 'photography', 'about'].includes(id)) focusColor({ skills: '#e8e8e2', photography: '#b9c0b4', about: '#f3b3c5' }[id]); }
   }), { rootMargin: '-50% 0px -49% 0px' });
   $$('main > section[id], #about, #contact').forEach((s) => here.observe(s));
 
@@ -456,7 +459,7 @@ const TUNE = {
     if (tag.classList.contains('on')) { tilt += (clamp((P.x - P.sx) * 0.16, -16, 16) - tilt) * ease(dt, 10); tag.style.transform = `translate3d(${(P.x + 16).toFixed(1)}px,${(P.y + 16).toFixed(1)}px,0) rotate(${tilt.toFixed(2)}deg)`; }
   }
   let lastY = scrollY;
-  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) > 6) { nav.classList.toggle('away', y > lastY && y > vh * 0.8 && !nav.classList.contains('open')); lastY = y; } tag.classList.remove('on'); }, { passive: true });
+  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) > 6) { nav.classList.toggle('away', y > lastY && y > 40 && !nav.classList.contains('open')); /* gone the moment you scroll down, back the moment you scroll up */ lastY = y; } tag.classList.remove('on'); }, { passive: true });
 
   function size(bar) {
     if (bar === true && !hover && innerWidth === vw && Math.abs(innerHeight - vh) < vh * 0.3) {       // a phone's address bar sliding away is not a new screen: leave the page alone

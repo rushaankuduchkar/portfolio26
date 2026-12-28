@@ -50,7 +50,7 @@
       const [bx, by] = path[27], [cx, cy] = path[36]; this.limb(bx, by, -0.5, 330, 27, 2, 3); this.limb(cx, cy, -2.86, 380, 25, 2, 3); this.limb(x, y, -2.25, 350, 25, 2, 3); this.limb(x, y, -1.42, 300, 23, 2, 3); this.limb(x, y, -0.8, 340, 21, 2, 3);
       const c = this.trunk = document.createElement('canvas'), z = 1.6; c.width = (W + 400) * z; c.height = (H + 100) * z; const q = c.getContext('2d'); q.scale(z, z); q.translate(200, 60); q.lineCap = 'round';
       const pass = (col, f, off) => { q.strokeStyle = col; this.wood.forEach(([x1, y1, x2, y2, w]) => { if (off && w < 5) return; q.lineWidth = Math.max(1, w * f); q.beginPath(); q.moveTo(x1 - w * off, y1 - w * off * 0.4); q.lineTo(x2 - w * off, y2 - w * off * 0.4); q.stroke(); }); };
-      pass('#3a2a2b', 1, 0); pass('#59413e', 0.66, 0.12); pass('#765a52', 0.26, 0.24);
+      pass('#4a3633', 1, 0); pass('#6e5550', 0.66, 0.12); pass('#957566', 0.26, 0.24);      // wood a little lit, so it reads on the night
       q.strokeStyle = 'rgba(30,18,20,.5)'; q.lineWidth = 1.6; this.wood.forEach(([x1, y1, , , w]) => { if (w < 22 || rnd() > 0.75) return; const o = (rnd() - 0.5) * w * 0.6, l = w * 0.14; q.beginPath(); q.moveTo(x1 + o - l, y1); q.quadraticCurveTo(x1 + o, y1 + 3, x1 + o + l, y1 - 1); q.stroke(); });
     }
     resize() {
@@ -87,7 +87,7 @@
     }
     draw() {
       const c = this.q, { d, s } = this; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, this.w, this.h);
-      c.fillStyle = '#efcbd3'; c.beginPath(); c.arc(this.ox + 610 * s, this.oy + 300 * s, 292 * s, 0, TAU); c.fill();   // a low sun, blush on the paper
+      c.fillStyle = '#2c1b22'; c.beginPath(); c.arc(this.ox + 610 * s, this.oy + 300 * s, 292 * s, 0, TAU); c.fill();   // a low moon, a blush on the night
       c.translate(this.ox, this.oy); c.scale(s, s); c.drawImage(this.trunk, -200, -60, W + 400, H + 100);
       const { hx, hy, x, y, g, size, k, art } = this; for (let i = 0; i < this.n; i++) { const z = size[i] * g[i]; if (z > 0.6) c.drawImage(art[k[i]], hx[i] + x[i] - z / 2, hy[i] + y[i] - z / 2, z, z); }
       this.petals.forEach((p) => { c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(1, 0.35 + Math.abs(Math.sin(this.t * 2 * p.v + p.d)) * 0.65); c.fillStyle = '#e99ab0'; c.beginPath(); c.ellipse(0, 0, p.s, p.s * 0.62, 0, 0, TAU); c.fill(); c.restore(); });
