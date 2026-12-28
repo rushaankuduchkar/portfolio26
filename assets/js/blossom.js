@@ -87,10 +87,10 @@
     }
     draw() {
       const c = this.q, { d, s } = this; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, this.w, this.h);
-      c.fillStyle = '#2b1820'; c.beginPath(); c.arc(this.ox + 610 * s, this.oy + 300 * s, 292 * s, 0, TAU); c.fill();   // a low moon
+      c.fillStyle = '#efcbd3'; c.beginPath(); c.arc(this.ox + 610 * s, this.oy + 300 * s, 292 * s, 0, TAU); c.fill();   // a low sun, blush on the paper
       c.translate(this.ox, this.oy); c.scale(s, s); c.drawImage(this.trunk, -200, -60, W + 400, H + 100);
       const { hx, hy, x, y, g, size, k, art } = this; for (let i = 0; i < this.n; i++) { const z = size[i] * g[i]; if (z > 0.6) c.drawImage(art[k[i]], hx[i] + x[i] - z / 2, hy[i] + y[i] - z / 2, z, z); }
-      this.petals.forEach((p) => { c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(1, 0.35 + Math.abs(Math.sin(this.t * 2 * p.v + p.d)) * 0.65); c.fillStyle = '#f6c3d0'; c.beginPath(); c.ellipse(0, 0, p.s, p.s * 0.62, 0, 0, TAU); c.fill(); c.restore(); });
+      this.petals.forEach((p) => { c.save(); c.translate(p.x, p.y); c.rotate(p.a); c.scale(1, 0.35 + Math.abs(Math.sin(this.t * 2 * p.v + p.d)) * 0.65); c.fillStyle = '#e99ab0'; c.beginPath(); c.ellipse(0, 0, p.s, p.s * 0.62, 0, 0, TAU); c.fill(); c.restore(); });
     }
   };
 })();

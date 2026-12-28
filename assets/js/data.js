@@ -323,7 +323,7 @@ window.WORLDS = [
         ]
       },
       {
-        id: 'clients', title: 'Clients', text: 'A rebrand film made for a client, and every brand whose work I set in motion in the recaps. Choose a piece to play its moment.',
+        id: 'clients', title: 'Clients', text: 'A rebrand film made for a client, then every brand whose work I set in motion in the recaps. Open a brand to see its pieces, and play one from its moment.',
         films: [
           { id: 'axova', src: 'assets/motion-graphics/films/axova-rebrand-film.mp4', poster: 'assets/motion-graphics/posters/axova-rebrand-film.jpg', title: 'Axova Rebrand Film', length: '55 seconds',
             text: 'Allchem Lifescience becomes Axova. One reaction starts the story, the old logo dissolves into a strand of DNA, and the strand settles into the new mark: the a at its heart, the DNA of life sciences, and an arrow of growth. Same chemistry, new identity.' }

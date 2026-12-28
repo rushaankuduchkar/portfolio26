@@ -188,7 +188,7 @@ const TUNE = {
   tree.addEventListener('click', (e) => { if (calm) return; const [x, y] = e.detail ? blossom.at(e) : [560, 300]; blossom.shake(x, y, e.detail ? 250 : 900); });
 
   /* ================= case studies ================= */
-  const dlg = $('#case'), box = $('#case-scroll'); let stage = null, panel = null, panelSeen = false, openId = null, viaPage = false, origin = null, shots = [], caseIO = null, stageSeen = true;
+  const dlg = $('#case'), box = $('#case-scroll'); let stage = null, panel = null, panelSeen = false, openId = null, viaPage = false, origin = null, shots = [], caseIO = null, partIO = null, stageSeen = true;
   const shotHtml = (im, i) => `<figure class="shot${im.wide ? ' wide' : ''}${im.small ? ' small' : ''}"><button type="button" data-shot="${i}" aria-label="Enlarge: ${esc(im.alt)}"><img src="${im.src}" alt="${esc(im.alt)}" loading="lazy" decoding="async"${im.size ? ` width="${im.size[0]}" height="${im.size[1]}"` : ''}></button><figcaption>${esc(im.caption)}</figcaption></figure>`;
   function layout(images) {                              // first image wide, pairs after, no orphans
     if (images.some((i) => i.wide)) return images;
@@ -200,8 +200,11 @@ const TUNE = {
   const recapHtml = (f) => `<figure class="recap">${frameHtml(f)}<figcaption><h4>${esc(f.title)}</h4><p>${esc(f.text)}</p><p class="film-time">${esc(f.length)}, with sound</p></figcaption></figure>`;
   const partHtml = (p, w) => {
     const names = Object.fromEntries(w.parts.flatMap((q) => [...(q.films || []), ...(q.recaps || [])]).map((f) => [f.id, f.title]));
-    const moment = (n, [id, t, what]) => `<button type="button" class="moment" data-film="${id}" data-t="${t}" aria-label="${esc(`${what} for ${n}: play it in the ${names[id]}`)}">${esc(what)}</button>`;
-    return `<section class="part" aria-labelledby="part-${p.id}"><header class="part-head"><h3 id="part-${p.id}">${esc(p.title)}</h3><p>${esc(p.text)}</p></header>${(p.films || []).map(filmHtml).join('')}${p.recaps ? `<div class="recaps">${p.recaps.map(recapHtml).join('')}</div>` : ''}${p.clients ? `<ul class="clients">${p.clients.map(([n, at]) => `<li><b>${esc(n)}</b><span>${at.map((a) => moment(n, a)).join('')}</span></li>`).join('')}</ul>` : ''}</section>`;
+    const clock = (t) => `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+    const moment = (n, [id, t, what]) => `<button type="button" class="moment" data-film="${id}" data-t="${t}" aria-label="${esc(`${what} for ${n}: play it in the ${names[id]}`)}"><span>${esc(what)}</span><small>${esc(names[id])}${t ? `, ${clock(t)}` : ''}</small></button>`;
+    /* every brand is a name first; open one to see its pieces (one open at a time, see wireCase) */
+    const client = ([n, at], i) => `<li><button type="button" class="client" aria-expanded="false" aria-controls="client-${i}"><span>${esc(n)}<span class="vh">, ${at.length} ${at.length === 1 ? 'piece' : 'pieces'}</span></span></button><div class="client-work" id="client-${i}"><div>${at.map((a) => moment(n, a)).join('')}</div></div></li>`;
+    return `<section class="part" data-part="${p.id}" aria-labelledby="part-${p.id}"><header class="part-head"><h3 id="part-${p.id}">${esc(p.title)}</h3><p>${esc(p.text)}</p></header>${(p.films || []).map(filmHtml).join('')}${p.recaps ? `<div class="recaps">${p.recaps.map(recapHtml).join('')}</div>` : ''}${p.clients ? `<ul class="clients" style="--r4:${Math.ceil(p.clients.length / 4)};--r2:${Math.ceil(p.clients.length / 2)}">${p.clients.map(client).join('')}</ul>` : ''}</section>`;
   };
   const brandHtml = (b) => `<section class="brand" aria-label="Brand identity">
         <div class="brand-logo"><figure><img src="${b.logo}" alt="The logo in full: mark and name" width="803" height="964"></figure><div><h3>${esc(b.title)}</h3>${b.text.map((p) => `<p>${esc(p)}</p>`).join('')}</div></div>
@@ -277,6 +280,10 @@ const TUNE = {
     const nx = WORLDS[(WORLDS.indexOf(w) + 1) % N]; shots = w.trio ? w.images : layout(w.images);
     dlg.style.cssText = `--paper:${w.paper};--ink:${w.ink};--c:${w.color};--launch:${w.launch || w.color};--accent:${w.accent || (w.light ? w.ink : w.color)}`; dlg.style.colorScheme = w.light ? 'light' : 'dark';
     $('#case-bar-title').textContent = w.title; $('.case-bar').classList.remove('on');
+    const pv = WORLDS[(WORLDS.indexOf(w) - 1 + N) % N];   // the bar: the neighbours, this project's parts, and how far down you are
+    [[$('#case-prev'), 'Previous', pv], [$('#case-next'), 'Next', nx]].forEach(([b, word, o]) => { b.setAttribute('aria-label', `${word} project: ${o.title}`); b.title = `${word}: ${o.title}`; });
+    $('#case-parts').innerHTML = w.parts ? w.parts.map((p) => `<button type="button" data-part="${p.id}">${esc(p.title)}</button>`).join('') : '';
+    if (partIO) { partIO.disconnect(); partIO = null; } $('.case-progress').style.transform = 'scaleX(0)';
     dropStage(); if (caseLayer) { drift.drop(caseLayer); caseLayer = null; }
     const next = `<a class="next" href="#world/${nx.id}" style="--np:${nx.color};--ni:#0b0b0b"><p>Next world</p><strong>${esc(nx.title)}</strong></a>`;
     if (w.tin) { box.innerHTML = tinHtml(w) + next; box.scrollTop = 0; return; }
@@ -331,6 +338,17 @@ const TUNE = {
     };
     films.forEach((fr) => { const m = $('video', fr); $('.film-go', fr).addEventListener('click', () => roll(fr)); m.addEventListener('play', () => films.forEach((o) => { if (o !== fr) $('video', o).pause(); })); });
     $$('.moment', box).forEach((b) => b.addEventListener('click', () => { const fr = films.find((o) => o.dataset.film === b.dataset.film); if (!fr) return; roll(fr, +b.dataset.t); fr.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' }); }));
+    const clients = $$('.client', box);                 // a brand opens to show its pieces; opening one closes the last
+    clients.forEach((b) => b.addEventListener('click', () => { const open = b.getAttribute('aria-expanded') !== 'true'; clients.forEach((o) => o.setAttribute('aria-expanded', String(o === b && open))); }));
+    if (w.parts) {                                       // the bar's part buttons: jump to a part, and show which part you are in
+      const pb = $$('#case-parts button'), first = $('.part', box);
+      pb.forEach((b) => b.addEventListener('click', () => $(`.part[data-part="${b.dataset.part}"]`, box).scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' })));
+      partIO = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) pb.forEach((b) => b.toggleAttribute('aria-current', b.dataset.part === e.target.dataset.part));
+        else if (e.target === first && e.boundingClientRect.top > e.rootBounds.top) pb.forEach((b) => b.removeAttribute('aria-current'));
+      }), { root: box, rootMargin: '-35% 0px -64% 0px' });
+      $$('.part', box).forEach((s) => partIO.observe(s));
+    }
     const v = $('.video', box);
     if (v && location.protocol !== 'file:') v.addEventListener('click', (e) => { e.preventDefault(); const d = el('div', 'video', `<iframe src="https://www.youtube-nocookie.com/embed/${w.video.id}?autoplay=1&playsinline=1" title="${esc(w.title)} project video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`); v.replaceWith(d); });
     wireNext();
@@ -356,7 +374,7 @@ const TUNE = {
   }
   function closeCase() {
     if (!openId) return; openId = null; Sound.ui('close'); document.title = 'Rushaan Kuduchkar | Interaction Designer'; if (light.open) light.close();
-    const done = () => { if (openId) return; dlg.close(); root.classList.remove('locked'); dropStage(); box.innerHTML = ''; if (caseIO) caseIO.disconnect(); };
+    const done = () => { if (openId) return; dlg.close(); root.classList.remove('locked'); dropStage(); box.innerHTML = ''; if (caseIO) caseIO.disconnect(); if (partIO) partIO.disconnect(); };
     if (calm) return done();
     const r = origin && origin.isConnected ? origin.getBoundingClientRect() : null, ok = r && r.width && r.bottom > 0 && r.top < vh;
     const a = dlg.animate([{ clipPath: 'inset(0px 0px 0px 0px round 0px)' }, { clipPath: insetOf(ok ? r : null) }], { duration: 700, easing: 'cubic-bezier(.76,0,.18,1)', fill: 'forwards' }); a.onfinish = () => { done(); a.cancel(); };
@@ -364,6 +382,10 @@ const TUNE = {
   function leave() { if (viaPage) history.back(); else { history.replaceState(null, '', location.pathname + location.search); closeCase(); } }
   function route(first) { const m = location.hash.match(/^#world\/([\w-]+)/); if (m && byId(m[1])) { if (!openId) viaPage = first !== true; openCase(m[1], origin && origin.getBoundingClientRect()); } else closeCase(); }
   document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#world/"]'); if (a) origin = $('img', a) || a; }, true);
+  const step = (d, b) => { if (!openId) return; const i = WORLDS.findIndex((x) => x.id === openId), o = WORLDS[(i + d + N) % N]; history.replaceState(null, '', '#world/' + o.id); openCase(o.id, b.getBoundingClientRect()); };
+  $('#case-prev').addEventListener('click', (e) => step(-1, e.currentTarget)); $('#case-next').addEventListener('click', (e) => step(1, e.currentTarget));
+  const caseBar = $('.case-progress'); let barTick = 0;
+  box.addEventListener('scroll', () => { if (barTick) return; barTick = requestAnimationFrame(() => { barTick = 0; const m = box.scrollHeight - box.clientHeight; caseBar.style.transform = `scaleX(${m > 0 ? clamp(box.scrollTop / m).toFixed(4) : 0})`; }); }, { passive: true });
   addEventListener('hashchange', route); $('#case-close').addEventListener('click', leave); let lightShut = 0;       // browsers may hand one Esc to both dialogs
   dlg.addEventListener('cancel', (e) => { if (e.target !== dlg) return; e.preventDefault(); if (!light.open && performance.now() - lightShut > 120) leave(); });
   $$('[data-surprise]').forEach((b) => b.addEventListener('click', () => { origin = b; location.hash = '#world/' + WORLDS[Math.floor(Math.random() * N)].id; }));
@@ -385,7 +407,12 @@ const TUNE = {
   $$('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 
   /* ================= nav, cursor label, magnets ================= */
-  const nav = $('#nav'), menu = $('#menu'), navLinks = $$('#nav-links a'), mark = $('.nav-mark');
+  const nav = $('#nav'), menu = $('#menu'), navLinks = $$('#nav-links a'), mark = $('.nav-mark'), rail = $('#rail'), railLinks = $$('#rail a');
+  /* the way back up, where there is no rail: it rings with how far down you are, and steps aside at the very end */
+  const up = $('#up'); let upOn = null, atEnd = false;
+  const upFrame = () => { const m = document.documentElement.scrollHeight - innerHeight, on = scrollY > innerHeight * 0.9 && !atEnd; up.style.setProperty('--p', m > 0 ? clamp(scrollY / m).toFixed(3) : 0); if (on !== upOn) { upOn = on; up.classList.toggle('on', on); up.tabIndex = on ? 0 : -1; up.toggleAttribute('aria-hidden', !on); } };
+  new IntersectionObserver(([e]) => { atEnd = e.isIntersecting; upFrame(); }).observe($('.about-hint'));
+  addEventListener('scroll', upFrame, { passive: true }); upFrame();
   const setMenu = (o) => { nav.classList.toggle('open', o); menu.setAttribute('aria-expanded', String(o)); menu.textContent = o ? 'Close' : 'Menu'; root.classList.toggle('locked', o); };
   menu.addEventListener('click', () => setMenu(!nav.classList.contains('open')));
   navLinks.forEach((a) => a.addEventListener('click', () => nav.classList.contains('open') && setMenu(false)));
@@ -393,7 +420,8 @@ const TUNE = {
   const moveMark = (a) => { mark.style.opacity = a ? 1 : 0; if (a) { mark.style.width = a.offsetWidth + 'px'; mark.style.transform = `translateX(${a.offsetLeft}px)`; } };
   const here = new IntersectionObserver((es) => es.forEach((e) => {
     const a = navLinks.find((l) => l.hash === '#' + e.target.id);
-    if (e.isIntersecting) { navLinks.forEach((l) => l.toggleAttribute('aria-current', l === a)); moveMark(a); if (['skills', 'photography', 'about'].includes(e.target.id)) focusColor({ skills: '#e8e8e2', photography: '#b9c0b4', about: '#f3b3c5' }[e.target.id]); if (e.target.id === 'contact') focusColor('#f3b3c5'); }
+    if (e.isIntersecting) { railLinks.forEach((l) => l.toggleAttribute('aria-current', l.hash === '#' + e.target.id)); rail.style.setProperty('--rail', getComputedStyle(e.target).color);
+      navLinks.forEach((l) => l.toggleAttribute('aria-current', l === a)); moveMark(a); if (['skills', 'photography', 'about'].includes(e.target.id)) focusColor({ skills: '#e8e8e2', photography: '#b9c0b4', about: '#f3b3c5' }[e.target.id]); if (e.target.id === 'contact') focusColor('#f3b3c5'); }
   }), { rootMargin: '-50% 0px -49% 0px' });
   $$('main > section[id], #about, #contact').forEach((s) => here.observe(s));
 
@@ -404,7 +432,7 @@ const TUNE = {
   if (hover && !calm) $$('[data-magnet]').forEach((m) => { const k = +m.dataset.magnet || 0.22; m.addEventListener('pointermove', (e) => { const r = m.getBoundingClientRect(); m.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * k}px,${(e.clientY - r.top - r.height / 2) * k}px)`; }); m.addEventListener('pointerleave', () => { m.style.transform = ''; }); });
 
   /* ================= sound: soft clicks, only on things that take you somewhere ================= */
-  document.addEventListener('click', (e) => { const b = e.target.closest('button, a'); if (!b || b.closest('.play, .modes, .tree') || b.matches('#tree, #case-close, a[href^="#world/"]')) return; Sound.ui(b.matches('[data-close]') ? 'close' : b.matches('[data-photos], [data-shot]') ? 'open' : 'tap'); });
+  document.addEventListener('click', (e) => { const b = e.target.closest('button, a'); if (!b || b.closest('.play, .modes, .tree') || b.matches('#tree, #case-close, #case-prev, #case-next, a[href^="#world/"]')) return; Sound.ui(b.matches('[data-close]') ? 'close' : b.matches('[data-photos], [data-shot]') ? 'open' : 'tap'); });
 
   /* ================= the backdrop: two slow dials (drift.js) ================= */
   const drift = new Drift(), layers = [['#top'], ['#work'], ['#skills'], ['#groovebox'], ['.photo-pin']].map(([q, a]) => { const o = drift.add($(q), a); track(o.box); return o; }); let caseLayer = null, caseY = 0;

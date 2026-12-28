@@ -36,6 +36,18 @@
     <button id="menu" class="nav-menu" type="button" aria-expanded="false" aria-controls="nav-links">Menu</button>
   </header>
 
+  <!-- WAYFINDING: a quiet rail of the sections on wide screens, a way back up on small ones -->
+  <nav id="rail" class="rail" aria-label="Sections of this page">
+    <a href="#top"><b>Top</b></a>
+    <a href="#work"><b>Work</b></a>
+    <a href="#skills"><b>Skills</b></a>
+    <a href="#groovebox"><b>Play</b></a>
+    <a href="#photography"><b>Images</b></a>
+    <a href="#about"><b>About</b></a>
+    <a href="#contact"><b>Contact</b></a>
+  </nav>
+  <a id="up" class="up" href="#top" aria-label="Back to the top"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="up-ring" cx="22" cy="22" r="20"/><circle class="up-done" cx="22" cy="22" r="20" pathLength="100"/><path d="M22 29V15M16.5 20.5 22 15l5.5 5.5"/></svg></a>
+
   <main id="main">
 
     <!-- 1. ONE SENTENCE, ONE PROJECT FROM EACH CATEGORY -->
@@ -187,7 +199,13 @@
   <dialog id="case" class="case" aria-labelledby="case-title">
     <div class="case-bar">
       <span id="case-bar-title"></span>
-      <button type="button" id="case-close" class="round" aria-label="Close project">✕</button>
+      <nav id="case-parts" class="case-parts" aria-label="Parts of this project"></nav>
+      <div class="case-tools">
+        <button type="button" id="case-prev" class="round" aria-label="Previous project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6"/></svg></button>
+        <button type="button" id="case-next" class="round" aria-label="Next project"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg></button>
+        <button type="button" id="case-close" class="round" aria-label="Close project">✕</button>
+      </div>
+      <i class="case-progress" aria-hidden="true"></i>
     </div>
     <div id="case-scroll" class="case-scroll" tabindex="-1"></div>
   </dialog>
