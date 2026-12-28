@@ -1,10 +1,9 @@
-/* Rushaan Kuduchkar. Bone paper underneath, night sheets laid on it, colour only from the worlds. */
+/* Rushaan Kuduchkar. Bone paper for the opening and About, night sections edge to edge, colour only from the worlds. */
 :root {
   color-scheme: dark;
   --night: #090909;
-  --bone: #e8e8e2;                         /* the paper of the opening: it shows around every dark section */
-  --frame: clamp(6px, .75vw, 12px);         /* how much paper shows around each sheet */
-  --round: clamp(18px, 2vw, 30px);
+  --bone: #e8e8e2;                         /* the paper of the opening and About */
+  --frame: clamp(6px, .75vw, 12px);         /* how far the section rail and the back-to-top button sit from the edge */
   --soft: #a9a9a2;
   --line: rgba(232, 232, 226, .16);
   --tint: #f2a32c;                         /* set by whichever world is in focus */
@@ -108,10 +107,8 @@ h2 i { font-weight: 250; letter-spacing: -.045em; }
 .groove > .drift { z-index: 0; } .groove > .tape { z-index: -1; } .groove { isolation: isolate; }
 .case-scroll > .drift { position: sticky; top: 0; height: 0; overflow: visible; } .case-scroll > .drift canvas { position: absolute; inset: 0; }
 
-/* ---- the sheets: every dark section sits on the paper, with a little of it showing around ---- */
-.work, .skills, .groove, .photo { margin: var(--frame) var(--frame) 0; border-radius: var(--round); overflow: clip; }
-.marquee { margin: var(--frame) var(--frame) 0; border-radius: var(--round) var(--round) 0 0; }      /* the band of skills is the top edge of the work's sheet */
-.work { margin-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+/* ---- the dark sections run edge to edge; the paper shows in the opening and in About ---- */
+.work, .skills, .groove, .photo { overflow: clip; }
 
 /* ---- the work ---- */
 .work { position: relative; background: var(--night); }
@@ -144,7 +141,7 @@ h2 i { font-weight: 250; letter-spacing: -.045em; }
 /* ---- skills ---- */
 .skills { background: #121212; position: relative; }
 .skills .head { padding-top: clamp(80px, 11vw, 160px); }
-.lab { display: grid; grid-template: 'tabs tabs' auto 'list ink' 1fr 'list read' auto / minmax(0, 1fr) minmax(0, 1fr); gap: clamp(22px, 2.4vw, 36px) clamp(28px, 4vw, 72px); padding-bottom: clamp(80px, 11vw, 160px); }
+.lab { display: grid; grid-template: 'tabs tabs' auto 'list ink' auto 'read ink' 1fr / minmax(0, 1fr) minmax(0, 1fr); gap: clamp(22px, 2.4vw, 36px) clamp(28px, 4vw, 72px); padding-bottom: clamp(80px, 11vw, 160px); }
 .lab-tabs { grid-area: tabs; display: flex; gap: clamp(18px, 2.4vw, 34px); border-bottom: 1px solid var(--line); }
 .lab-tabs button { color: #94948d; padding: 10px 0 16px; position: relative; transition: color .3s; }
 .lab-tabs button::after { content: ''; position: absolute; inset: auto 0 -1px; height: 2px; background: var(--bone); transform: scaleX(0); transform-origin: 0 0; transition: transform .6s var(--out); }
@@ -154,7 +151,7 @@ h2 i { font-weight: 250; letter-spacing: -.045em; }
 .lab-list { grid-area: list; align-content: start; display: grid; }
 .lab-list .skill { animation: rise .6s var(--out) both; animation-delay: calc(var(--k) * 35ms); }
 .skill { text-align: left; color: #7d7d77; transition: color .35s; }
-.lab-list:not(.tools) .skill { font-size: clamp(26px, 3.1vw, 54px); line-height: 1.1; letter-spacing: -.045em; font-weight: 500; padding-block: .14em; }
+.lab-list:not(.tools) .skill { font-size: clamp(28px, 3.5vw, 60px); line-height: 1.1; letter-spacing: -.045em; font-weight: 500; padding-block: .14em; }
 .lab-list:not(.tools) .skill span { display: inline-block; transition: transform .6s var(--out); }
 .lab-list:not(.tools) .skill[aria-pressed=true] span { transform: translateX(.35em); }
 .skill[aria-pressed=true] { color: var(--bone); } @media (hover: hover) { .skill:hover { color: var(--bone); } }
@@ -391,7 +388,7 @@ dialog { border: 0; padding: 0; margin: 0; max-width: none; max-height: none; co
   .lab-list.tools { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 900px) {
-  .lab { grid-template-areas: 'tabs tabs' 'list ink' 'list read' 'note note'; grid-template-rows: auto 1fr auto auto; } .lab-ink { min-height: 300px; } .lab-note { grid-area: note; justify-self: start; text-align: left; padding: 0; }
+  .lab { grid-template-areas: 'tabs tabs' 'list ink' 'read ink' 'note note'; grid-template-rows: auto auto 1fr auto; } .lab-note { grid-area: note; justify-self: start; text-align: left; padding: 0; }
   .head, .case-body { grid-template-columns: minmax(0, 1fr); } .case-side { position: static; } .play { height: min(84vw, 60vh); }
   .nav, .nav.away, .nav:focus-within { left: 12px; right: 12px; top: 12px; transform: none; translate: none; transition: top .5s var(--out); } .nav.away:not(.open) { top: -80px; }   /* moved with top: a transform here would trap the full-screen menu inside the bar */
   .nav-brand { margin-right: auto; } .nav-menu { display: block; }

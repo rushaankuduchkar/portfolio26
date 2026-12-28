@@ -381,21 +381,31 @@ window.WORLDS = [
   }
 ];
 
-/* SKILLS. Two tabs: every way I make, then the tools I use.
-   Each item: [name, description, linked worlds, apps]. Linked worlds grow out of the skill as little nodes when it is selected;
-   '#photography' links to the photography portfolio. */
+/* SKILLS. Each item: [name, description, linked worlds, apps]
+   Linked worlds grow out of the skill as little nodes when it is selected; '#photography' links to the photography portfolio.
+   Every tool, and every app under one, needs a mark in logos.js. */
 window.SKILLS = {
-  Skills: {
-    note: 'From a visual identity to the way a space responds, I bring ideas together through form, image, narrative, and interaction.',
+  Design: {
+    note: 'From a visual identity to the way an interface feels, I bring ideas together through form, narrative, and interaction.',
     items: [
       ['Sound & Visual Design', 'I combine sound and visual elements to shape the mood and character of an experience.', ['stillness-sound', 'cutting-threshold']],
       ['Graphic Design', 'I build visual identities, layouts, and graphics that give ideas a clear and coherent form.', ['savy-greentech', 'skill-bazaar', 'radhe-shyam-bakery', 'motion-graphics']],
       ['Experience Design', 'I consider the full journey through an experience, from its first impression to how people take part.', ['cutting-threshold', 'resonant-habitat']],
       ['UI/UX Design', 'I shape digital interfaces around how people navigate, understand, and interact with them.', ['echoes', 'tune-weaver', 'accent-biosciences']],
-      ['Team Management', 'I coordinate ideas and collaboration to help a team move a project forward.', []],
+      ['Team Management', 'I coordinate ideas and collaboration to help a team move a project forward.', []]
+    ]
+  },
+  Image: {
+    note: 'I use photography, moving image, and three-dimensional form to explore how a story can be seen and felt.',
+    items: [
       ['Commercial Photography', 'I use composition, light, and detail to make images for a subject, product, or visual story.', ['#photography']],
       ['Cinematography', 'I work with framing, movement, and light to shape stories through moving images.', []],
-      ['3D Modelling', 'I explore objects, forms, and spaces as three-dimensional digital models.', ['stillness-sound']],
+      ['3D Modelling', 'I explore objects, forms, and spaces as three-dimensional digital models.', ['stillness-sound']]
+    ]
+  },
+  Interactive: {
+    note: 'I connect people, spaces, and technology through experiences that respond to participation.',
+    items: [
       ['Interactive Installation Design', 'I design spatial experiences where movement, sound, light, or participation become part of the work.', ['cutting-threshold', 'stillness-sound', 'leopard-gummalpur']],
       ['Physical Tech Use', 'I bring physical technologies and tangible inputs into interactive prototypes and experiences.', ['leopard-gummalpur']]
     ]
@@ -405,12 +415,15 @@ window.SKILLS = {
     items: [
       ['Adobe', 'I use this suite of creative tools for image-making, graphics, and visual media.', ['#photography'], ['Illustrator', 'Photoshop', 'InDesign', 'Premiere Pro', 'Lightroom', 'Audition']],
       ['Affinity', 'I use these creative tools for graphics, image editing, and layouts.', ['ricardo'], ['Designer', 'Photo', 'Publisher']],
+      ['Autodesk', 'I use these design tools for technical drawings and 3D models.', [], ['AutoCAD', 'Fusion']],
       ['TouchDesigner', 'I use this visual programming environment for real-time visuals and interactive installations.', ['cutting-threshold', 'stillness-sound']],
       ['Pure Data', 'I use this visual programming environment for sound, signals, and interactive media.', ['cutting-threshold']],
+      ['Max/MSP', 'I use this visual programming environment for interactive music, sound, and media.', []],
       ['FL Studio', 'I use this digital audio workstation for composing and producing sound.', []],
+      ['Ableton Live', 'I use this digital audio workstation for producing, arranging, and performing music.', []],
       ['Figma', 'I use this collaborative tool for designing interfaces and prototypes.', ['tune-weaver', 'accent-biosciences', 'resonant-habitat', 'cutting-threshold', 'leopard-gummalpur']],
       ['VS Code', 'I use Visual Studio Code, a code editor, to build websites and browser tools.', ['accent-biosciences', 'echoes', 'tune-weaver', '#photography']],
-      ['Claude', 'I work with this AI model to turn ideas into working code. I set the direction, review every change, and keep the design decisions my own.', ['tune-weaver', 'groovebox', '#photography']],
+      ['Claude', 'I work with this AI model to turn ideas into working code. I set the direction, review every change, and keep the design decisions my own.', []],
       ['Blender', 'I use this 3D creation tool for modelling, rendering, and animation.', ['stillness-sound']],
       ['SketchUp', 'I use this 3D modelling tool for exploring objects and spatial ideas.', []],
       ['p5.js', 'I use this creative coding library for building interactive visuals and browser experiences.', ['groovebox']],
