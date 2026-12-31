@@ -250,22 +250,33 @@ window.WORLDS = [
     id: 'echoes', title: 'Echoes.', kind: 'Social reflection', cat: 'UI Design',
     thumb: 'assets/thumbs/echoes.jpg', alt: 'Echoes logo in white on black',
     color: '#4776e7', accent: '#b3cbff', paper: '#1747c9', ink: '#f4f7ff',
-    line: 'I designed a private social mirror for noticing how everyday choices affect others.',
+    line: 'I designed a social mirror you can walk into, for hearing how your words land on other people.',
     intro: ['See the space', 'between words.'], hint: 'Click to say something. Listen to what returns',
-    tags: ['Social Mirror Theory', 'Anonymous Echo Wall', 'Zero Judgment Loop'],
+    tags: ['Self-awareness', 'Interactive 3D', 'Three.js', 'Web Audio API', 'Social Psychology'],
     body: [
       'Hear how the world experiences you.',
-      'I made Echoes. as a private, local-first Social Mirror Prototype v2.0. Instead of labeling someone defensive or self-centered, it places you inside realistic social friction and plays back the unspoken impact of your words.',
-      'Choose a two-turn scenario: Engage in a conflict (deadline friction), Group Discussion (airtime and listening), or Difficult Feedback (receiving critique). At each turn, choose how to respond and watch the conversation unfold.',
-      'The Anonymous Echo Wall offers three peer-style reflections on how your responses may have landed. Then choose what resonated, optionally write a private note to your future self, and mark your emotional response as Unsettled, Neutral, or Clarity.',
-      'A Reflection Dashboard summarizes perspective alignment, completed mirrors, observed tone pattern, and the latest module. I built the experience around Social Mirror Theory, the Anonymous Echo Wall, and the Zero Judgment Loop.',
-      'Your dialogue choices and reflections never leave your browser.'
+      'Echoes. is about the part of yourself you never get to see: how you come across. You walk through one of three doors into a hard conversation, and say what you’d really say. Then you move into the other person’s seat and look back at yourself.',
+      'You are a mirror figure in every room, and your shape is whatever they experienced. Take over and you tower. Snap and you grow edges. Go quiet and you start to disappear.',
+      'There are six conversations about blame, credit, attention and hearing something hard. How you say a line matters as much as the line. Hold longer and it gets louder, or use your own voice and hear it played back from their side. Answer too soon and you cut someone off mid-sentence.',
+      'Before each reveal you guess how you came across. The distance between your guess and what they saw is your blind spot, and Echoes keeps track of it over time.',
+      'The research shaped the design. Studies suggest that imagining someone’s point of view doesn’t reliably make you better at reading them, while asking them does. So Echoes tells you instead of leaving you to imagine, and ends with a question to send to somebody real. The About section turns six ideas like that one into small experiments you can play.'
     ],
+    stepsTitle: 'How a visit goes',
+    steps: [
+      ['Say it', 'Pick a line, or say nothing. Hold to speak, and let go when it’s loud enough.'],
+      ['Guess', 'Choose how you think you looked: steady, sharp, towering or barely there.'],
+      ['Sit in their seat', 'See the figure they saw, and read what they didn’t say out loud.'],
+      ['Go again', 'Replay any moment and answer it differently.']
+    ],
+    note: 'Runs entirely in your browser. Your answers, notes and voice never leave your device.',
     images: [
-      { src: 'assets/echoes/echoes-live-thumbnail.png', alt: 'Echoes. landing screen introducing the private, local-first social mirror', caption: 'The live introduction frames the experience: hear how the world experiences you, privately in your browser.', wide: true },
-      { src: 'assets/echoes/echoes-live-scenarios.png', alt: 'Live Echoes scenario selection with conflict, group discussion, and difficult feedback modules', caption: 'Choose between three two-turn mirrors: deadline friction, airtime and listening, or receiving critique.' },
-      { src: 'assets/echoes/echoes-live-simulation.png', alt: 'Live Echoes conflict simulation with dialogue and defensive, dismissive, and ownership response choices', caption: 'A two-turn conversation lets you try different responses and see the dialogue continue.' },
-      { src: 'assets/echoes/echoes-live-dashboard.png', alt: 'Live Echoes reflection dashboard with perspective alignment, completed mirrors, tone pattern, and last module', caption: 'The reflection dashboard summarizes perspective alignment, completed sessions, observed tone, and the latest module.', wide: true }
+      { src: 'assets/echoes/echoes-hall.jpg', alt: 'Echoes. opening hall: a chrome figure standing in front of three doorways in red, amber and blue', caption: 'The hall. The chrome figure is you, and it keeps the shape of your last visit.', wide: true },
+      { src: 'assets/echoes/echoes-conversation.jpg', alt: 'Two simple figures, one plum and one green, across a dinner table in an amber room, with three possible replies below', caption: 'Dinner with Dev and Meher. The replies carry no labels, so nothing tells you which one is right.' },
+      { src: 'assets/echoes/echoes-guess.jpg', alt: 'The view from Dev’s seat with four choices: steady, sharp, towering and barely there', caption: 'Dev’s seat. You guess how you looked before you’re told.' },
+      { src: 'assets/echoes/echoes-their-seat.jpg', alt: 'A huge mirrored figure leaning over the table, with the two friends small in its reflection, and a card showing what Dev didn’t say', caption: 'What Dev saw. He and Meher are the small shapes reflected in your chest.', wide: true },
+      { src: 'assets/echoes/echoes-three.jpg', alt: 'Three mirrored figures side by side, one towering and two steady, each with a link to try again', caption: 'The three versions of you they met. Any of them can be replayed.' },
+      { src: 'assets/echoes/echoes-about-crowd.jpg', alt: 'A mirrored figure facing twenty small figures, fourteen of them turned to look, above a slider', caption: 'From the About section: how many people do you think noticed your T-shirt?' },
+      { src: 'assets/echoes/echoes-about-imagine.jpg', alt: 'Two identical mirrored figures side by side, under the headline Imagining isn’t the same as asking', caption: 'Imagine being someone else, and you mostly get another you.', wide: true }
     ],
     link: ['https://rushaankuduchkar.github.io/echoes/', 'Launch Echoes']
   },
